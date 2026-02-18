@@ -1,0 +1,7 @@
+project_id = "ybmiodoweexvkirajlud"
+
+[functions.judge]
+verify_jwt = false
+
+[functions.suggest-writing]
+verify_jwt = false

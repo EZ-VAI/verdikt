@@ -1,0 +1,115 @@
+import { supabase } from "@/integrations/supabase/client";
+
+const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
+
+export async function createCase(sideAName: string) {
+  const { data, error } = await supabase
+    .from('cases')
+    .insert({ side_a_name: sideAName, status: 'waiting' })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getCaseByToken(token: string) {
+  const { data, error } = await supabase
+    .from('cases')
+    .select('*')
+    .eq('share_token', token)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getCaseById(id: string) {
+  const { data, error } = await supabase
+    .from('cases')
+    .select('*')
+    .eq('id', id)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function submitStory(caseId: string, side: 'a' | 'b', story: string, name?: string) {
+  const updateData: Record<string, string> = side === 'a'
+    ? { side_a_story: story, ...(name ? { side_a_name: name } : {}) }
+    : { side_b_story: story, ...(name ? { side_b_name: name } : {}) };
+
+  const { data: currentCase } = await supabase
+    .from('cases')
+    .select('side_a_story, side_b_story')
+    .eq('id', caseId)
+    .single();
+
+  const otherSideHasStory = side === 'a' ? currentCase?.side_b_story : currentCase?.side_a_story;
+  if (otherSideHasStory) {
+    (updateData as any).status = 'ready';
+  }
+
+  const { data, error } = await supabase
+    .from('cases')
+    .update(updateData)
+    .eq('id', caseId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function requestJudgment(caseId: string) {
+  await supabase.from('cases').update({ status: 'judging' }).eq('id', caseId);
+
+  const resp = await fetch(`${FUNCTIONS_URL}/judge`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ caseId }),
+  });
+  if (!resp.ok) throw new Error('Failed to get judgment');
+  return resp.json();
+}
+
+export async function getWritingSuggestion(story: string) {
+  const resp = await fetch(`${FUNCTIONS_URL}/suggest-writing`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ story }),
+  });
+  if (!resp.ok) throw new Error('Failed to get suggestions');
+  return resp.json();
+}
+
+export async function submitFeedback(caseId: string, rating: number, suggestion?: string) {
+  const { error } = await supabase
+    .from('feedback')
+    .insert({ case_id: caseId, rating, suggestion });
+  if (error) throw error;
+}
+
+export async function getAllCases() {
+  const { data, error } = await supabase
+    .from('cases')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export function subscribeToCaseChanges(caseId: string, callback: (payload: any) => void) {
+  return supabase
+    .channel(`case-${caseId}`)
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'cases',
+      filter: `id=eq.${caseId}`,
+    }, callback)
+    .subscribe();
+}
