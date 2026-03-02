@@ -9,14 +9,14 @@ import { useTheme } from '@/contexts/ThemeContext';
 import judgeSamoyed from '@/assets/judge-samoyed.jpg';
 
 const verdicts = [
-  '"you should've texted back. verdict: guilty." 🐱‍⚖️',
-  '"leaving the toilet seat up AGAIN? 60/40 against you." 💀',
-  '"you both forgot the anniversary. mutual L." 😭',
-  '"they said sorry first. that counts. 55/45." ✨',
-  '"no, picking the restaurant IS a big deal." 🍕',
-  '"you were right but your tone was wrong. 50/50." 🎭',
-  '"replying with 'k' is emotional violence. guilty." 📱',
-  '"3 hours to reply? in this economy? guilty." ⏰',
+  "\"you should've texted back. verdict: guilty.\"",
+  "\"leaving the seat up AGAIN? 60/40 against you.\"",
+  "\"you both forgot the anniversary. mutual L.\"",
+  "\"they said sorry first. that counts. 55/45.\"",
+  "\"no, picking the restaurant IS a big deal.\"",
+  "\"you were right but your tone was wrong. 50/50.\"",
+  "\"replying with k is emotional violence. guilty.\"",
+  "\"3 hours to reply? in this economy? guilty.\"",
 ];
 
 const Index = () => {
