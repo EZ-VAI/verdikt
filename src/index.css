@@ -2,156 +2,150 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
 
 @layer base {
   :root {
-    /* Modern Ragdoll — soft lavender base + coral accent */
-    --background: 250 50% 99%;
-    --foreground: 0 0% 18%;
+    --background: 0 0% 100%;
+    --foreground: 240 10% 10%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 18%;
+    --card: 240 5% 97%;
+    --card-foreground: 240 10% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 18%;
+    --popover-foreground: 240 10% 10%;
 
-    --primary: 0 100% 71%;
+    --primary: 4 100% 67%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 250 30% 96%;
-    --secondary-foreground: 0 0% 18%;
+    --secondary: 240 5% 94%;
+    --secondary-foreground: 240 10% 10%;
 
-    --muted: 250 20% 95%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 240 5% 94%;
+    --muted-foreground: 240 5% 50%;
 
-    --accent: 30 100% 63%;
+    --accent: 20 100% 62%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 250 15% 92%;
-    --input: 250 15% 92%;
-    --ring: 0 100% 71%;
+    --border: 240 5% 90%;
+    --input: 240 5% 90%;
+    --ring: 4 100% 67%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 18%;
-    --sidebar-primary: 0 100% 71%;
+    --sidebar-foreground: 240 10% 10%;
+    --sidebar-primary: 4 100% 67%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 30% 96%;
-    --sidebar-accent-foreground: 0 0% 18%;
-    --sidebar-border: 250 15% 92%;
-    --sidebar-ring: 0 100% 71%;
+    --sidebar-accent: 240 5% 94%;
+    --sidebar-accent-foreground: 240 10% 10%;
+    --sidebar-border: 240 5% 90%;
+    --sidebar-ring: 4 100% 67%;
 
-    /* Custom tokens */
-    --paw-pink: 0 100% 71%;
-    --whisker-gold: 30 100% 63%;
-    --fur-cream: 250 50% 99%;
+    --paw-pink: 4 100% 67%;
+    --whisker-gold: 20 100% 62%;
+    --fur-cream: 0 0% 98%;
     --eye-blue: 210 65% 58%;
     --nose-pink: 350 50% 70%;
     --warm-brown: 25 35% 35%;
 
-    /* Side A / B colors */
-    --side-a: 0 100% 71%;
-    --side-a-light: 0 100% 96%;
+    --side-a: 4 100% 67%;
+    --side-a-light: 4 100% 95%;
     --side-b: 210 65% 58%;
     --side-b-light: 210 65% 95%;
 
-    /* Gradients */
-    --gradient-hero: linear-gradient(180deg, hsl(250 50% 99%) 0%, hsl(250 40% 97%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(250 30% 99%));
-    --gradient-primary: linear-gradient(135deg, hsl(0 100% 71%), hsl(20 100% 72%));
-    --gradient-accent: linear-gradient(135deg, hsl(30 100% 63%), hsl(45 100% 68%));
-    --gradient-warm: linear-gradient(135deg, hsl(250 30% 96%), hsl(250 50% 99%));
+    --gradient-hero: hsl(0 0% 100%);
+    --gradient-card: hsl(240 5% 97%);
+    --gradient-primary: hsl(4 100% 67%);
+    --gradient-accent: hsl(20 100% 62%);
+    --gradient-warm: hsl(240 5% 94%);
   }
 
-  /* Samoyed Theme — warm amber */
   .theme-samoyed {
-    --background: 40 50% 99%;
-    --foreground: 0 0% 18%;
+    --background: 40 30% 99%;
+    --foreground: 30 20% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 18%;
+    --card: 40 20% 96%;
+    --card-foreground: 30 20% 12%;
 
-    --primary: 30 100% 63%;
+    --primary: 20 100% 62%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 40 30% 96%;
-    --secondary-foreground: 0 0% 18%;
+    --secondary: 40 15% 93%;
+    --secondary-foreground: 30 20% 12%;
 
-    --muted: 40 20% 95%;
-    --muted-foreground: 0 0% 45%;
+    --muted: 40 10% 93%;
+    --muted-foreground: 30 10% 48%;
 
-    --accent: 15 90% 60%;
+    --accent: 35 90% 55%;
     --accent-foreground: 0 0% 100%;
 
-    --border: 40 15% 92%;
-    --input: 40 15% 92%;
-    --ring: 30 100% 63%;
+    --border: 40 10% 88%;
+    --input: 40 10% 88%;
+    --ring: 20 100% 62%;
 
     --paw-pink: 350 50% 72%;
-    --whisker-gold: 30 100% 55%;
-    --fur-cream: 40 50% 98%;
+    --whisker-gold: 35 90% 55%;
+    --fur-cream: 40 30% 97%;
     --eye-blue: 35 80% 40%;
     --nose-pink: 350 45% 65%;
     --warm-brown: 30 40% 30%;
 
-    --side-a: 30 100% 63%;
-    --side-a-light: 30 100% 95%;
-    --side-b: 15 90% 60%;
-    --side-b-light: 15 90% 95%;
+    --side-a: 20 100% 62%;
+    --side-a-light: 20 100% 95%;
+    --side-b: 35 90% 55%;
+    --side-b-light: 35 90% 95%;
 
-    --gradient-hero: linear-gradient(180deg, hsl(40 50% 99%) 0%, hsl(40 40% 97%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(40 30% 99%));
-    --gradient-primary: linear-gradient(135deg, hsl(30 100% 63%), hsl(40 100% 65%));
-    --gradient-accent: linear-gradient(135deg, hsl(15 90% 60%), hsl(0 80% 65%));
-    --gradient-warm: linear-gradient(135deg, hsl(40 30% 96%), hsl(40 50% 99%));
+    --gradient-hero: hsl(40 30% 99%);
+    --gradient-card: hsl(40 20% 96%);
+    --gradient-primary: hsl(20 100% 62%);
+    --gradient-accent: hsl(35 90% 55%);
+    --gradient-warm: hsl(40 15% 93%);
   }
 
-  /* Midnight Theme */
   .theme-midnight {
-    --background: 230 25% 10%;
-    --foreground: 220 20% 92%;
+    --background: 240 20% 10%;
+    --foreground: 0 0% 93%;
 
-    --card: 230 20% 14%;
-    --card-foreground: 220 20% 92%;
+    --card: 240 15% 14%;
+    --card-foreground: 0 0% 93%;
 
-    --primary: 220 80% 65%;
+    --primary: 4 100% 67%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 230 15% 18%;
-    --secondary-foreground: 220 20% 92%;
+    --secondary: 240 12% 18%;
+    --secondary-foreground: 0 0% 93%;
 
-    --muted: 230 15% 16%;
-    --muted-foreground: 220 15% 55%;
+    --muted: 240 10% 16%;
+    --muted-foreground: 240 5% 55%;
 
-    --accent: 280 50% 60%;
+    --accent: 20 100% 62%;
     --accent-foreground: 0 0% 100%;
 
-    --border: 230 15% 20%;
-    --input: 230 15% 20%;
-    --ring: 220 80% 65%;
+    --border: 240 10% 20%;
+    --input: 240 10% 20%;
+    --ring: 4 100% 67%;
 
-    --paw-pink: 330 50% 65%;
-    --whisker-gold: 45 60% 50%;
-    --fur-cream: 230 15% 14%;
+    --paw-pink: 4 100% 67%;
+    --whisker-gold: 20 100% 62%;
+    --fur-cream: 240 15% 14%;
     --eye-blue: 220 80% 65%;
     --nose-pink: 330 45% 60%;
     --warm-brown: 25 20% 50%;
 
-    --side-a: 220 80% 65%;
-    --side-a-light: 220 50% 18%;
-    --side-b: 330 55% 55%;
-    --side-b-light: 330 40% 18%;
+    --side-a: 4 100% 67%;
+    --side-a-light: 4 60% 18%;
+    --side-b: 220 80% 65%;
+    --side-b-light: 220 50% 18%;
 
-    --gradient-hero: linear-gradient(180deg, hsl(230 25% 10%) 0%, hsl(230 20% 13%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(230 20% 16%), hsl(230 15% 12%));
-    --gradient-primary: linear-gradient(135deg, hsl(220 80% 65%), hsl(220 85% 55%));
-    --gradient-accent: linear-gradient(135deg, hsl(280 50% 60%), hsl(330 55% 55%));
-    --gradient-warm: linear-gradient(135deg, hsl(230 15% 18%), hsl(230 20% 14%));
+    --gradient-hero: hsl(240 20% 10%);
+    --gradient-card: hsl(240 15% 14%);
+    --gradient-primary: hsl(4 100% 67%);
+    --gradient-accent: hsl(20 100% 62%);
+    --gradient-warm: hsl(240 12% 18%);
   }
 }
 
@@ -162,24 +156,23 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Poppins', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3 {
-    font-family: 'Nunito', sans-serif;
-    font-weight: 800;
+    font-family: 'Poppins', sans-serif;
   }
 }
 
 @layer utilities {
   .paw-shadow {
-    box-shadow: 0 8px 30px -8px hsl(var(--paw-pink) / 0.3);
+    box-shadow: 0 6px 24px -4px hsl(var(--primary) / 0.35);
   }
 
   .fur-shadow {
-    box-shadow: 0 4px 24px -2px hsl(0 0% 0% / 0.06);
+    box-shadow: 0 2px 12px -2px hsl(0 0% 0% / 0.06);
   }
 
   .glass-card {
@@ -189,7 +182,7 @@
   }
 
   .glass-nav {
-    background: hsl(var(--card) / 0.75);
+    background: hsl(var(--background) / 0.8);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
@@ -198,11 +191,27 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  .gradient-primary {
-    background: var(--gradient-primary);
+  .noise-overlay {
+    position: relative;
+  }
+  .noise-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  .gradient-accent {
-    background: var(--gradient-accent);
+  .marquee {
+    display: flex;
+    animation: marquee-scroll 25s linear infinite;
+  }
+
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
   }
 }
