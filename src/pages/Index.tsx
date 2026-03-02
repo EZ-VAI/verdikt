@@ -7,9 +7,9 @@ import BottomNav from '@/components/BottomNav';
 import { createCase } from '@/lib/api';
 
 const steps = [
-  { num: 1, text: 'Start a case & write your side of the story', icon: '🐾' },
-  { num: 2, text: 'Share the link with your partner', icon: '🐾' },
-  { num: 3, text: 'Judge Whiskers delivers the purrfect verdict!', icon: '🐾' },
+  { num: 1, text: 'Start a case & write your side of the story' },
+  { num: 2, text: 'Share the link with your partner' },
+  { num: 3, text: 'Judge Whiskers delivers the purrfect verdict!' },
 ];
 
 const Index = () => {
@@ -34,10 +34,9 @@ const Index = () => {
         {/* Hero */}
         <motion.div
           className="text-center space-y-5"
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={0}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
         >
           <div className="flex justify-center">
             <div className="relative">
@@ -58,29 +57,24 @@ const Index = () => {
         {/* How it works — vertical stepper */}
         <motion.div
           className="space-y-4"
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={1}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
         >
           <h2 className="text-lg font-extrabold text-center text-foreground">How it works</h2>
           <div className="relative pl-8">
-            {/* Dotted connector line */}
             <div className="absolute left-[15px] top-4 bottom-4 w-px border-l-2 border-dotted border-primary/25" />
-
             <div className="space-y-5">
-              {steps.map(({ num, text, icon }) => (
+              {steps.map(({ num, text }) => (
                 <motion.div
                   key={num}
                   className="flex items-start gap-4 relative"
-                  variants={fadeUp}
-                  custom={1 + num * 0.3}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.4, delay: 0.2 + num * 0.1 }}
                 >
-                  {/* Numbered circle */}
-                  <div className="absolute -left-8 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-primary-foreground gradient-primary shadow-md shrink-0">
-                    {icon === '🐾' ? (
-                      <span className="text-sm">{icon}</span>
-                    ) : num}
+                  <div className="absolute -left-8 w-8 h-8 rounded-full flex items-center justify-center text-sm gradient-primary shadow-md shrink-0">
+                    🐾
                   </div>
                   <p className="text-sm text-foreground/80 leading-relaxed pt-1">{text}</p>
                 </motion.div>
@@ -92,10 +86,9 @@ const Index = () => {
         {/* Start form card */}
         <motion.div
           className="bg-card rounded-3xl p-6 fur-shadow space-y-4"
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={3}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
         >
           <div className="space-y-1">
             <h3 className="text-base font-extrabold text-foreground">Start a New Case</h3>
@@ -124,10 +117,9 @@ const Index = () => {
         {/* Join hint */}
         <motion.div
           className="bg-card rounded-3xl p-5 fur-shadow text-center space-y-1"
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          custom={4}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.45 }}
         >
           <div className="flex items-center justify-center gap-2">
             <Share2 className="w-4 h-4 text-muted-foreground" />
