@@ -11,14 +11,14 @@ const ThemeSwitcher = () => {
   ];
 
   return (
-    <div className="flex gap-1 p-1 rounded-full bg-muted border border-border">
+    <div className="flex gap-1 p-1 rounded-full bg-secondary">
       {themes.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
           onClick={() => setTheme(id)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-body font-semibold transition-all ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
             theme === id
-              ? 'bg-primary text-primary-foreground paw-shadow'
+              ? 'gradient-primary text-primary-foreground shadow-md'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >

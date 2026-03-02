@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Fredoka One", "cursive"],
-        body: ["Quicksand", "sans-serif"],
+        display: ["Nunito", "sans-serif"],
+        body: ["Nunito", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -82,6 +82,7 @@ export default {
         sm: "calc(var(--radius) - 4px)",
         xl: "calc(var(--radius) + 4px)",
         "2xl": "calc(var(--radius) + 8px)",
+        "3xl": "1.5rem",
       },
       keyframes: {
         "accordion-down": {
@@ -102,7 +103,11 @@ export default {
         },
         "float": {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+        "fade-up": {
+          "0%": { opacity: "0", transform: "translateY(16px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
         },
       },
       animation: {
@@ -111,6 +116,7 @@ export default {
         "paw-bounce": "paw-bounce 2s ease-in-out infinite",
         "tail-wag": "tail-wag 1s ease-in-out infinite",
         "float": "float 3s ease-in-out infinite",
+        "fade-up": "fade-up 0.5s ease-out both",
       },
     },
   },
