@@ -12,8 +12,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Poppins", "sans-serif"],
-        body: ["Poppins", "sans-serif"],
+        display: ["Nunito", "sans-serif"],
+        body: ["Nunito", "sans-serif"],
         handwritten: ["Caveat", "cursive"],
       },
       colors: {
