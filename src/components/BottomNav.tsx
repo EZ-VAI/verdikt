@@ -30,29 +30,43 @@ const BottomNav = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      <nav className="fixed bottom-0 left-0 right-0 z-40 glass-nav safe-area-bottom">
-        <div className="flex items-center justify-around px-8 py-3 max-w-md mx-auto">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 glass-nav border-t border-border/60 safe-area-bottom">
+        <div className="flex items-center justify-around px-8 py-2.5 max-w-md mx-auto">
           {links.map(({ to, icon: Icon }) => {
             const active = location.pathname === to;
             return (
               <Link
                 key={to}
                 to={to}
-                className={`p-2 rounded-lg transition-colors ${
+                className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-colors ${
                   active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 1.5} />
+                <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 2} />
+                {active && (
+                  <motion.div
+                    className="w-1 h-1 rounded-full bg-primary"
+                    layoutId="nav-dot"
+                    transition={{ duration: 0.2 }}
+                  />
+                )}
               </Link>
             );
           })}
           <button
             onClick={() => setShowThemes(!showThemes)}
-            className={`p-2 rounded-lg transition-colors ${
+            className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-colors ${
               showThemes ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <Palette className="w-5 h-5" strokeWidth={showThemes ? 2.5 : 1.5} />
+            <Palette className="w-5 h-5" strokeWidth={showThemes ? 2.5 : 2} />
+            {showThemes && (
+              <motion.div
+                className="w-1 h-1 rounded-full bg-primary"
+                layoutId="nav-dot"
+                transition={{ duration: 0.2 }}
+              />
+            )}
           </button>
         </div>
       </nav>
