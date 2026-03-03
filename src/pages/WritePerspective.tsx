@@ -7,18 +7,23 @@ import BottomNav from '@/components/BottomNav';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import StoryReviewStep from '@/components/StoryReviewStep';
 import PartnerInputStep from '@/components/PartnerInputStep';
+import AvatarPicker from '@/components/AvatarPicker';
+import LanguagePicker from '@/components/LanguagePicker';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
   subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
+  updateCaseAvatar,
 } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-type Step = 'write' | 'review' | 'partner';
+type Step = 'avatar' | 'write' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const [caseData, setCaseData] = useState<any>(null);
   const [name, setName] = useState('');
@@ -27,8 +32,9 @@ const WritePerspective = () => {
   const [submitting, setSubmitting] = useState(false);
   const [suggestion, setSuggestion] = useState('');
   const [sugLoading, setSugLoading] = useState(false);
+  const [avatar, setAvatar] = useState(0);
 
-  const [step, setStep] = useState<Step>('write');
+  const [step, setStep] = useState<Step>('avatar');
   const [reviewData, setReviewData] = useState<any>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [partnerPerspective, setPartnerPerspective] = useState<string | null>(null);
@@ -44,11 +50,11 @@ const WritePerspective = () => {
       const existingStory = isA ? data.side_a_story : data.side_b_story;
       if (existingStory) {
         setStory(existingStory);
-        // If this side already submitted, go to partner step
         setStep('partner');
       }
       setName(isA ? data.side_a_name || '' : data.side_b_name || '');
       setPartnerName(isA ? data.side_b_name || '' : data.side_a_name || '');
+      setAvatar(isA ? (data.side_a_avatar || 0) : (data.side_b_avatar || 0));
       setLoading(false);
     }).catch(() => {
       toast({ title: 'Case not found', variant: 'destructive' });
@@ -70,7 +76,15 @@ const WritePerspective = () => {
 
   const shareLink = `${window.location.origin}/case/${token}/side/b`;
 
-  // Submit story → generate review
+  const handleAvatarConfirm = async () => {
+    if (caseData) {
+      try {
+        await updateCaseAvatar(caseData.id, side as 'a' | 'b', avatar);
+      } catch { /* non-critical */ }
+    }
+    setStep('write');
+  };
+
   const handleSubmit = async () => {
     if (!story.trim() || !caseData) return;
     setSubmitting(true);
@@ -78,15 +92,13 @@ const WritePerspective = () => {
       const updated = await submitStory(caseData.id, side as 'a' | 'b', story, name);
       setCaseData(updated);
 
-      // If both sides already have stories, go to result
       if (updated.status === 'ready') {
         navigate(`/case/${token}/result`);
         return;
       }
 
-      toast({ title: '✅ Story submitted!' });
+      toast({ title: t('write.submitted') });
 
-      // Generate review
       setStep('review');
       setReviewLoading(true);
       try {
@@ -94,7 +106,7 @@ const WritePerspective = () => {
         setReviewData(review);
       } catch {
         toast({ title: 'Could not generate review', variant: 'destructive' });
-        setStep('partner'); // fallback to partner step
+        setStep('partner');
       } finally {
         setReviewLoading(false);
       }
@@ -132,7 +144,6 @@ const WritePerspective = () => {
     }
   };
 
-  // Writing suggestion auto-trigger
   const handleGetSuggestion = useCallback(async () => {
     if (!story.trim() || story.length < 20) return;
     setSugLoading(true);
@@ -160,30 +171,34 @@ const WritePerspective = () => {
     );
   }
 
+  const allSteps: Step[] = ['avatar', 'write', 'review', 'partner'];
+  const stepLabels = ['Avatar', t('steps.write'), t('steps.review'), t('steps.partner')];
+
   return (
     <div className="min-h-screen pb-20 bg-background">
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
+        {/* Language picker */}
+        <div className="flex justify-end mb-2">
+          <LanguagePicker />
+        </div>
+
         {/* Progress indicator */}
         <div className="flex items-center gap-2 mb-4">
-          {(['write', 'review', 'partner'] as Step[]).map((s, i) => {
-            const stepIndex = ['write', 'review', 'partner'].indexOf(step);
+          {allSteps.map((s, i) => {
+            const stepIndex = allSteps.indexOf(step);
             const isActive = i === stepIndex;
             const isDone = i < stepIndex;
             return (
               <div key={s} className="flex-1 flex flex-col items-center gap-1">
                 <div
                   className={`h-1.5 w-full rounded-full transition-all duration-300 ${
-                    isActive
-                      ? 'bg-primary'
-                      : isDone
-                        ? 'bg-primary/60'
-                        : 'bg-border'
+                    isActive ? 'bg-primary' : isDone ? 'bg-primary/60' : 'bg-border'
                   }`}
                 />
                 <span className={`text-[10px] font-medium uppercase tracking-wide ${
                   isActive ? 'text-primary' : 'text-muted-foreground'
                 }`}>
-                  {i === 0 ? 'Write' : i === 1 ? 'Review' : 'Partner'}
+                  {stepLabels[i]}
                 </span>
               </div>
             );
@@ -201,41 +216,57 @@ const WritePerspective = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-bold">
-              {step === 'write' ? 'Your Side' : step === 'review' ? 'Story Review' : 'Partner\'s Side'}
+              {step === 'avatar' ? t('avatar.pick') : step === 'write' ? t('write.title') : step === 'review' ? t('review.title') : t('partner.title')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {step === 'write' ? 'Tell us what happened' : step === 'review' ? 'Here\'s what we see' : 'Get their perspective'}
+              {step === 'avatar' ? '🐱' : step === 'write' ? t('write.subtitle') : step === 'review' ? t('review.subtitle') : t('partner.subtitle')}
             </p>
           </div>
           <JudgeCat size="sm" />
         </motion.div>
 
+        {/* Step: Avatar */}
+        {step === 'avatar' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <AvatarPicker selected={avatar} onSelect={setAvatar} />
+            <button
+              onClick={handleAvatarConfirm}
+              className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
+              style={{
+                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+              }}
+            >
+              {t('write.title')} →
+            </button>
+          </motion.div>
+        )}
+
         {/* Step: Write */}
         {step === 'write' && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div>
-              <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">Your name</label>
+              <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">{t('write.name')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your name..."
+                placeholder={t('write.name_placeholder')}
                 className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-body font-bold text-muted-foreground">What happened?</label>
+                <label className="text-xs font-body font-bold text-muted-foreground">{t('write.story_label')}</label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
               <textarea
                 value={story}
                 onChange={(e) => setStory(e.target.value)}
-                placeholder="Tell your side of the story... Be honest and detailed!"
+                placeholder={t('write.story_placeholder')}
                 className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none h-40 focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p className="text-xs text-muted-foreground font-body mt-1">{story.length} characters</p>
+              <p className="text-xs text-muted-foreground font-body mt-1">{story.length} {t('write.chars')}</p>
             </div>
 
             {suggestion && (
@@ -243,7 +274,7 @@ const WritePerspective = () => {
                 <div className="flex items-start gap-2">
                   <Lightbulb className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-body font-bold mb-1">Writing Tip</p>
+                    <p className="text-xs font-body font-bold mb-1">{t('write.tip')}</p>
                     <p className="text-xs font-body text-muted-foreground">{suggestion}</p>
                   </div>
                 </div>
@@ -252,7 +283,7 @@ const WritePerspective = () => {
             {sugLoading && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground font-body">
                 <Loader2 className="w-3 h-3 animate-spin" />
-                Thinking...
+                {t('write.thinking')}
               </div>
             )}
 
@@ -265,7 +296,7 @@ const WritePerspective = () => {
               }}
             >
               <Send className="w-5 h-5" />
-              {submitting ? 'Submitting...' : 'Submit My Side'}
+              {submitting ? t('write.submitting') : t('write.submit')}
             </button>
           </motion.div>
         )}

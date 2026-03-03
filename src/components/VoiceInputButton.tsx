@@ -1,6 +1,8 @@
 import { useState, useRef, useCallback } from 'react';
 import { Mic, MicOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { LANGUAGES } from '@/lib/i18n';
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
@@ -11,6 +13,7 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
+  const { lang } = useLanguage();
 
   const toggle = useCallback(() => {
     if (listening) {
@@ -28,7 +31,10 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.lang = 'en-US';
+
+    // Use the speech code for the selected language
+    const langConfig = LANGUAGES.find(l => l.code === lang);
+    recognition.lang = langConfig?.speechCode || 'en-US';
 
     recognition.onresult = (event: any) => {
       let transcript = '';
@@ -53,7 +59,7 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
     recognitionRef.current = recognition;
     recognition.start();
     setListening(true);
-  }, [listening, onTranscript, toast]);
+  }, [listening, onTranscript, toast, lang]);
 
   return (
     <button
