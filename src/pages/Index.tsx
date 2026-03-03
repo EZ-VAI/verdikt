@@ -115,7 +115,7 @@ const Index = () => {
             </div>
             <div className="flex-1">
               <p className="font-display text-base font-extrabold">
-                {loading === 'quick' ? 'Opening...' : '🎮 Quick Settle'}
+                {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
               </p>
               <p className="text-xs text-muted-foreground font-body mt-0.5">
                 Settle the small stuff — fast & fun
