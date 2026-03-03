@@ -99,16 +99,21 @@ const WritePerspective = () => {
 
       toast({ title: t('write.submitted') });
 
-      setStep('review');
-      setReviewLoading(true);
-      try {
-        const review = await reviewStory(story, name);
-        setReviewData(review);
-      } catch {
-        toast({ title: 'Could not generate review', variant: 'destructive' });
+      // Skip review for very short stories (edge function requires 20+ chars)
+      if (story.trim().length < 20) {
         setStep('partner');
-      } finally {
-        setReviewLoading(false);
+      } else {
+        setStep('review');
+        setReviewLoading(true);
+        try {
+          const review = await reviewStory(story, name);
+          setReviewData(review);
+        } catch {
+          toast({ title: 'Could not generate review', variant: 'destructive' });
+          setStep('partner');
+        } finally {
+          setReviewLoading(false);
+        }
       }
     } catch {
       toast({ title: 'Error', description: 'Could not submit story', variant: 'destructive' });
