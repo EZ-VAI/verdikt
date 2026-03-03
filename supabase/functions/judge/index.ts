@@ -59,7 +59,7 @@ serve(async (req) => {
     try {
       const args = await aiCall(
         [
-          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each 1-2 sentences, concise and neutral." },
+          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each should be 2-3 concise bullet points in markdown (use - for bullets). Each bullet is one short sentence capturing a key point. Be neutral and factual." },
           { role: "user", content: `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}` }
         ],
         [{
@@ -91,7 +91,18 @@ serve(async (req) => {
     try {
       const args = await aiCall(
         [
-          { role: "system", content: `You are an empathetic relationship counselor. Given both sides of a couple's argument, write a brief "what your partner might be feeling" section. Address BOTH partners — help each person understand the other's emotional state, unspoken needs, and possible fears. Be warm, non-judgmental, and insightful. Use markdown. Keep it to 3-4 short paragraphs.` },
+          { role: "system", content: `You are an empathetic relationship counselor. Given both sides of a couple's argument, write a structured "what your partner might be feeling" section using this exact markdown format:
+
+**🧠 What they might be thinking**
+- (2-3 single-sentence bullet points)
+
+**💔 Where they might feel hurt**
+- (2-3 single-sentence bullet points)
+
+**🤝 What they might need from you**
+- (2-3 single-sentence bullet points)
+
+Be warm, non-judgmental. Each bullet is ONE short sentence. No paragraphs.` },
           { role: "user", content: `${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
         ],
         [{
@@ -124,11 +135,14 @@ serve(async (req) => {
 Your job:
 1. Analyze both sides fairly
 2. Give a percentage split (must total 100) of who has a stronger case
-3. Provide a detailed, balanced explanation using markdown
-4. Give tailored relationship advice specific to the issues raised
+3. Provide an explanation using markdown bullet points — NOT paragraphs. Use this format:
+   **⚖️ Key findings**
+   - (3-4 bullet points, each one sentence)
+   **✅ Where each side is right**
+   - (2-3 bullets)
+4. Give advice as 3-4 actionable bullet points (use - for bullets), each one sentence. Be specific to this quarrel, not generic.
 
-Be empathetic. Neither side is fully "wrong" — focus on understanding and communication.
-Be specific to this quarrel, not generic.` },
+Be empathetic. Neither side is fully "wrong" — focus on understanding and communication.` },
         { role: "user", content: `Judge this quarrel:\n\n${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
       ],
       [{
