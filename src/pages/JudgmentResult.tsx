@@ -229,7 +229,7 @@ const JudgmentResult = () => {
                   <Eye className="w-4 h-4 text-whisker" />
                   <h3 className="font-display text-sm font-bold">What your partner might be thinking</h3>
                 </div>
-                <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
+                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
                   <ReactMarkdown>{formattedPerspective}</ReactMarkdown>
                 </div>
               </motion.div>
