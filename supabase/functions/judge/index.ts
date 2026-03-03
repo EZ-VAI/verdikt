@@ -66,7 +66,7 @@ serve(async (req) => {
       try {
         const args = await aiCall(LOVABLE_API_KEY,
           [
-            { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each: exactly 3 bullets. Each bullet is MAX 12 words. Use - for bullets. Be neutral and factual. No paragraphs." },
+            { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each: exactly 3 bullets. Each bullet is MAX 12 words. Use - for bullets. Be neutral, factual, and direct. No paragraphs. No emojis. No dramatic language." },
             { role: "user", content: storyContext }
           ],
           [{
