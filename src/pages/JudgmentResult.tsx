@@ -336,7 +336,7 @@ const JudgmentResult = () => {
 
         {/* ========== REAL TALK VERDICT ========== */}
         {isJudged && !isQuick && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2" style={{ gap: '8px' }}>
             <motion.div
               className="flex justify-center items-end gap-4 pt-4"
               initial={{ opacity: 0, scale: 0.8 }}
