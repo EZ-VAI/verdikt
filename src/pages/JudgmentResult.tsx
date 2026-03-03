@@ -206,7 +206,7 @@ const JudgmentResult = () => {
 
         {/* ========== QUICK SETTLE VERDICT ========== */}
         {isJudged && isQuick && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2" style={{ gap: '8px' }}>
             {/* Avatars: winner large centered, loser small to side */}
             <motion.div
               className="flex justify-center items-end gap-4 pt-4"
