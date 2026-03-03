@@ -203,7 +203,9 @@ const JudgmentResult = () => {
                 transition={{ delay: i * 0.1 }}
               >
                 <p className={`text-xs font-display font-bold text-${color} mb-1`}>{label}'s Side</p>
-                <p className="text-sm font-body">{summary}</p>
+                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:my-1 [&_li]:my-0.5">
+                  <ReactMarkdown>{summary}</ReactMarkdown>
+                </div>
               </motion.div>
             ))}
 
