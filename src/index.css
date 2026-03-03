@@ -64,13 +64,14 @@
   }
 
   .theme-samoyed {
-    --primary: 25 95% 55%;
-    --primary-dark: 25 95% 42%;
-    --ring: 25 95% 55%;
+    --primary: 25 95% 52%;
+    --primary-dark: 25 95% 40%;
+    --primary-glow: 40 100% 60%;
+    --ring: 25 95% 52%;
     --paw-pink: 350 50% 72%;
     --whisker-gold: 35 90% 55%;
 
-    --side-a: 25 95% 55%;
+    --side-a: 25 95% 52%;
     --side-a-light: 25 95% 95%;
     --side-b: 35 90% 55%;
     --side-b-light: 35 90% 95%;
