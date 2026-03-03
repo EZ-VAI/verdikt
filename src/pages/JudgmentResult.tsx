@@ -298,7 +298,7 @@ const JudgmentResult = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
             >
-              <h2 style={{ fontSize: '36px', fontWeight: 900, color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+              <h2 style={{ fontSize: '36px', fontWeight: 900, color: 'transparent', background: 'linear-gradient(135deg, #FF416C, #FF6B35)', WebkitBackgroundClip: 'text', backgroundClip: 'text', fontFamily: 'Nunito, sans-serif' }}>
                 {winnerName} wins this one.
               </h2>
               {(caseData as any)?.topic && (
