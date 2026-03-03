@@ -396,6 +396,9 @@ const JudgmentResult = () => {
               Show them.
             </motion.button>
 
+            {/* Rate the verdict - immediately after Share */}
+            <FeedbackForm caseId={caseData.id} />
+
             {caseData.category_scores && (
               <motion.div
                 className="p-4"
@@ -469,9 +472,6 @@ const JudgmentResult = () => {
                 <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
               </div>
             </motion.div>
-
-            {/* Rate the verdict - immediately after Share */}
-            <FeedbackForm caseId={caseData.id} />
 
             {caseData.advice && (
               <motion.div
