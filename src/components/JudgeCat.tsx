@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '@/contexts/ThemeContext';
-import judgeCat from '@/assets/judge-cat.jpg';
+import judgeCatNew from '@/assets/judge-cat-new.png';
 import judgeSamoyed from '@/assets/judge-samoyed.jpg';
 
 interface JudgeCatProps {
@@ -11,20 +11,21 @@ interface JudgeCatProps {
 const JudgeCat = ({ size = 'md', animate = true }: JudgeCatProps) => {
   const { theme } = useTheme();
   const sizeClasses = {
-    sm: 'w-16 h-16',
-    md: 'w-28 h-28',
-    lg: 'w-44 h-44',
+    sm: 'w-12 h-12',
+    md: 'w-24 h-24',
+    lg: 'w-40 h-40',
   };
 
-  const img = theme === 'samoyed' ? judgeSamoyed : judgeCat;
+  const img = theme === 'samoyed' ? judgeSamoyed : judgeCatNew;
+  const isSamoyed = theme === 'samoyed';
 
   return (
     <motion.div
-      className={`${sizeClasses[size]} rounded-full overflow-hidden border-4 border-card fur-shadow`}
-      animate={animate ? { y: [0, -8, 0] } : {}}
+      className={`${sizeClasses[size]} ${isSamoyed ? 'rounded-full overflow-hidden border-2 border-border' : ''}`}
+      animate={animate ? { y: [0, -5, 0] } : {}}
       transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
     >
-      <img src={img} alt="Judge" className="w-full h-full object-cover" />
+      <img src={img} alt="Judge" className="w-full h-full object-contain" />
     </motion.div>
   );
 };

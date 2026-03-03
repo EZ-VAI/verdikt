@@ -2,33 +2,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
-import quickSettleCat from '@/assets/quick-settle-cat.png';
-import realTalkCat from '@/assets/real-talk-cat.png';
 import LanguagePicker from '@/components/LanguagePicker';
 import { createCase } from '@/lib/api';
-import judgeCat from '@/assets/judge-cat.jpg';
-import judgeSamoyed from '@/assets/judge-samoyed.jpg';
-import { useTheme } from '@/contexts/ThemeContext';
+import judgeCatNew from '@/assets/judge-cat-new.png';
 import { useLanguage } from '@/contexts/LanguageContext';
-
-/* Hand-drawn style doodles */
-const Doodle = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <motion.span
-    className={`absolute text-xl select-none pointer-events-none ${className}`}
-    initial={{ opacity: 0, scale: 0 }}
-    animate={{ opacity: 1, scale: 1, rotate: [0, 8, -8, 0] }}
-    transition={{ duration: 0.6, delay: Math.random() * 0.4 + 0.5, type: 'spring' }}
-  >
-    {children}
-  </motion.span>
-);
 
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const navigate = useNavigate();
-  const { theme } = useTheme();
   const { t } = useLanguage();
-  const catImg = theme === 'samoyed' ? judgeSamoyed : judgeCat;
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     setLoading(mode === 'quick' ? 'quick' : 'real');
@@ -47,132 +29,87 @@ const Index = () => {
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
-        {/* Cat mascot — sticker style */}
+        {/* Hero mascot */}
         <motion.div
-          className="mb-6"
-          initial={{ opacity: 0, scale: 0.5 }}
+          className="mb-8"
+          initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, type: 'spring', bounce: 0.5 }}
+          transition={{ duration: 0.5, type: 'spring', bounce: 0.4 }}
         >
-          <motion.div
-            className="w-[140px] h-[140px] rounded-full overflow-hidden border-[6px] border-foreground bg-card"
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ boxShadow: '4px 4px 0 0 hsl(var(--foreground))' }}
-          >
-            <img src={catImg} alt="Verdikt Judge" className="w-full h-full object-cover" />
-          </motion.div>
+          <motion.img
+            src={judgeCatNew}
+            alt="Verdikt Judge Cat"
+            className="w-[220px] h-[220px] object-contain"
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+          />
         </motion.div>
 
         {/* Title */}
-        <motion.div
-          className="text-center mb-2 flex justify-center"
-          initial={{ opacity: 0, y: 20 }}
+        <motion.h1
+          className="text-4xl font-black text-foreground mb-2"
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
+          transition={{ delay: 0.15, duration: 0.4 }}
         >
-          {'Verdikt'.split('').map((letter, i) => (
-            <motion.span
-              key={i}
-              className="text-[40px] leading-none inline-block text-foreground"
-              style={{
-                fontFamily: "'Nunito', sans-serif",
-                fontWeight: 900,
-                letterSpacing: '-0.5px',
-              }}
-              animate={{
-                y: [0, -4, 0],
-                rotate: [0, i % 2 === 0 ? 2 : -2, 0],
-                scale: [1, 1.05, 1],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: 'easeInOut',
-                delay: i * 0.12,
-              }}
-            >
-              {letter}
-            </motion.span>
-          ))}
-        </motion.div>
+          Verdikt
+        </motion.h1>
 
-        {/* Tagline — chunky rounded font, no uppercase */}
+        {/* Tagline */}
         <motion.p
-          className="text-muted-foreground text-[17px] text-center font-semibold mb-8"
-          style={{ fontFamily: "'Fredoka', sans-serif" }}
+          className="text-muted-foreground text-base text-center mb-10"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.4 }}
+          transition={{ delay: 0.25, duration: 0.4 }}
         >
           {t('home.tagline')}
         </motion.p>
 
-        {/* Two mode cards */}
-        <div className="w-full max-w-sm space-y-4 relative">
-          {/* Doodles around cards */}
-          <Doodle className="-top-4 -left-3">⭐</Doodle>
-          <Doodle className="-top-2 -right-4">💥</Doodle>
-          <Doodle className="top-[45%] -left-6">💖</Doodle>
-          <Doodle className="top-[55%] -right-5">✨</Doodle>
-          <Doodle className="-bottom-3 left-6">⚡</Doodle>
-          <Doodle className="-bottom-2 right-8">🌟</Doodle>
-
-          {/* Quick Settle — warm, energetic, slightly tilted */}
+        {/* Mode cards */}
+        <div className="w-full max-w-sm space-y-4">
+          {/* Quick Settle */}
           <motion.button
             onClick={() => handleStart('quick')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl border-l-[5px] transition-all text-left disabled:opacity-50"
+            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-shadow hover:shadow-lg"
             style={{
-              backgroundColor: '#FFE8F0',
-              borderLeftColor: '#FF4D6D',
-              boxShadow: '3px 3px 0 0 #FF4D6D',
+              boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
             }}
-            initial={{ opacity: 0, y: 20, rotate: -1 }}
-            animate={{ opacity: 1, y: 0, rotate: -1 }}
-            transition={{ delay: 0.45, duration: 0.4 }}
-            whileHover={{ rotate: 0, scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.4 }}
+            whileTap={{ scale: 0.98 }}
           >
-            <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border-[3px] border-foreground"
-              style={{ boxShadow: '2px 2px 0 0 hsl(var(--foreground))' }}>
-              <img src={quickSettleCat} alt="Quick Settle" className="w-full h-full object-cover" />
-            </div>
+            <span className="text-3xl">🎮</span>
             <div className="flex-1">
-              <p className="text-base font-extrabold text-foreground" style={{ fontFamily: "'Nunito', sans-serif" }}>
+              <p className="text-base font-bold text-foreground">
                 {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
               </p>
-              <p className="text-xs text-muted-foreground font-medium mt-0.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 Settle the small stuff — fast & fun
               </p>
             </div>
           </motion.button>
 
-          {/* Real Talk — serious, darker tone */}
+          {/* Real Talk */}
           <motion.button
             onClick={() => handleStart('real_talk')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl border-l-[5px] transition-all text-left disabled:opacity-50"
+            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-shadow hover:shadow-lg"
             style={{
-              backgroundColor: '#E8EAFF',
-              borderLeftColor: '#5A6ABF',
-              boxShadow: '3px 3px 0 0 #5A6ABF',
+              boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
             }}
-            initial={{ opacity: 0, y: 20, rotate: 1 }}
-            animate={{ opacity: 1, y: 0, rotate: 1 }}
-            transition={{ delay: 0.55, duration: 0.4 }}
-            whileHover={{ rotate: 0, scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45, duration: 0.4 }}
+            whileTap={{ scale: 0.98 }}
           >
-            <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border-[3px] border-foreground"
-              style={{ boxShadow: '2px 2px 0 0 hsl(var(--foreground))' }}>
-              <img src={realTalkCat} alt="Real Talk" className="w-full h-full object-cover" />
-            </div>
+            <span className="text-3xl">⚖️</span>
             <div className="flex-1">
-              <p className="text-base font-extrabold text-foreground" style={{ fontFamily: "'Nunito', sans-serif" }}>
+              <p className="text-base font-bold text-foreground">
                 {loading === 'real' ? 'Opening...' : 'Real Talk'}
               </p>
-              <p className="text-xs text-muted-foreground font-medium mt-0.5" style={{ fontFamily: "'Fredoka', sans-serif" }}>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 For when it actually matters
               </p>
             </div>
