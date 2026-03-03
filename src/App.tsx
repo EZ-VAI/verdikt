@@ -25,6 +25,7 @@ const App = () => (
             <Route path="/case/:token/side/:side" element={<WritePerspective />} />
             <Route path="/case/:token/result" element={<JudgmentResult />} />
             <Route path="/history" element={<CaseHistory />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

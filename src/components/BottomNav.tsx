@@ -11,6 +11,7 @@ const BottomNav = () => {
   const links = [
     { to: '/', icon: Home, label: 'Home' },
     { to: '/history', icon: Clock, label: 'History' },
+    { to: '/settings', icon: Settings, label: 'Settings' },
   ];
 
   return (

@@ -224,7 +224,7 @@ const JudgmentResult = () => {
               </motion.div>
             )}
 
-            <FeedbackForm caseId={caseData.id} />
+            <CatReactionPicker caseId={caseData.id} />
           </motion.div>
         )}
       </div>
