@@ -22,7 +22,7 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
     try {
       await submitFeedback(caseId, rating, suggestion || undefined);
       setSubmitted(true);
-      toast({ title: '🐾 Thanks for your feedback!' });
+      toast({ title: '✅ Thanks for your feedback!' });
     } catch {
       toast({ title: 'Oops!', description: 'Failed to submit feedback', variant: 'destructive' });
     } finally {
@@ -35,17 +35,17 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="text-center p-4 rounded-2xl bg-secondary"
+        className="text-center p-4 rounded-2xl bg-secondary border-2 border-border"
       >
-        <p className="font-display text-lg">🐾 Thank mew!</p>
-        <p className="text-sm text-muted-foreground font-body mt-1">Your feedback helps Judge Whiskers improve!</p>
+        <p className="font-display text-lg font-bold">Thank you! 🎉</p>
+        <p className="text-sm text-muted-foreground font-body mt-1">Your feedback helps us improve!</p>
       </motion.div>
     );
   }
 
   return (
-    <div className="space-y-3 p-4 rounded-2xl bg-secondary/50 border border-border">
-      <p className="font-display text-sm">Rate the judgment</p>
+    <div className="space-y-3 p-4 rounded-2xl bg-secondary border-2 border-border">
+      <p className="font-display text-sm font-bold">Rate the verdict</p>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
@@ -71,13 +71,13 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
             <textarea
               value={suggestion}
               onChange={(e) => setSuggestion(e.target.value)}
-              placeholder="Any suggestions for Judge Whiskers? 🐱"
-              className="w-full p-3 rounded-xl bg-background border border-input text-sm font-body resize-none h-20 focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="Any suggestions?"
+              className="w-full p-3 rounded-xl bg-background border-2 border-border text-sm font-body resize-none h-20 focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground font-body font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-body font-bold text-sm btn-3d disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
               {loading ? 'Sending...' : 'Send Feedback'}

@@ -26,7 +26,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Main content — vertically centered */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
         {/* Big cat mascot */}
         <motion.div
@@ -41,7 +40,7 @@ const Index = () => {
             transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
             style={{ boxShadow: '0 10px 0 0 hsl(var(--primary-dark))' }}
           >
-            <img src={catImg} alt="Judge Whiskers" className="w-full h-full object-cover" />
+            <img src={catImg} alt="Verdikt Judge" className="w-full h-full object-cover" />
           </motion.div>
         </motion.div>
 
@@ -52,7 +51,7 @@ const Index = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
         >
-          Judge Whiskers
+          Verdikt
         </motion.h1>
 
         {/* Tagline */}
@@ -63,7 +62,7 @@ const Index = () => {
           transition={{ delay: 0.35, duration: 0.4 }}
           style={{ transform: 'rotate(-1.5deg)' }}
         >
-          settle it. fur real.
+          see their side. find your middle.
         </motion.p>
       </div>
 

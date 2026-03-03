@@ -1,0 +1,1 @@
+ALTER TABLE public.cases ADD COLUMN other_half_perspective text;

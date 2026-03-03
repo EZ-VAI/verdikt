@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           explanation: string | null
           id: string
+          other_half_perspective: string | null
           share_token: string
           side_a_name: string | null
           side_a_percentage: number | null
@@ -38,6 +39,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
+          other_half_perspective?: string | null
           share_token?: string
           side_a_name?: string | null
           side_a_percentage?: number | null
@@ -56,6 +58,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
+          other_half_perspective?: string | null
           share_token?: string
           side_a_name?: string | null
           side_a_percentage?: number | null
