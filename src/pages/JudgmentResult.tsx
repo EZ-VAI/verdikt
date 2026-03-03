@@ -190,7 +190,7 @@ const JudgmentResult = () => {
                 />
               </div>
               <h2 className="font-display text-3xl font-black">
-                {winnerName} wins this round 🏆
+                {winnerName} wins this one.
               </h2>
               {(caseData as any)?.topic && (
                 <p className="text-sm text-muted-foreground font-body mt-2">
