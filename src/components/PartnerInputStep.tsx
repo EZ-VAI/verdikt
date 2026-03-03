@@ -4,6 +4,7 @@ import { Send, Share2, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
 import ShareSheet from '@/components/ShareSheet';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
+import AvatarPicker from '@/components/AvatarPicker';
 import { reviewStory } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
