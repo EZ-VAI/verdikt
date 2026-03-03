@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useAnimation } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import { createCase } from '@/lib/api';
@@ -13,6 +13,18 @@ const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const gavelControls = useAnimation();
+
+  // Gavel tap every 5s
+  useEffect(() => {
+    const interval = setInterval(() => {
+      gavelControls.start({
+        rotate: [0, -15, 0],
+        transition: { duration: 0.3, ease: 'easeInOut' },
+      });
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [gavelControls]);
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     setLoading(mode === 'quick' ? 'quick' : 'real');
@@ -25,26 +37,30 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen flex flex-col" style={{ background: '#FFFBF5' }}>
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
-        {/* Hero mascot */}
+        {/* Hero mascot — bounce in + float + gavel tap */}
         <motion.div
           className="mb-8"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, type: 'spring', bounce: 0.4 }}
+          initial={{ opacity: 0, scale: 0.5, y: 30 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
         >
-          <motion.img
-            src={judgeCatNew}
-            alt="Verdikt Judge Cat"
-            className="w-[220px] h-[220px] object-contain"
-            animate={{ y: [0, -6, 0] }}
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          />
+          >
+            <motion.img
+              src={judgeCatNew}
+              alt="Verdikt Judge Cat"
+              className="w-[220px] h-[220px] object-contain"
+              animate={gavelControls}
+            />
+          </motion.div>
         </motion.div>
 
         {/* Title */}
@@ -52,17 +68,18 @@ const Index = () => {
           className="text-4xl font-black text-foreground mb-2"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.4 }}
+          transition={{ delay: 0.2, duration: 0.4 }}
         >
           Verdikt
         </motion.h1>
 
         {/* Tagline */}
         <motion.p
-          className="text-muted-foreground text-base text-center mb-10"
+          className="text-base text-center mb-10"
+          style={{ color: '#999999' }}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.4 }}
+          transition={{ delay: 0.35, duration: 0.4 }}
         >
           {t('home.tagline')}
         </motion.p>
@@ -73,14 +90,15 @@ const Index = () => {
           <motion.button
             onClick={() => handleStart('quick')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-shadow hover:shadow-lg"
+            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-all duration-150"
             style={{
               boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+              borderTop: '3px solid #FF416C',
             }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.4 }}
-            whileTap={{ scale: 0.98 }}
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5, duration: 0.4, ease: 'easeOut' }}
+            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
           >
             <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
               <img src={quickSettleIcon} alt="Quick Settle" className="w-full h-full object-cover" />
@@ -99,14 +117,15 @@ const Index = () => {
           <motion.button
             onClick={() => handleStart('real_talk')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-shadow hover:shadow-lg"
+            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-all duration-150"
             style={{
               boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+              borderTop: '3px solid #5B6EF5',
             }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.45, duration: 0.4 }}
-            whileTap={{ scale: 0.98 }}
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.65, duration: 0.4, ease: 'easeOut' }}
+            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
           >
             <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
               <img src={realTalkIcon} alt="Real Talk" className="w-full h-full object-cover" />
