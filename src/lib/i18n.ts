@@ -13,7 +13,7 @@ export const LANGUAGES: { code: Lang; label: string; flag: string; speechCode: s
 
 const translations: Record<Lang, Record<string, string>> = {
   en: {
-    'home.tagline': "who's actually right tho? 👀",
+    'home.tagline': 'see their side. find your middle.',
     'home.cta': 'settle this',
     'home.loading': 'opening case...',
     'write.title': 'Your Side',
