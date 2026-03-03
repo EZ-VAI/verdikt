@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, Eye, ArrowRight, CheckCircle2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ReviewData {
   summary: string;
@@ -25,6 +26,7 @@ const StoryReviewStep = ({
   onProceed,
 }: StoryReviewStepProps) => {
   const [showPerspective, setShowPerspective] = useState(false);
+  const { t } = useLanguage();
 
   const handleShowPerspective = () => {
     setShowPerspective(true);
@@ -41,16 +43,16 @@ const StoryReviewStep = ({
       <div className="p-4 rounded-2xl bg-secondary border-2 border-border space-y-4">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-primary" />
-          <h3 className="font-display text-base font-bold">Your Story — Reviewed</h3>
+          <h3 className="font-display text-base font-bold">{t('review.your_story')}</h3>
         </div>
 
         <div>
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Summary</p>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{t('review.summary')}</p>
           <p className="text-sm font-body">{review.summary}</p>
         </div>
 
         <div>
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Pain Points</p>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{t('review.pain_points')}</p>
           <ul className="space-y-1.5">
             {review.pain_points.map((point, i) => (
               <li key={i} className="flex items-start gap-2 text-sm font-body">
@@ -62,7 +64,7 @@ const StoryReviewStep = ({
         </div>
 
         <div>
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Emotional Undertones</p>
+          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{t('review.emotional')}</p>
           <div className="flex flex-wrap gap-2">
             {review.emotional_undertones.map((emotion, i) => (
               <span key={i} className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">
@@ -80,7 +82,7 @@ const StoryReviewStep = ({
           className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
         >
           <Eye className="w-4 h-4" />
-          See what AI thinks your partner might feel
+          {t('review.see_perspective')}
         </button>
       ) : (
         <motion.div
@@ -90,12 +92,12 @@ const StoryReviewStep = ({
         >
           <div className="flex items-center gap-2 mb-3">
             <Eye className="w-4 h-4 text-primary" />
-            <h3 className="font-display text-sm font-bold">What your partner might feel</h3>
+            <h3 className="font-display text-sm font-bold">{t('review.partner_feel')}</h3>
           </div>
           {loadingPerspective ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground py-4 justify-center">
               <Loader2 className="w-4 h-4 animate-spin" />
-              Analyzing...
+              {t('review.analyzing')}
             </div>
           ) : partnerPerspective ? (
             <div className="text-sm font-body prose prose-sm max-w-none">
@@ -114,7 +116,7 @@ const StoryReviewStep = ({
         }}
       >
         <ArrowRight className="w-5 h-5" />
-        Continue to Next Step
+        {t('review.continue')}
       </button>
     </motion.div>
   );

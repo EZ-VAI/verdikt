@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Copy, Check, Share2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ShareSheetProps {
   shareLink: string;
@@ -9,9 +10,13 @@ interface ShareSheetProps {
   text?: string;
 }
 
-const ShareSheet = ({ shareLink, title = 'Verdikt — settle our quarrel!', text = "I've shared my side. Now it's your turn!" }: ShareSheetProps) => {
+const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
+
+  const resolvedTitle = title || t('share.title');
+  const resolvedText = text || t('share.text');
 
   const handleCopy = () => {
     navigator.clipboard.writeText(shareLink);
@@ -23,7 +28,7 @@ const ShareSheet = ({ shareLink, title = 'Verdikt — settle our quarrel!', text
   const handleNativeShare = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title, text, url: shareLink });
+        await navigator.share({ title: resolvedTitle, text: resolvedText, url: shareLink });
       } catch {
         // user cancelled
       }
@@ -31,8 +36,8 @@ const ShareSheet = ({ shareLink, title = 'Verdikt — settle our quarrel!', text
   };
 
   const encodedUrl = encodeURIComponent(shareLink);
-  const encodedText = encodeURIComponent(text);
-  const encodedTitle = encodeURIComponent(title);
+  const encodedText = encodeURIComponent(resolvedText);
+  const encodedTitle = encodeURIComponent(resolvedTitle);
 
   const socials = [
     { label: 'WhatsApp', emoji: '💬', href: `https://wa.me/?text=${encodedText}%20${encodedUrl}` },
@@ -86,7 +91,7 @@ const ShareSheet = ({ shareLink, title = 'Verdikt — settle our quarrel!', text
           className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm btn-3d"
         >
           <Share2 className="w-4 h-4" />
-          Share via...
+          {t('share.via')}
         </button>
       )}
     </div>

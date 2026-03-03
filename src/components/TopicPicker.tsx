@@ -1,14 +1,7 @@
 import { motion } from 'framer-motion';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
-
-const TOPICS = [
-  { label: 'Who picks dinner tonight', emoji: '🍜' },
-  { label: 'Was that text reply too slow', emoji: '📱' },
-  { label: "Who's been lazier this week", emoji: '🛋️' },
-  { label: 'Is this outfit actually good', emoji: '👗' },
-  { label: 'Who forgot to do the thing', emoji: '😅' },
-];
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface TopicPickerProps {
   onSelect: (topic: string) => void;
@@ -17,6 +10,15 @@ interface TopicPickerProps {
 const TopicPicker = ({ onSelect }: TopicPickerProps) => {
   const [custom, setCustom] = useState('');
   const [showCustom, setShowCustom] = useState(false);
+  const { t } = useLanguage();
+
+  const TOPICS = [
+    { label: t('topic.dinner'), emoji: '🍜' },
+    { label: t('topic.text'), emoji: '📱' },
+    { label: t('topic.lazy'), emoji: '🛋️' },
+    { label: t('topic.outfit'), emoji: '👗' },
+    { label: t('topic.forgot'), emoji: '😅' },
+  ];
 
   return (
     <motion.div
@@ -24,7 +26,7 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-3"
     >
-      <p className="text-center text-sm font-body text-muted-foreground">What's the debate about?</p>
+      <p className="text-center text-sm font-body text-muted-foreground">{t('topic.what_debate')}</p>
 
       <div className="grid grid-cols-1 gap-2.5">
         {TOPICS.map((topic, i) => (
@@ -52,7 +54,7 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
             whileTap={{ scale: 0.97 }}
           >
             <Pencil className="w-5 h-5 text-primary" />
-            <span className="text-sm font-bold font-body text-primary">Custom — type your own</span>
+            <span className="text-sm font-bold font-body text-primary">{t('topic.custom')}</span>
           </motion.button>
         ) : (
           <motion.div
@@ -64,7 +66,7 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
               type="text"
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
-              placeholder="What's the argument about?"
+              placeholder={t('topic.custom_placeholder')}
               className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body focus:outline-none focus:ring-2 focus:ring-primary"
               autoFocus
             />
@@ -76,7 +78,7 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
                 background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
               }}
             >
-              Let's go →
+              {t('topic.go')}
             </button>
           </motion.div>
         )}

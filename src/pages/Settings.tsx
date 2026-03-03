@@ -6,6 +6,7 @@ import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
 import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
@@ -18,6 +19,7 @@ interface SlotState {
 const Settings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [slots, setSlots] = useState<SlotState[]>(
     DEFAULT_LABELS.map((l) => ({ image_url: null, label: l, loading: false }))
   );
@@ -93,8 +95,8 @@ const Settings = () => {
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div className="flex-1">
-            <h1 className="font-display text-xl font-extrabold text-foreground">Settings</h1>
-            <p className="text-xs text-muted-foreground font-body">Customize your experience</p>
+            <h1 className="font-display text-xl font-extrabold text-foreground">{t('settings.title')}</h1>
+            <p className="text-xs text-muted-foreground font-body">{t('settings.subtitle')}</p>
           </div>
           <JudgeCat size="sm" />
         </motion.div>
@@ -105,8 +107,8 @@ const Settings = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <h2 className="font-display text-base font-extrabold text-foreground mb-1">Customize Reactions</h2>
-          <p className="text-xs text-muted-foreground font-body mb-4">Upload your own images for verdict reactions</p>
+          <h2 className="font-display text-base font-extrabold text-foreground mb-1">{t('settings.reactions')}</h2>
+          <p className="text-xs text-muted-foreground font-body mb-4">{t('settings.reactions_desc')}</p>
 
           <div className="grid grid-cols-4 gap-3 mb-6">
             {slots.map((slot, i) => (
@@ -162,7 +164,7 @@ const Settings = () => {
             className="p-4 rounded-2xl bg-white"
             style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
           >
-            <p className="text-xs font-display font-extrabold mb-3 text-muted-foreground">Live Preview</p>
+            <p className="text-xs font-display font-extrabold mb-3 text-muted-foreground">{t('settings.preview')}</p>
             <div className="flex items-center justify-around">
               {slots.map((slot, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">

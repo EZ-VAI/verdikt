@@ -4,9 +4,11 @@ import { motion } from 'framer-motion';
 import { Clock, ChevronRight, Gavel, Loader2, ArrowLeft } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import { getAllCases } from '@/lib/api';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const CaseHistory = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [cases, setCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -19,10 +21,10 @@ const CaseHistory = () => {
 
   const statusLabel = (status: string) => {
     switch (status) {
-      case 'waiting': return { text: 'Waiting', color: 'text-muted-foreground' };
-      case 'ready': return { text: 'Ready', color: 'text-side-a' };
-      case 'judging': return { text: 'Judging...', color: 'text-accent' };
-      case 'judged': return { text: 'Judged', color: 'text-foreground' };
+      case 'waiting': return { text: t('history.waiting'), color: 'text-muted-foreground' };
+      case 'ready': return { text: t('history.ready'), color: 'text-side-a' };
+      case 'judging': return { text: t('history.judging'), color: 'text-accent' };
+      case 'judged': return { text: t('history.judged'), color: 'text-foreground' };
       default: return { text: status, color: 'text-muted-foreground' };
     }
   };
@@ -44,8 +46,8 @@ const CaseHistory = () => {
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div>
-            <h1 className="font-display text-xl font-extrabold text-foreground">Past Cases</h1>
-            <p className="text-xs text-muted-foreground font-body">Your verdict history</p>
+            <h1 className="font-display text-xl font-extrabold text-foreground">{t('history.title')}</h1>
+            <p className="text-xs text-muted-foreground font-body">{t('history.subtitle')}</p>
           </div>
         </motion.div>
 
@@ -55,13 +57,13 @@ const CaseHistory = () => {
           </div>
         ) : cases.length === 0 ? (
           <motion.div className="text-center py-12" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <p className="text-sm text-muted-foreground font-body mb-4">No cases yet. Start your first one.</p>
+            <p className="text-sm text-muted-foreground font-body mb-4">{t('history.empty')}</p>
             <button
               onClick={() => navigate('/')}
               className="px-6 py-3 rounded-full text-white font-body font-extrabold text-sm"
               style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
             >
-              Start a Case
+              {t('history.start')}
             </button>
           </motion.div>
         ) : (

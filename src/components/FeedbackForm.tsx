@@ -3,6 +3,7 @@ import { Star, Send } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { submitFeedback } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface FeedbackFormProps {
   caseId: string;
@@ -15,6 +16,7 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const handleSubmit = async () => {
     if (rating === 0) return;
@@ -22,9 +24,9 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
     try {
       await submitFeedback(caseId, rating, suggestion || undefined);
       setSubmitted(true);
-      toast({ title: '✅ Thanks for your feedback!' });
+      toast({ title: `✅ ${t('feedback.thanks')}` });
     } catch {
-      toast({ title: 'Oops!', description: 'Failed to submit feedback', variant: 'destructive' });
+      toast({ title: 'Oops!', description: t('error.something_wrong'), variant: 'destructive' });
     } finally {
       setLoading(false);
     }
@@ -37,15 +39,15 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
         animate={{ opacity: 1, scale: 1 }}
         className="text-center p-4 rounded-2xl bg-secondary border-2 border-border"
       >
-        <p className="font-display text-lg font-bold">Thank you! 🎉</p>
-        <p className="text-sm text-muted-foreground font-body mt-1">Your feedback helps us improve!</p>
+        <p className="font-display text-lg font-bold">{t('feedback.thanks')}</p>
+        <p className="text-sm text-muted-foreground font-body mt-1">{t('feedback.helps')}</p>
       </motion.div>
     );
   }
 
   return (
     <div className="space-y-3 p-4 rounded-2xl bg-secondary border-2 border-border">
-      <p className="font-display text-sm font-bold">Rate the verdict</p>
+      <p className="font-display text-sm font-bold">{t('feedback.rate')}</p>
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((star) => {
           const isActive = star <= (hoverRating || rating);
@@ -72,7 +74,7 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
             <textarea
               value={suggestion}
               onChange={(e) => setSuggestion(e.target.value)}
-              placeholder="Any suggestions?"
+              placeholder={t('feedback.suggestions')}
               className="w-full p-3 rounded-xl bg-background border-2 border-border text-sm font-body resize-none h-20 focus:outline-none focus:ring-2 focus:ring-primary"
             />
             <button
@@ -81,7 +83,7 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-body font-bold text-sm btn-3d disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" />
-              {loading ? 'Sending...' : 'Send Feedback'}
+              {loading ? t('feedback.sending') : t('feedback.send')}
             </button>
           </motion.div>
         )}
