@@ -1,0 +1,192 @@
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Plus, X, Upload } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import BottomNav from '@/components/BottomNav';
+import JudgeCat from '@/components/JudgeCat';
+import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile, ReactionImage } from '@/lib/reactions-api';
+import { useToast } from '@/hooks/use-toast';
+
+const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
+
+interface SlotState {
+  image_url: string | null;
+  label: string;
+  loading: boolean;
+}
+
+const Settings = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [slots, setSlots] = useState<SlotState[]>(
+    DEFAULT_LABELS.map((l) => ({ image_url: null, label: l, loading: false }))
+  );
+  const fileRefs = useRef<(HTMLInputElement | null)[]>([null, null, null, null]);
+
+  useEffect(() => {
+    getReactionImages().then((images) => {
+      setSlots((prev) =>
+        prev.map((slot, i) => {
+          const img = images.find((im) => im.slot_index === i);
+          return img ? { ...slot, image_url: img.image_url, label: img.label } : slot;
+        })
+      );
+    });
+  }, []);
+
+  const handleFileChange = async (index: number, file: File | null) => {
+    if (!file) return;
+    const valid = ['image/png', 'image/gif', 'image/jpeg', 'image/webp'];
+    if (!valid.includes(file.type)) {
+      toast({ title: 'Invalid file type', variant: 'destructive' });
+      return;
+    }
+    setSlots((prev) => prev.map((s, i) => i === index ? { ...s, loading: true } : s));
+    try {
+      const url = await uploadReactionFile(file, index);
+      await upsertReactionImage(index, slots[index].label, url);
+      setSlots((prev) => prev.map((s, i) => i === index ? { ...s, image_url: url, loading: false } : s));
+      toast({ title: '✅ Reaction image uploaded!' });
+    } catch {
+      toast({ title: 'Upload failed', variant: 'destructive' });
+      setSlots((prev) => prev.map((s, i) => i === index ? { ...s, loading: false } : s));
+    }
+  };
+
+  const handleLabelChange = async (index: number, label: string) => {
+    setSlots((prev) => prev.map((s, i) => i === index ? { ...s, label } : s));
+    if (slots[index].image_url) {
+      try {
+        await upsertReactionImage(index, label, slots[index].image_url!);
+      } catch { /* ignore */ }
+    }
+  };
+
+  const handleDelete = async (index: number) => {
+    try {
+      await deleteReactionImage(index);
+      setSlots((prev) =>
+        prev.map((s, i) =>
+          i === index ? { image_url: null, label: DEFAULT_LABELS[i], loading: false } : s
+        )
+      );
+      toast({ title: 'Reaction removed' });
+    } catch {
+      toast({ title: 'Failed to remove', variant: 'destructive' });
+    }
+  };
+
+  return (
+    <div className="min-h-screen pb-20 bg-background">
+      <div className="max-w-md mx-auto px-4 pt-6 pb-8">
+        {/* Header */}
+        <motion.div
+          className="flex items-center gap-3 mb-6"
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-secondary border-2 border-border btn-3d">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1">
+            <h1 className="font-display text-xl font-extrabold">Settings</h1>
+            <p className="text-xs text-muted-foreground font-body">Customize your experience 🎨</p>
+          </div>
+          <JudgeCat size="sm" />
+        </motion.div>
+
+        {/* Customize Reactions */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <h2 className="font-display text-base font-extrabold mb-1">Customize Reactions</h2>
+          <p className="text-xs text-muted-foreground font-body mb-4">Upload your own cat images for verdict reactions</p>
+
+          <div className="grid grid-cols-4 gap-3 mb-6">
+            {slots.map((slot, i) => (
+              <div key={i} className="flex flex-col items-center gap-2">
+                {/* Upload area */}
+                <button
+                  onClick={() => fileRefs.current[i]?.click()}
+                  className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 bg-secondary hover:bg-muted transition-colors overflow-hidden"
+                >
+                  {slot.loading ? (
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  ) : slot.image_url ? (
+                    <>
+                      <img
+                        src={slot.image_url}
+                        alt={slot.label}
+                        className="absolute inset-0 w-full h-full object-cover rounded-2xl"
+                      />
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDelete(i); }}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center z-10"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-[9px] text-muted-foreground font-body font-bold uppercase">add cat</span>
+                    </>
+                  )}
+                </button>
+                <input
+                  ref={(el) => { fileRefs.current[i] = el; }}
+                  type="file"
+                  accept=".png,.gif,.jpg,.jpeg,.webp"
+                  className="hidden"
+                  onChange={(e) => handleFileChange(i, e.target.files?.[0] || null)}
+                />
+                {/* Label */}
+                <input
+                  type="text"
+                  value={slot.label}
+                  onChange={(e) => handleLabelChange(i, e.target.value)}
+                  placeholder={DEFAULT_LABELS[i]}
+                  className="w-full text-center text-[10px] font-display font-extrabold uppercase bg-transparent border-b border-border focus:border-primary outline-none py-1 text-foreground placeholder:text-muted-foreground"
+                  maxLength={12}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Live preview */}
+          <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
+            <p className="text-xs font-display font-extrabold mb-3 text-muted-foreground">Live Preview</p>
+            <div className="flex items-center justify-around">
+              {slots.map((slot, i) => (
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <div
+                    className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center"
+                    style={{
+                      border: '2.5px solid #F0E8E4',
+                      borderBottom: '5px solid #E8DAD4',
+                      background: 'white',
+                    }}
+                  >
+                    {slot.image_url ? (
+                      <img src={slot.image_url} alt={slot.label} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-lg text-muted-foreground">🐾</span>
+                    )}
+                  </div>
+                  <span className="text-[10px] font-display font-extrabold uppercase text-muted-foreground">
+                    {slot.label || '?'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+      <BottomNav />
+    </div>
+  );
+};
+
+export default Settings;
