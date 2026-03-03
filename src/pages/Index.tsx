@@ -137,7 +137,7 @@ const Index = () => {
             </div>
             <div className="flex-1">
               <p className="font-display text-base font-extrabold">
-                {loading === 'real' ? 'Opening...' : '⚖️ Real Talk'}
+                {loading === 'real' ? 'Opening...' : 'Real Talk'}
               </p>
               <p className="text-xs text-muted-foreground font-body mt-0.5">
                 For when it actually matters
