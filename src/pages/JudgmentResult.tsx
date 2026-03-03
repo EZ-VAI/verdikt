@@ -470,6 +470,9 @@ const JudgmentResult = () => {
               </div>
             </motion.div>
 
+            {/* Rate the verdict - immediately after Share */}
+            <FeedbackForm caseId={caseData.id} />
+
             {caseData.advice && (
               <motion.div
                 className="p-4"
@@ -479,7 +482,7 @@ const JudgmentResult = () => {
                 transition={{ delay: 1.4 }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.advice')}</h3>
+                  <h3 className="text-sm font-normal" style={{ color: '#999999' }}>{t('result.advice')}</h3>
                 </div>
                 <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
@@ -488,7 +491,6 @@ const JudgmentResult = () => {
             )}
 
             <CatReactionPicker caseId={caseData.id} />
-            <FeedbackForm caseId={caseData.id} />
           </motion.div>
         )}
       </div>

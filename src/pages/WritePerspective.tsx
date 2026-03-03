@@ -306,7 +306,7 @@ const WritePerspective = () => {
               <textarea
                 value={story}
                 onChange={(e) => setStory(e.target.value)}
-                placeholder={isQuick ? 'Keep it short and spicy...' : t('write.story_placeholder')}
+                placeholder={isQuick ? 'Keep it short.' : t('write.story_placeholder')}
                 className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
               />
               <div className="flex justify-between items-center mt-1">
