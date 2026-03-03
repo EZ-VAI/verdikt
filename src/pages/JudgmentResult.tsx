@@ -65,6 +65,38 @@ const JudgmentResult = () => {
 
   const stagger = { initial: { opacity: 0, y: 15 }, animate: { opacity: 1, y: 0 } };
 
+  const formatBulletSections = (raw?: string | null, maxPoints = 4) => {
+    if (!raw) return '';
+
+    const alreadyStructured = /^\s*[-*]\s+/m.test(raw) || /^\s*\*\*.+\*\*\s*$/m.test(raw);
+    if (alreadyStructured) return raw;
+
+    const toSentences = (text: string) =>
+      text
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, maxPoints);
+
+    const chunks = raw.split(/\n\s*\n+/).map((c) => c.trim()).filter(Boolean);
+
+    const formatted = chunks.map((chunk) => {
+      const headingMatch = chunk.match(/^(To\s+Partner\s+[AB]:\s*[^\n]+)/i);
+      const heading = headingMatch ? headingMatch[1].trim() : null;
+      const body = heading ? chunk.replace(headingMatch![1], '').trim() : chunk;
+      const points = toSentences(body || chunk);
+
+      if (!points.length) return heading ? `**${heading}**` : '';
+
+      return `${heading ? `**${heading}**\n` : ''}${points.map((p) => `- ${p}`).join('\n')}`;
+    }).filter(Boolean);
+
+    return formatted.join('\n\n');
+  };
+
+
   return (
     <div className="min-h-screen pb-20 bg-background">
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
