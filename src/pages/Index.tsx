@@ -70,7 +70,11 @@ const Index = () => {
         <motion.button
           onClick={handleStart}
           disabled={loading}
-          className="w-full max-w-md mx-auto flex items-center justify-center gap-2.5 py-4 rounded-2xl bg-primary text-primary-foreground font-extrabold text-lg disabled:opacity-50 btn-3d shimmer"
+          className="w-full max-w-md mx-auto flex items-center justify-center gap-2.5 py-4 rounded-2xl text-primary-foreground font-bold text-lg tracking-wide uppercase disabled:opacity-50 shimmer"
+          style={{
+            background: 'linear-gradient(135deg, hsl(350 82% 58%), hsl(20 100% 60%))',
+            boxShadow: '0 4px 0 0 hsl(350 82% 40%), 0 8px 24px -4px hsl(350 82% 58% / 0.4)',
+          }}
           whileTap={{ scale: 0.97, y: 2 }}
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
