@@ -47,23 +47,24 @@ const FeedbackForm = ({ caseId }: FeedbackFormProps) => {
     <div className="space-y-3 p-4 rounded-2xl bg-secondary border-2 border-border">
       <p className="font-display text-sm font-bold">Rate the verdict</p>
       <div className="flex gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            onMouseEnter={() => setHoverRating(star)}
-            onMouseLeave={() => setHoverRating(0)}
-            onClick={() => setRating(star)}
-            className="transition-transform hover:scale-125"
-          >
-            <Star
-              className={`w-7 h-7 ${
-                star <= (hoverRating || rating)
-                  ? 'fill-whisker text-whisker'
-                  : 'text-muted-foreground'
-              }`}
-            />
-          </button>
-        ))}
+        {[1, 2, 3, 4, 5].map((star) => {
+          const isActive = star <= (hoverRating || rating);
+          return (
+            <button
+              key={star}
+              onMouseEnter={() => setHoverRating(star)}
+              onMouseLeave={() => setHoverRating(0)}
+              onClick={() => setRating(star)}
+              className="transition-transform hover:scale-125"
+            >
+              <Star
+                className="w-7 h-7"
+                fill={isActive ? '#FF416C' : '#E5E5E5'}
+                stroke={isActive ? '#FF416C' : '#E5E5E5'}
+              />
+            </button>
+          );
+        })}
       </div>
       <AnimatePresence>
         {rating > 0 && (

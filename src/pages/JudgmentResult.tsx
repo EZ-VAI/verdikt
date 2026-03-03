@@ -43,7 +43,7 @@ const mdClasses = "prose prose-sm max-w-none text-sm font-body [&_ul]:list-disc 
 const cardStyle = {
   background: '#FFFFFF',
   borderRadius: '16px',
-  boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
 };
 
 const JudgmentResult = () => {
@@ -206,7 +206,7 @@ const JudgmentResult = () => {
 
         {/* ========== QUICK SETTLE VERDICT ========== */}
         {isJudged && isQuick && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2" style={{ gap: '8px' }}>
             {/* Avatars: winner large centered, loser small to side */}
             <motion.div
               className="flex justify-center items-end gap-4 pt-4"
@@ -295,6 +295,9 @@ const JudgmentResult = () => {
               Show them.
             </motion.button>
 
+            {/* Rate the verdict - immediately after Share */}
+            <FeedbackForm caseId={caseData.id} />
+
             {/* The Take card */}
             {caseData.explanation && (
               <motion.div
@@ -320,7 +323,7 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.4 }}
               >
-                <p className="text-sm font-bold mb-1" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>Advice</p>
+                <p className="text-sm font-normal mb-1" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>Advice</p>
                 <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
                 </div>
@@ -328,13 +331,12 @@ const JudgmentResult = () => {
             )}
 
             <CatReactionPicker caseId={caseData.id} />
-            <FeedbackForm caseId={caseData.id} />
           </motion.div>
         )}
 
         {/* ========== REAL TALK VERDICT ========== */}
         {isJudged && !isQuick && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2" style={{ gap: '8px' }}>
             <motion.div
               className="flex justify-center items-end gap-4 pt-4"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -393,6 +395,9 @@ const JudgmentResult = () => {
             >
               Show them.
             </motion.button>
+
+            {/* Rate the verdict - immediately after Share */}
+            <FeedbackForm caseId={caseData.id} />
 
             {caseData.category_scores && (
               <motion.div
@@ -477,7 +482,7 @@ const JudgmentResult = () => {
                 transition={{ delay: 1.4 }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.advice')}</h3>
+                  <h3 className="text-sm font-normal" style={{ color: '#999999' }}>{t('result.advice')}</h3>
                 </div>
                 <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
@@ -486,7 +491,6 @@ const JudgmentResult = () => {
             )}
 
             <CatReactionPicker caseId={caseData.id} />
-            <FeedbackForm caseId={caseData.id} />
           </motion.div>
         )}
       </div>

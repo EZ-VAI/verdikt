@@ -299,14 +299,14 @@ const WritePerspective = () => {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-body font-bold text-muted-foreground">
-                  {isQuick ? 'Your hot take' : t('write.story_label')}
+                  {isQuick ? 'Your take' : t('write.story_label')}
                 </label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
               <textarea
                 value={story}
                 onChange={(e) => setStory(e.target.value)}
-                placeholder={isQuick ? 'Keep it short and spicy...' : t('write.story_placeholder')}
+                placeholder={isQuick ? 'Keep it short.' : t('write.story_placeholder')}
                 className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
               />
               <div className="flex justify-between items-center mt-1">
