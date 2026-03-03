@@ -62,6 +62,9 @@ const JudgmentResult = () => {
 
   const isJudged = caseData?.status === 'judged';
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
+  const formattedPerspective = formatBulletSections(caseData?.other_half_perspective, 3);
+  const formattedExplanation = formatBulletSections(caseData?.explanation, 4);
+  const formattedAdvice = formatBulletSections(caseData?.advice, 4);
 
   const stagger = { initial: { opacity: 0, y: 15 }, animate: { opacity: 1, y: 0 } };
 
