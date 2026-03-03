@@ -6,59 +6,61 @@
 
 @layer base {
   :root {
-    --background: 0 0% 99%;
-    --foreground: 230 25% 12%;
+    --background: 20 100% 98%;
+    --foreground: 20 30% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 230 25% 12%;
+    --card-foreground: 20 30% 14%;
+    --card-border: 20 20% 91%;
+    --card-shadow: 20 20% 85%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 230 25% 12%;
+    --popover-foreground: 20 30% 14%;
 
-    --primary: 350 82% 58%;
+    --primary: 12 100% 63%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 230 20% 95%;
-    --secondary-foreground: 230 25% 12%;
+    --secondary: 20 20% 95%;
+    --secondary-foreground: 20 30% 14%;
 
-    --muted: 230 15% 94%;
-    --muted-foreground: 230 10% 48%;
+    --muted: 20 15% 94%;
+    --muted-foreground: 20 15% 60%;
 
-    --accent: 32 100% 55%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 20 30% 14%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 230 15% 90%;
-    --input: 230 15% 90%;
-    --ring: 350 82% 58%;
+    --border: 20 20% 91%;
+    --input: 20 20% 91%;
+    --ring: 12 100% 63%;
 
     --radius: 1rem;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 230 25% 12%;
-    --sidebar-primary: 350 82% 58%;
+    --sidebar-foreground: 20 30% 14%;
+    --sidebar-primary: 12 100% 63%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 20% 95%;
-    --sidebar-accent-foreground: 230 25% 12%;
-    --sidebar-border: 230 15% 90%;
-    --sidebar-ring: 350 82% 58%;
+    --sidebar-accent: 20 20% 95%;
+    --sidebar-accent-foreground: 20 30% 14%;
+    --sidebar-border: 20 20% 91%;
+    --sidebar-ring: 12 100% 63%;
 
-    --paw-pink: 350 82% 58%;
-    --whisker-gold: 32 100% 55%;
-    --fur-cream: 40 40% 97%;
+    --paw-pink: 12 100% 63%;
+    --whisker-gold: 45 100% 50%;
+    --fur-cream: 20 100% 98%;
     --eye-blue: 220 75% 55%;
     --nose-pink: 340 55% 65%;
-    --warm-brown: 25 35% 35%;
+    --warm-brown: 20 30% 30%;
 
-    --side-a: 350 82% 58%;
-    --side-a-light: 350 80% 95%;
+    --side-a: 12 100% 63%;
+    --side-a-light: 12 80% 95%;
     --side-b: 220 75% 55%;
     --side-b-light: 220 70% 95%;
 
-    --primary-dark: 350 82% 45%;
-    --primary-glow: 20 100% 60%;
+    --primary-dark: 12 80% 42%;
+    --primary-glow: 30 100% 60%;
     --success: 155 70% 42%;
     --success-dark: 155 70% 32%;
   }
