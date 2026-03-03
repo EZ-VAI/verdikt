@@ -271,12 +271,16 @@ const JudgmentResult = () => {
                   <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_a_name}</p>
                 </div>
               )}
-              <div className="text-center">
+              <motion.div
+                className="text-center"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              >
                 <div className="w-20 h-20 mx-auto rounded-full overflow-hidden" style={{ boxShadow: '0 0 24px rgba(255,200,0,0.5)' }}>
                   <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
                 </div>
                 <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
-              </div>
+              </motion.div>
               {sideAWins && (
                 <div className="text-center mb-2">
                   <div className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden" style={{ filter: 'grayscale(100%)' }}>
@@ -294,7 +298,7 @@ const JudgmentResult = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
             >
-              <h2 style={{ fontSize: '36px', fontWeight: 900, color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+              <h2 style={{ fontSize: '36px', fontWeight: 900, color: 'transparent', background: 'linear-gradient(135deg, #FF416C, #FF6B35)', WebkitBackgroundClip: 'text', backgroundClip: 'text', fontFamily: 'Nunito, sans-serif' }}>
                 {winnerName} wins this one.
               </h2>
               {(caseData as any)?.topic && (
