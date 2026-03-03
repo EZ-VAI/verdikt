@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           explanation: string | null
           id: string
+          mode: string
           other_half_perspective: string | null
           share_token: string
           side_a_avatar: number | null
@@ -35,6 +36,7 @@ export type Database = {
           side_b_summary: string | null
           status: string
           theme: string | null
+          topic: string | null
           updated_at: string
         }
         Insert: {
@@ -43,6 +45,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
+          mode?: string
           other_half_perspective?: string | null
           share_token?: string
           side_a_avatar?: number | null
@@ -57,6 +60,7 @@ export type Database = {
           side_b_summary?: string | null
           status?: string
           theme?: string | null
+          topic?: string | null
           updated_at?: string
         }
         Update: {
@@ -65,6 +69,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
+          mode?: string
           other_half_perspective?: string | null
           share_token?: string
           side_a_avatar?: number | null
@@ -79,6 +84,7 @@ export type Database = {
           side_b_summary?: string | null
           status?: string
           theme?: string | null
+          topic?: string | null
           updated_at?: string
         }
         Relationships: []

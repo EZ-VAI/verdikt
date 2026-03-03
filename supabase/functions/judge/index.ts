@@ -53,47 +53,51 @@ serve(async (req) => {
       .single();
     if (error || !caseData) throw new Error("Case not found");
 
-    const storyContext = `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}`;
+    const isQuick = caseData.mode === 'quick';
+    const topicLine = caseData.topic ? `Topic: ${caseData.topic}\n\n` : '';
+    const storyContext = `${topicLine}${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}`;
 
-    // Step 1: Summarize both stories
     let sideASummary = "";
     let sideBSummary = "";
-    try {
-      const args = await aiCall(LOVABLE_API_KEY,
-        [
-          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each: exactly 3 bullets. Each bullet is MAX 12 words. Use - for bullets. Be neutral and factual. No paragraphs." },
-          { role: "user", content: storyContext }
-        ],
-        [{
-          type: "function",
-          function: {
-            name: "summarize_stories",
-            description: "Summarize both sides",
-            parameters: {
-              type: "object",
-              properties: {
-                side_a_summary: { type: "string" },
-                side_b_summary: { type: "string" },
-              },
-              required: ["side_a_summary", "side_b_summary"],
-              additionalProperties: false,
-            }
-          }
-        }],
-        "summarize_stories"
-      );
-      sideASummary = args.side_a_summary;
-      sideBSummary = args.side_b_summary;
-    } catch (e) {
-      if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
-    }
-
-    // Step 2: Perspective
     let otherHalfPerspective = "";
-    try {
-      const args = await aiCall(LOVABLE_API_KEY,
-        [
-          { role: "system", content: `Empathetic relationship counselor. Given both sides, write perspective using this EXACT format. Each bullet is ONE sentence, MAX 15 words. No paragraphs.
+
+    if (!isQuick) {
+      // Step 1: Summarize both stories (Real Talk only)
+      try {
+        const args = await aiCall(LOVABLE_API_KEY,
+          [
+            { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each: exactly 3 bullets. Each bullet is MAX 12 words. Use - for bullets. Be neutral and factual. No paragraphs." },
+            { role: "user", content: storyContext }
+          ],
+          [{
+            type: "function",
+            function: {
+              name: "summarize_stories",
+              description: "Summarize both sides",
+              parameters: {
+                type: "object",
+                properties: {
+                  side_a_summary: { type: "string" },
+                  side_b_summary: { type: "string" },
+                },
+                required: ["side_a_summary", "side_b_summary"],
+                additionalProperties: false,
+              }
+            }
+          }],
+          "summarize_stories"
+        );
+        sideASummary = args.side_a_summary;
+        sideBSummary = args.side_b_summary;
+      } catch (e) {
+        if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
+      }
+
+      // Step 2: Perspective (Real Talk only)
+      try {
+        const args = await aiCall(LOVABLE_API_KEY,
+          [
+            { role: "system", content: `Empathetic relationship counselor. Given both sides, write perspective using this EXACT format. Each bullet is ONE sentence, MAX 15 words. No paragraphs.
 
 **🧠 What they might be thinking**
 - (3 short bullets)
@@ -103,34 +107,49 @@ serve(async (req) => {
 
 **🤝 What they might need from you**
 - (3 short bullets)` },
-          { role: "user", content: storyContext }
-        ],
-        [{
-          type: "function",
-          function: {
-            name: "other_half_perspective",
-            description: "Generate perspective",
-            parameters: {
-              type: "object",
-              properties: {
-                perspective: { type: "string" },
-              },
-              required: ["perspective"],
-              additionalProperties: false,
+            { role: "user", content: storyContext }
+          ],
+          [{
+            type: "function",
+            function: {
+              name: "other_half_perspective",
+              description: "Generate perspective",
+              parameters: {
+                type: "object",
+                properties: {
+                  perspective: { type: "string" },
+                },
+                required: ["perspective"],
+                additionalProperties: false,
+              }
             }
-          }
-        }],
-        "other_half_perspective"
-      );
-      otherHalfPerspective = args.perspective;
-    } catch (e) {
-      if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
+          }],
+          "other_half_perspective"
+        );
+        otherHalfPerspective = args.perspective;
+      } catch (e) {
+        if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
+      }
     }
 
-    // Step 3: Judge with categorical breakdowns
-    const judgment = await aiCall(LOVABLE_API_KEY,
-      [
-        { role: "system", content: `You are Verdikt, a fair AI judge for couple's quarrels.
+    // Step 3: Judge
+    const quickSystemPrompt = `You are Verdikt, a hilarious AI judge for petty couple's debates. This is QUICK SETTLE mode — keep it fun, punchy, and meme-worthy.
+
+Rules:
+- Be funny and entertaining, like a game show host
+- Use emojis liberally
+- Every bullet is ONE sentence, MAX 10 words
+- Use - for bullets. No paragraphs.
+
+Your job:
+1. Overall percentage split (must total 100) — be decisive, not 50/50
+2. Explanation: Write 2-3 funny, punchy bullets about why this person wins
+3. Advice: 1-2 playful suggestions, keep it light
+4. No category scores needed for quick mode — return empty array
+
+Be entertaining. This is for screenshots and laughs.`;
+
+    const realTalkSystemPrompt = `You are Verdikt, a fair AI judge for couple's quarrels.
 
 Rules for ALL text output:
 - Every bullet is ONE sentence, MAX 15 words
@@ -144,9 +163,13 @@ Your job:
    **✅ Where each side is right**
    - (2-3 bullets, each max 15 words)
 3. Advice: 3 actionable bullets, each max 15 words
-4. Category scores: identify 3-5 specific topics from this quarrel (e.g. "Emotional control", "Time management", "Communication"). For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words) explaining the score.
+4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words).
 
-Be empathetic. Neither side is fully wrong.` },
+Be empathetic. Neither side is fully wrong.`;
+
+    const judgment = await aiCall(LOVABLE_API_KEY,
+      [
+        { role: "system", content: isQuick ? quickSystemPrompt : realTalkSystemPrompt },
         { role: "user", content: `Judge this quarrel:\n\n${storyContext}` }
       ],
       [{
@@ -173,7 +196,7 @@ Be empathetic. Neither side is fully wrong.` },
                   },
                   required: ["topic", "side_a_pct", "side_b_pct", "reason"],
                 },
-                description: "3-5 categorical argument breakdowns"
+                description: "3-5 categorical argument breakdowns (empty for quick mode)"
               },
             },
             required: ["side_a_percentage", "side_b_percentage", "explanation", "advice", "category_scores"],

@@ -1,0 +1,88 @@
+import { motion } from 'framer-motion';
+import { Pencil } from 'lucide-react';
+import { useState } from 'react';
+
+const TOPICS = [
+  { label: 'Who picks dinner tonight', emoji: '🍜' },
+  { label: 'Was that text reply too slow', emoji: '📱' },
+  { label: "Who's been lazier this week", emoji: '🛋️' },
+  { label: 'Is this outfit actually good', emoji: '👗' },
+  { label: 'Who forgot to do the thing', emoji: '😅' },
+];
+
+interface TopicPickerProps {
+  onSelect: (topic: string) => void;
+}
+
+const TopicPicker = ({ onSelect }: TopicPickerProps) => {
+  const [custom, setCustom] = useState('');
+  const [showCustom, setShowCustom] = useState(false);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-3"
+    >
+      <p className="text-center text-sm font-body text-muted-foreground">What's the debate about?</p>
+
+      <div className="grid grid-cols-1 gap-2.5">
+        {TOPICS.map((topic, i) => (
+          <motion.button
+            key={topic.label}
+            onClick={() => onSelect(`${topic.label} ${topic.emoji}`)}
+            className="flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-all text-left"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: i * 0.06 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <span className="text-2xl">{topic.emoji}</span>
+            <span className="text-sm font-bold font-body">{topic.label}</span>
+          </motion.button>
+        ))}
+
+        {!showCustom ? (
+          <motion.button
+            onClick={() => setShowCustom(true)}
+            className="flex items-center gap-3 p-4 rounded-2xl bg-accent/20 border-2 border-dashed border-primary/30 hover:border-primary/60 transition-all text-left"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: TOPICS.length * 0.06 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <Pencil className="w-5 h-5 text-primary" />
+            <span className="text-sm font-bold font-body text-primary">Custom — type your own</span>
+          </motion.button>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="space-y-2"
+          >
+            <input
+              type="text"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              placeholder="What's the argument about?"
+              className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body focus:outline-none focus:ring-2 focus:ring-primary"
+              autoFocus
+            />
+            <button
+              onClick={() => custom.trim() && onSelect(custom.trim())}
+              disabled={!custom.trim()}
+              className="w-full py-3 rounded-2xl text-primary-foreground font-bold text-sm disabled:opacity-50 btn-3d"
+              style={{
+                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+              }}
+            >
+              Let's go →
+            </button>
+          </motion.div>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+export default TopicPicker;

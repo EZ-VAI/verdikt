@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft, MessageSquare, Eye } from 'lucide-react';
+import { Loader2, Gavel, ArrowLeft, MessageSquare, Eye, Trophy } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
 import CatReactionPicker from '@/components/CatReactionPicker';
 import CatFightAnimation from '@/components/CatFightAnimation';
+import FeedbackForm from '@/components/FeedbackForm';
 import BottomNav from '@/components/BottomNav';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { CAT_AVATARS } from '@/lib/catAvatars';
 
 function capBullets(raw?: string | null, maxWords = 15) {
   if (!raw) return '';
@@ -88,8 +90,15 @@ const JudgmentResult = () => {
 
   const isJudged = caseData?.status === 'judged';
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
+  const isQuick = (caseData as any)?.mode === 'quick';
 
   const stagger = { initial: { opacity: 0, y: 15 }, animate: { opacity: 1, y: 0 } };
+
+  // Determine winner for quick settle
+  const winnerName = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0)
+    ? caseData?.side_a_name : caseData?.side_b_name;
+  const winnerAvatar = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0)
+    ? (caseData?.side_a_avatar || 0) : (caseData?.side_b_avatar || 0);
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -101,10 +110,10 @@ const JudgmentResult = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-extrabold">
-              {isJudged ? t('result.verdict') : t('result.case_room')}
+              {isJudged ? (isQuick ? '🏆 Verdict' : t('result.verdict')) : t('result.case_room')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {isJudged ? t('result.spoken') : t('result.waiting_judgment')}
+              {isJudged ? (isQuick ? 'The people have spoken!' : t('result.spoken')) : t('result.waiting_judgment')}
             </p>
           </div>
           <JudgeCat size="sm" />
@@ -159,7 +168,83 @@ const JudgmentResult = () => {
           />
         )}
 
-        {isJudged && (
+        {/* ========== QUICK SETTLE VERDICT ========== */}
+        {isJudged && isQuick && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-6"
+          >
+            {/* Big winner announcement */}
+            <motion.div
+              className="text-center py-6"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', bounce: 0.5 }}
+            >
+              <div className="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-4 border-primary">
+                <img
+                  src={CAT_AVATARS[winnerAvatar]?.src}
+                  alt="Winner"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <h2 className="font-display text-3xl font-black">
+                {winnerName} wins this round 🏆
+              </h2>
+              {(caseData as any)?.topic && (
+                <p className="text-sm text-muted-foreground font-body mt-2">
+                  Re: {(caseData as any).topic}
+                </p>
+              )}
+            </motion.div>
+
+            {/* Big percentage bar */}
+            <PercentageBar
+              sideAPercent={caseData.side_a_percentage || 50}
+              sideBPercent={caseData.side_b_percentage || 50}
+              sideAName={caseData.side_a_name}
+              sideBName={caseData.side_b_name}
+            />
+
+            {/* Punchy explanation */}
+            {caseData.explanation && (
+              <motion.div
+                className="p-5 rounded-2xl bg-secondary border-2 border-border text-center"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <p className="text-lg font-display font-bold">💬 The Take</p>
+                <div className={`${mdClasses} mt-2`}>
+                  <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
+                </div>
+              </motion.div>
+            )}
+
+            {caseData.advice && (
+              <motion.div
+                className="p-4 rounded-2xl bg-primary/10 border-2 border-primary/20 text-center"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <p className="text-lg">💡</p>
+                <div className={`${mdClasses} mt-1`}>
+                  <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
+                </div>
+              </motion.div>
+            )}
+
+            <CatReactionPicker caseId={caseData.id} />
+
+            {/* Feedback at the bottom, always visible */}
+            <FeedbackForm caseId={caseData.id} />
+          </motion.div>
+        )}
+
+        {/* ========== REAL TALK VERDICT ========== */}
+        {isJudged && !isQuick && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -263,6 +348,9 @@ const JudgmentResult = () => {
             )}
 
             <CatReactionPicker caseId={caseData.id} />
+
+            {/* Feedback always visible at bottom */}
+            <FeedbackForm caseId={caseData.id} />
           </motion.div>
         )}
       </div>

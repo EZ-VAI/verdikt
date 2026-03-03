@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { Zap, Scale } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import { createCase } from '@/lib/api';
@@ -11,31 +11,30 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const navigate = useNavigate();
   const { theme } = useTheme();
   const { t } = useLanguage();
   const catImg = theme === 'samoyed' ? judgeSamoyed : judgeCat;
 
-  const handleStart = async () => {
-    setLoading(true);
+  const handleStart = async (mode: 'quick' | 'real_talk') => {
+    setLoading(mode === 'quick' ? 'quick' : 'real');
     try {
-      const newCase = await createCase('Partner A');
+      const newCase = await createCase('Partner A', mode);
       navigate(`/case/${newCase.share_token}/side/a`);
     } catch {
-      setLoading(false);
+      setLoading(null);
     }
   };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Language picker top-right */}
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
-        {/* Big cat mascot */}
+        {/* Cat mascot */}
         <motion.div
           className="mb-6"
           initial={{ opacity: 0, scale: 0.5 }}
@@ -43,7 +42,7 @@ const Index = () => {
           transition={{ duration: 0.6, type: 'spring', bounce: 0.5 }}
         >
           <motion.div
-            className="w-[160px] h-[160px] rounded-full overflow-hidden border-[6px] border-primary"
+            className="w-[140px] h-[140px] rounded-full overflow-hidden border-[6px] border-primary"
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
             style={{ boxShadow: '0 10px 0 0 hsl(var(--primary-dark))' }}
@@ -91,39 +90,60 @@ const Index = () => {
 
         {/* Tagline */}
         <motion.p
-          className="text-muted-foreground text-[15px] text-center tracking-wide uppercase font-medium"
+          className="text-muted-foreground text-[15px] text-center tracking-wide uppercase font-medium mb-8"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.4 }}
         >
           {t('home.tagline')}
         </motion.p>
-      </div>
 
-      {/* Fixed bottom CTA */}
-      <div className="fixed bottom-16 left-0 right-0 z-30 px-6 pb-4">
-        <motion.button
-          onClick={handleStart}
-          disabled={loading}
-          className="w-full max-w-md mx-auto flex items-center justify-center gap-2.5 py-4 rounded-2xl text-primary-foreground font-bold text-lg tracking-wide uppercase disabled:opacity-50 shimmer"
-          style={{
-            background: 'linear-gradient(135deg, hsl(350 82% 58%), hsl(20 100% 60%))',
-            boxShadow: '0 4px 0 0 hsl(350 82% 40%), 0 8px 24px -4px hsl(350 82% 58% / 0.4)',
-          }}
-          whileTap={{ scale: 0.97, y: 2 }}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.4, type: 'spring' }}
-        >
-          {loading ? (
-            t('home.loading')
-          ) : (
-            <>
-              {t('home.cta')}
-              <ArrowRight className="w-5 h-5" />
-            </>
-          )}
-        </motion.button>
+        {/* Two mode buttons */}
+        <div className="w-full max-w-sm space-y-3">
+          <motion.button
+            onClick={() => handleStart('quick')}
+            disabled={loading !== null}
+            className="w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-border bg-secondary hover:border-primary/50 transition-all text-left disabled:opacity-50"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45, duration: 0.4 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center shrink-0">
+              <Zap className="w-6 h-6 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="font-display text-base font-extrabold">
+                {loading === 'quick' ? 'Opening...' : '🎮 Quick Settle'}
+              </p>
+              <p className="text-xs text-muted-foreground font-body mt-0.5">
+                Settle the small stuff — fast & fun
+              </p>
+            </div>
+          </motion.button>
+
+          <motion.button
+            onClick={() => handleStart('real_talk')}
+            disabled={loading !== null}
+            className="w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-border bg-secondary hover:border-primary/50 transition-all text-left disabled:opacity-50"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.55, duration: 0.4 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <Scale className="w-6 h-6 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="font-display text-base font-extrabold">
+                {loading === 'real' ? 'Opening...' : '⚖️ Real Talk'}
+              </p>
+              <p className="text-xs text-muted-foreground font-body mt-0.5">
+                For when it actually matters
+              </p>
+            </div>
+          </motion.button>
+        </div>
       </div>
 
       <BottomNav />
