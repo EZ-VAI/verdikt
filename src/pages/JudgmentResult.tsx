@@ -110,7 +110,7 @@ const JudgmentResult = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-extrabold">
-              {isJudged ? (isQuick ? '🏆 Verdict' : t('result.verdict')) : t('result.case_room')}
+              {isJudged ? (isQuick ? 'Verdict' : t('result.verdict')) : t('result.case_room')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
               {isJudged ? (isQuick ? 'The people have spoken!' : t('result.spoken')) : t('result.waiting_judgment')}
