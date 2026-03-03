@@ -66,17 +66,17 @@
   }
 
   .theme-samoyed {
-    --primary: 25 95% 52%;
-    --primary-dark: 25 95% 40%;
-    --primary-glow: 40 100% 60%;
-    --ring: 25 95% 52%;
+    --primary: 30 95% 55%;
+    --primary-dark: 30 95% 40%;
+    --primary-glow: 45 100% 60%;
+    --ring: 30 95% 55%;
     --paw-pink: 350 50% 72%;
-    --whisker-gold: 35 90% 55%;
+    --whisker-gold: 45 90% 55%;
 
-    --side-a: 25 95% 52%;
-    --side-a-light: 25 95% 95%;
-    --side-b: 35 90% 55%;
-    --side-b-light: 35 90% 95%;
+    --side-a: 30 95% 55%;
+    --side-a-light: 30 95% 95%;
+    --side-b: 45 90% 55%;
+    --side-b-light: 45 90% 95%;
   }
 
   .theme-midnight {
