@@ -295,6 +295,9 @@ const JudgmentResult = () => {
               Show them.
             </motion.button>
 
+            {/* Rate the verdict - immediately after Share */}
+            <FeedbackForm caseId={caseData.id} />
+
             {/* The Take card */}
             {caseData.explanation && (
               <motion.div
@@ -320,7 +323,7 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.4 }}
               >
-                <p className="text-sm font-bold mb-1" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>Advice</p>
+                <p className="text-sm font-normal mb-1" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>Advice</p>
                 <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
                 </div>
@@ -328,7 +331,6 @@ const JudgmentResult = () => {
             )}
 
             <CatReactionPicker caseId={caseData.id} />
-            <FeedbackForm caseId={caseData.id} />
           </motion.div>
         )}
 
