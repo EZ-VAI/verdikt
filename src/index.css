@@ -48,14 +48,14 @@
     --paw-pink: 350 100% 65%;
     --whisker-gold: 24 100% 57%;
     --fur-cream: 0 0% 98%;
-    --eye-blue: 220 75% 55%;
+    --eye-purple: 258 65% 71%;
     --nose-pink: 340 55% 65%;
     --warm-brown: 25 35% 35%;
 
     --side-a: 350 100% 65%;
     --side-a-light: 350 80% 95%;
-    --side-b: 220 75% 55%;
-    --side-b-light: 220 70% 95%;
+    --side-b: 258 65% 71%;
+    --side-b-light: 258 60% 95%;
 
     --primary-dark: 350 100% 52%;
     --primary-glow: 24 100% 57%;
@@ -73,8 +73,8 @@
 
     --side-a: 25 95% 52%;
     --side-a-light: 25 95% 95%;
-    --side-b: 35 90% 55%;
-    --side-b-light: 35 90% 95%;
+    --side-b: 258 65% 71%;
+    --side-b-light: 258 60% 95%;
   }
 
   .theme-midnight {
@@ -107,14 +107,14 @@
     --paw-pink: 350 85% 62%;
     --whisker-gold: 24 100% 62%;
     --fur-cream: 240 18% 13%;
-    --eye-blue: 220 80% 62%;
+    --eye-purple: 258 65% 71%;
     --nose-pink: 330 50% 58%;
     --warm-brown: 25 20% 50%;
 
     --side-a: 350 85% 62%;
     --side-a-light: 350 60% 16%;
-    --side-b: 220 80% 62%;
-    --side-b-light: 220 50% 16%;
+    --side-b: 258 65% 71%;
+    --side-b-light: 258 40% 16%;
   }
 }
 
