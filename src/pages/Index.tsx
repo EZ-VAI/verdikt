@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Zap, Scale } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
+import quickSettleCat from '@/assets/quick-settle-cat.png';
+import realTalkCat from '@/assets/real-talk-cat.png';
 import LanguagePicker from '@/components/LanguagePicker';
 import { createCase } from '@/lib/api';
 import judgeCat from '@/assets/judge-cat.jpg';
