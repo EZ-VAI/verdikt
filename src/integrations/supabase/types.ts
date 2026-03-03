@@ -106,6 +106,59 @@ export type Database = {
           },
         ]
       }
+      reaction_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          label: string
+          slot_index: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          label?: string
+          slot_index: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          label?: string
+          slot_index?: number
+        }
+        Relationships: []
+      }
+      verdict_reactions: {
+        Row: {
+          case_id: string
+          created_at: string
+          id: string
+          slot_index: number
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          id?: string
+          slot_index: number
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          id?: string
+          slot_index?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verdict_reactions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

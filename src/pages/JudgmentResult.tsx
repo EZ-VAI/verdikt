@@ -5,7 +5,7 @@ import { Loader2, Gavel, ArrowLeft, MessageSquare, Eye } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
-import FeedbackForm from '@/components/FeedbackForm';
+import CatReactionPicker from '@/components/CatReactionPicker';
 import BottomNav from '@/components/BottomNav';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -224,7 +224,7 @@ const JudgmentResult = () => {
               </motion.div>
             )}
 
-            <FeedbackForm caseId={caseData.id} />
+            <CatReactionPicker caseId={caseData.id} />
           </motion.div>
         )}
       </div>

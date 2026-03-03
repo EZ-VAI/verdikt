@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Clock, Palette } from 'lucide-react';
+import { Home, Clock, Palette, Settings } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,6 +11,7 @@ const BottomNav = () => {
   const links = [
     { to: '/', icon: Home, label: 'Home' },
     { to: '/history', icon: Clock, label: 'History' },
+    { to: '/settings', icon: Settings, label: 'Settings' },
   ];
 
   return (
