@@ -144,7 +144,7 @@ Your job:
    **✅ Where each side is right**
    - (2-3 bullets, each max 15 words)
 3. Advice: 3 actionable bullets, each max 15 words
-4. Category scores: identify 3-5 specific topics from this quarrel (e.g. "Emotional control", "Time management", "Communication"). For each, give side_a and side_b percentages that total 100.
+4. Category scores: identify 3-5 specific topics from this quarrel (e.g. "Emotional control", "Time management", "Communication"). For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words) explaining the score.
 
 Be empathetic. Neither side is fully wrong.` },
         { role: "user", content: `Judge this quarrel:\n\n${storyContext}` }
@@ -169,8 +169,9 @@ Be empathetic. Neither side is fully wrong.` },
                     topic: { type: "string", description: "Short topic name, 2-3 words" },
                     side_a_pct: { type: "number" },
                     side_b_pct: { type: "number" },
+                    reason: { type: "string", description: "One sentence, max 12 words, explaining the score" },
                   },
-                  required: ["topic", "side_a_pct", "side_b_pct"],
+                  required: ["topic", "side_a_pct", "side_b_pct", "reason"],
                 },
                 description: "3-5 categorical argument breakdowns"
               },
