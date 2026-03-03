@@ -139,6 +139,11 @@ const WritePerspective = () => {
     setSubmitting(true);
     try {
       const otherSide = isA ? 'b' : 'a';
+      // Save partner avatar
+      const partnerAvatarId = isA ? (caseData.side_b_avatar || 0) : (caseData.side_a_avatar || 0);
+      try {
+        await updateCaseAvatar(caseData.id, otherSide, partnerAvatarId);
+      } catch { /* non-critical */ }
       const updated = await submitStory(caseData.id, otherSide, partnerStory, partnerName);
       setCaseData(updated);
       navigate(`/case/${token}/result`);
@@ -332,6 +337,14 @@ const WritePerspective = () => {
             onPartnerNameChange={setPartnerName}
             onSubmitPartnerStory={handleSubmitPartnerStory}
             submitting={submitting}
+            partnerAvatar={isA ? (caseData?.side_b_avatar || 0) : (caseData?.side_a_avatar || 0)}
+            onPartnerAvatarChange={async (id) => {
+              if (caseData) {
+                const otherSide = isA ? 'b' : 'a';
+                setCaseData({ ...caseData, [`side_${otherSide}_avatar`]: id });
+                try { await updateCaseAvatar(caseData.id, otherSide, id); } catch { /* non-critical */ }
+              }
+            }}
           />
         )}
       </div>

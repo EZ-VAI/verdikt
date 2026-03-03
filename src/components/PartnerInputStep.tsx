@@ -4,6 +4,7 @@ import { Send, Share2, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
 import ShareSheet from '@/components/ShareSheet';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
+import AvatarPicker from '@/components/AvatarPicker';
 import { reviewStory } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 
@@ -19,6 +20,8 @@ interface PartnerInputStepProps {
   onPartnerNameChange: (name: string) => void;
   onSubmitPartnerStory: (story: string) => void;
   submitting: boolean;
+  partnerAvatar: number;
+  onPartnerAvatarChange: (id: number) => void;
 }
 
 const PartnerInputStep = ({
@@ -27,8 +30,10 @@ const PartnerInputStep = ({
   onPartnerNameChange,
   onSubmitPartnerStory,
   submitting,
+  partnerAvatar,
+  onPartnerAvatarChange,
 }: PartnerInputStepProps) => {
-  const [mode, setMode] = useState<'choose' | 'share' | 'type' | 'review'>('choose');
+  const [mode, setMode] = useState<'choose' | 'share' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
@@ -77,13 +82,13 @@ const PartnerInputStep = ({
           </button>
 
           <button
-            onClick={() => setMode('type')}
+            onClick={() => setMode('avatar')}
             className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
           >
             <Send className="w-5 h-5 text-primary shrink-0" />
             <div>
               <p className="text-sm font-bold">Type their story here</p>
-              <p className="text-xs text-muted-foreground">If you know their side, enter it now</p>
+              <p className="text-xs text-muted-foreground">Pick their avatar & enter their side</p>
             </div>
           </button>
         </div>
@@ -98,6 +103,31 @@ const PartnerInputStep = ({
           <button
             onClick={() => setMode('choose')}
             className="text-xs text-muted-foreground underline"
+          >
+            ← Back to options
+          </button>
+        </motion.div>
+      )}
+
+      {mode === 'avatar' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          <div className="text-center">
+            <h3 className="font-display text-base font-bold mb-1">Pick their avatar 🐱</h3>
+            <p className="text-xs text-muted-foreground font-body">Choose a cat that represents your partner</p>
+          </div>
+          <AvatarPicker selected={partnerAvatar} onSelect={onPartnerAvatarChange} />
+          <button
+            onClick={() => setMode('type')}
+            className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
+            style={{
+              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+            }}
+          >
+            Write their story →
+          </button>
+          <button
+            onClick={() => setMode('choose')}
+            className="text-xs text-muted-foreground underline block mx-auto"
           >
             ← Back to options
           </button>
