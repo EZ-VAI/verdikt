@@ -20,6 +20,8 @@ interface PartnerInputStepProps {
   onPartnerNameChange: (name: string) => void;
   onSubmitPartnerStory: (story: string) => void;
   submitting: boolean;
+  partnerAvatar: number;
+  onPartnerAvatarChange: (id: number) => void;
 }
 
 const PartnerInputStep = ({
