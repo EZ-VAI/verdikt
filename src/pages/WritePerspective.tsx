@@ -163,6 +163,33 @@ const WritePerspective = () => {
   return (
     <div className="min-h-screen pb-20 bg-background">
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
+        {/* Progress indicator */}
+        <div className="flex items-center gap-2 mb-4">
+          {(['write', 'review', 'partner'] as Step[]).map((s, i) => {
+            const stepIndex = ['write', 'review', 'partner'].indexOf(step);
+            const isActive = i === stepIndex;
+            const isDone = i < stepIndex;
+            return (
+              <div key={s} className="flex-1 flex flex-col items-center gap-1">
+                <div
+                  className={`h-1.5 w-full rounded-full transition-all duration-300 ${
+                    isActive
+                      ? 'bg-primary'
+                      : isDone
+                        ? 'bg-primary/60'
+                        : 'bg-border'
+                  }`}
+                />
+                <span className={`text-[10px] font-medium uppercase tracking-wide ${
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                }`}>
+                  {i === 0 ? 'Write' : i === 1 ? 'Review' : 'Partner'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
         {/* Header */}
         <motion.div
           className="flex items-center gap-3 mb-6"
