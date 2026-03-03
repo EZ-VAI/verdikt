@@ -71,7 +71,7 @@ const Index = () => {
         {/* Title */}
         <motion.h1
           className="text-4xl font-black mb-1"
-          style={{ color: '#1A1A1A' }}
+          style={{ color: '#2C1810' }}
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
@@ -107,7 +107,7 @@ const Index = () => {
               <img src={quickSettleIcon} alt="Quick Settle" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-bold" style={{ fontSize: '20px', color: '#1A1A1A' }}>
+              <p className="font-bold" style={{ fontSize: '20px', color: '#2C1810' }}>
                 {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
               </p>
               <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
@@ -131,7 +131,7 @@ const Index = () => {
               <img src={realTalkIcon} alt="Real Talk" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-semibold" style={{ fontSize: '17px', color: '#444444' }}>
+              <p className="font-semibold" style={{ fontSize: '17px', color: '#2C1810' }}>
                 {loading === 'real' ? 'Opening...' : 'Real Talk'}
               </p>
               <p className="text-sm mt-0.5" style={{ color: '#999999' }}>

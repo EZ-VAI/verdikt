@@ -16,6 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 
+const TEXT_COLOR = '#2C1810';
+
 function capBullets(raw?: string | null, maxWords = 15) {
   if (!raw) return '';
   return raw
@@ -140,10 +142,10 @@ const JudgmentResult = () => {
             className="p-2 rounded-xl"
             style={{ ...cardStyle, borderRadius: '12px' }}
           >
-            <ArrowLeft className="w-5 h-5" style={{ color: '#1A1A1A' }} />
+            <ArrowLeft className="w-5 h-5" style={{ color: TEXT_COLOR }} />
           </button>
           <div className="flex-1">
-            <h1 className="text-xl font-extrabold" style={{ color: '#1A1A1A', fontFamily: 'Nunito, sans-serif' }}>
+            <h1 className="text-xl font-extrabold" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
               {isJudged ? (isQuick ? 'Verdict' : t('result.verdict')) : t('result.case_room')}
             </h1>
             <p className="text-xs" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>
@@ -175,7 +177,7 @@ const JudgmentResult = () => {
                 transition={{ delay: i * 0.1 }}
               >
                 <p className="text-sm font-bold mb-2" style={{ color }}>{label}'s Story</p>
-                <p className="text-sm line-clamp-4" style={{ color: '#1A1A1A' }}>{story}</p>
+                <p className="text-sm line-clamp-4" style={{ color: TEXT_COLOR }}>{story}</p>
               </motion.div>
             ))}
 
@@ -212,7 +214,6 @@ const JudgmentResult = () => {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4 }}
             >
-              {/* Loser left (if A loses) or winner center */}
               {!sideAWins && (
                 <div className="text-center mb-2">
                   <div
@@ -224,7 +225,6 @@ const JudgmentResult = () => {
                   <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_a_name}</p>
                 </div>
               )}
-              {/* Winner center */}
               <div className="text-center">
                 <div
                   className="w-20 h-20 mx-auto rounded-full overflow-hidden"
@@ -232,9 +232,8 @@ const JudgmentResult = () => {
                 >
                   <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
                 </div>
-                <p className="text-xs font-semibold mt-1" style={{ color: '#1A1A1A' }}>{winnerName}</p>
+                <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
               </div>
-              {/* Loser right (if B loses) */}
               {sideAWins && (
                 <div className="text-center mb-2">
                   <div
@@ -246,7 +245,6 @@ const JudgmentResult = () => {
                   <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_b_name}</p>
                 </div>
               )}
-              {/* Loser left (if A wins, B is loser on right — already handled) */}
               {!sideAWins && null}
               {sideAWins && null}
             </motion.div>
@@ -258,7 +256,7 @@ const JudgmentResult = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
             >
-              <h2 className="text-3xl font-black" style={{ color: '#1A1A1A', fontFamily: 'Nunito, sans-serif' }}>
+              <h2 className="text-3xl font-black" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
                 {winnerName} wins this one.
               </h2>
               {(caseData as any)?.topic && (
@@ -268,7 +266,7 @@ const JudgmentResult = () => {
               )}
             </motion.div>
 
-            {/* Score pills animate from center outward */}
+            {/* Score pills */}
             <motion.div
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
@@ -284,7 +282,7 @@ const JudgmentResult = () => {
               />
             </motion.div>
 
-            {/* Share button — immediately below score bar */}
+            {/* Share button */}
             <motion.button
               onClick={handleShare}
               className="w-full py-4 rounded-full font-bold text-base text-white"
@@ -306,8 +304,8 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.2 }}
               >
-                <p className="text-lg font-bold mb-2" style={{ color: '#1A1A1A', fontFamily: 'Nunito, sans-serif' }}>The Take</p>
-                <div className={mdClasses} style={{ color: '#1A1A1A' }}>
+                <p className="text-lg font-bold mb-2" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>The Take</p>
+                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
                 </div>
               </motion.div>
@@ -322,8 +320,8 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.4 }}
               >
-                <p className="text-sm font-bold mb-1" style={{ color: '#1A1A1A', fontFamily: 'Nunito, sans-serif' }}>Advice</p>
-                <div className={mdClasses} style={{ color: '#1A1A1A' }}>
+                <p className="text-sm font-bold mb-1" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>Advice</p>
+                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
                 </div>
               </motion.div>
@@ -337,7 +335,6 @@ const JudgmentResult = () => {
         {/* ========== REAL TALK VERDICT ========== */}
         {isJudged && !isQuick && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-            {/* Avatars: winner large, loser small */}
             <motion.div
               className="flex justify-center items-end gap-4 pt-4"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -356,7 +353,7 @@ const JudgmentResult = () => {
                 <div className="w-20 h-20 mx-auto rounded-full overflow-hidden" style={{ boxShadow: '0 0 24px rgba(255,200,0,0.5)' }}>
                   <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
                 </div>
-                <p className="text-xs font-semibold mt-1" style={{ color: '#1A1A1A' }}>{winnerName}</p>
+                <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
               </div>
               {sideAWins && (
                 <div className="text-center mb-2">
@@ -384,7 +381,7 @@ const JudgmentResult = () => {
               />
             </motion.div>
 
-            {/* Share button — before content cards */}
+            {/* Share button */}
             <motion.button
               onClick={handleShare}
               className="w-full py-4 rounded-full font-bold text-base text-white"
@@ -428,7 +425,7 @@ const JudgmentResult = () => {
                     transition={{ delay: 1.3 + i * 0.1 }}
                   >
                     <p className="text-xs font-bold mb-1" style={{ color }}>{label}</p>
-                    <div className={mdClasses} style={{ color: '#1A1A1A' }}>
+                    <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                       <ReactMarkdown>{capBullets(summary)}</ReactMarkdown>
                     </div>
                   </motion.div>
@@ -446,9 +443,9 @@ const JudgmentResult = () => {
               >
                 <div className="flex items-center gap-2 mb-2">
                   <Eye className="w-4 h-4" style={{ color: '#999999' }} />
-                  <h3 className="text-sm font-bold" style={{ color: '#1A1A1A' }}>{t('result.partner_thinking')}</h3>
+                  <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.partner_thinking')}</h3>
                 </div>
-                <div className={mdClasses} style={{ color: '#1A1A1A' }}>
+                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.other_half_perspective)}</ReactMarkdown>
                 </div>
               </motion.div>
@@ -464,9 +461,9 @@ const JudgmentResult = () => {
             >
               <div className="flex items-center gap-2 mb-3">
                 <MessageSquare className="w-4 h-4" style={{ color: '#FF416C' }} />
-                <h3 className="text-sm font-bold" style={{ color: '#1A1A1A' }}>{t('result.explanation')}</h3>
+                <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.explanation')}</h3>
               </div>
-              <div className={mdClasses} style={{ color: '#1A1A1A' }}>
+              <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                 <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
               </div>
             </motion.div>
@@ -480,9 +477,9 @@ const JudgmentResult = () => {
                 transition={{ delay: 1.4 }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-sm font-bold" style={{ color: '#1A1A1A' }}>{t('result.advice')}</h3>
+                  <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.advice')}</h3>
                 </div>
-                <div className={mdClasses} style={{ color: '#1A1A1A' }}>
+                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
                 </div>
               </motion.div>
