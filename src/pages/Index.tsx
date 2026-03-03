@@ -71,7 +71,7 @@ const Index = () => {
         {/* Title */}
         <motion.h1
           className="text-4xl font-black mb-1"
-          style={{ color: '#1A1A1A' }}
+          style={{ color: '#2C1810' }}
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
