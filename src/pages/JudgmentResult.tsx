@@ -68,7 +68,7 @@ const JudgmentResult = () => {
 
   const stagger = { initial: { opacity: 0, y: 15 }, animate: { opacity: 1, y: 0 } };
 
-  const formatBulletSections = (raw?: string | null, maxPoints = 4) => {
+  function formatBulletSections(raw?: string | null, maxPoints = 4) {
     if (!raw) return '';
 
     const alreadyStructured = /^\s*[-*]\s+/m.test(raw) || /^\s*\*\*.+\*\*\s*$/m.test(raw);
@@ -97,7 +97,7 @@ const JudgmentResult = () => {
     }).filter(Boolean);
 
     return formatted.join('\n\n');
-  };
+  }
 
 
   return (
