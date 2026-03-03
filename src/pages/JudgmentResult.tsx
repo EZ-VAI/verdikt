@@ -113,7 +113,7 @@ const JudgmentResult = () => {
               {isJudged ? (isQuick ? 'Verdict' : t('result.verdict')) : t('result.case_room')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {isJudged ? (isQuick ? 'The people have spoken!' : t('result.spoken')) : t('result.waiting_judgment')}
+              {isJudged ? (isQuick ? 'Here\'s what we think.' : t('result.spoken')) : t('result.waiting_judgment')}
             </p>
           </div>
           <JudgeCat size="sm" />
