@@ -337,6 +337,14 @@ const WritePerspective = () => {
             onPartnerNameChange={setPartnerName}
             onSubmitPartnerStory={handleSubmitPartnerStory}
             submitting={submitting}
+            partnerAvatar={isA ? (caseData?.side_b_avatar || 0) : (caseData?.side_a_avatar || 0)}
+            onPartnerAvatarChange={async (id) => {
+              if (caseData) {
+                const otherSide = isA ? 'b' : 'a';
+                setCaseData({ ...caseData, [`side_${otherSide}_avatar`]: id });
+                try { await updateCaseAvatar(caseData.id, otherSide, id); } catch { /* non-critical */ }
+              }
+            }}
           />
         )}
       </div>
