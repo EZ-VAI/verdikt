@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useAnimation } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
@@ -15,7 +15,6 @@ const Index = () => {
   const { t } = useLanguage();
   const gavelControls = useAnimation();
 
-  // Gavel tap every 5s
   useEffect(() => {
     const interval = setInterval(() => {
       gavelControls.start({
@@ -36,6 +35,12 @@ const Index = () => {
     }
   };
 
+  const cardStyle = {
+    background: '#FFFFFF',
+    borderRadius: '16px',
+    boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+  };
+
   return (
     <div className="min-h-screen flex flex-col" style={{ background: '#FFFBF5' }}>
       <div className="absolute top-4 right-4 z-50">
@@ -43,9 +48,9 @@ const Index = () => {
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
-        {/* Hero mascot — bounce in + float + gavel tap */}
+        {/* Hero mascot */}
         <motion.div
-          className="mb-8"
+          className="mb-3"
           initial={{ opacity: 0, scale: 0.5, y: 30 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
@@ -65,7 +70,8 @@ const Index = () => {
 
         {/* Title */}
         <motion.h1
-          className="text-4xl font-black text-foreground mb-2"
+          className="text-4xl font-black mb-1"
+          style={{ color: '#1A1A1A' }}
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
@@ -85,16 +91,13 @@ const Index = () => {
         </motion.p>
 
         {/* Mode cards */}
-        <div className="w-full max-w-sm space-y-4">
+        <div className="w-full max-w-sm" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Quick Settle */}
           <motion.button
             onClick={() => handleStart('quick')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-all duration-150"
-            style={{
-              boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
-              borderTop: '3px solid #FF416C',
-            }}
+            className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
+            style={cardStyle}
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.5, duration: 0.4, ease: 'easeOut' }}
@@ -104,10 +107,10 @@ const Index = () => {
               <img src={quickSettleIcon} alt="Quick Settle" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="text-base font-bold text-foreground">
+              <p className="font-bold" style={{ fontSize: '20px', color: '#1A1A1A' }}>
                 {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
               </p>
-              <p className="text-sm text-muted-foreground mt-0.5">
+              <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
                 Settle the small stuff — fast & fun
               </p>
             </div>
@@ -117,11 +120,8 @@ const Index = () => {
           <motion.button
             onClick={() => handleStart('real_talk')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card text-left disabled:opacity-50 transition-all duration-150"
-            style={{
-              boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
-              borderTop: '3px solid #5B6EF5',
-            }}
+            className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
+            style={cardStyle}
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.65, duration: 0.4, ease: 'easeOut' }}
@@ -131,10 +131,10 @@ const Index = () => {
               <img src={realTalkIcon} alt="Real Talk" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="text-base font-bold text-foreground">
+              <p className="font-semibold" style={{ fontSize: '17px', color: '#444444' }}>
                 {loading === 'real' ? 'Opening...' : 'Real Talk'}
               </p>
-              <p className="text-sm text-muted-foreground mt-0.5">
+              <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
                 For when it actually matters
               </p>
             </div>

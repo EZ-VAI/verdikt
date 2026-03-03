@@ -31,7 +31,7 @@ export default {
         paw: "hsl(var(--paw-pink))",
         whisker: "hsl(var(--whisker-gold))",
         fur: "hsl(var(--fur-cream))",
-        eye: "hsl(var(--eye-blue))",
+        eye: "hsl(var(--eye-purple))",
         nose: "hsl(var(--nose-pink))",
         "warm-brown": "hsl(var(--warm-brown))",
         "side-a": { DEFAULT: "hsl(var(--side-a))", light: "hsl(var(--side-a-light))" },
