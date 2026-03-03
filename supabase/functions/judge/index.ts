@@ -6,6 +6,33 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+const aiCall = async (LOVABLE_API_KEY: string, messages: any[], tools: any[], toolName: string) => {
+  const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${LOVABLE_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-3-flash-preview",
+      messages,
+      tools,
+      tool_choice: { type: "function", function: { name: toolName } },
+    }),
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    console.error("AI error:", resp.status, errText);
+    if (resp.status === 429) throw new Error("RATE_LIMIT");
+    if (resp.status === 402) throw new Error("CREDITS_DEPLETED");
+    throw new Error("AI gateway error");
+  }
+
+  const data = await resp.json();
+  return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -26,41 +53,16 @@ serve(async (req) => {
       .single();
     if (error || !caseData) throw new Error("Case not found");
 
-    const aiCall = async (messages: any[], tools: any[], toolName: string) => {
-      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages,
-          tools,
-          tool_choice: { type: "function", function: { name: toolName } },
-        }),
-      });
-
-      if (!resp.ok) {
-        const errText = await resp.text();
-        console.error("AI error:", resp.status, errText);
-        if (resp.status === 429) throw new Error("RATE_LIMIT");
-        if (resp.status === 402) throw new Error("CREDITS_DEPLETED");
-        throw new Error("AI gateway error");
-      }
-
-      const data = await resp.json();
-      return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
-    };
+    const storyContext = `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}`;
 
     // Step 1: Summarize both stories
     let sideASummary = "";
     let sideBSummary = "";
     try {
-      const args = await aiCall(
+      const args = await aiCall(LOVABLE_API_KEY,
         [
-          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each should be 2-3 concise bullet points in markdown (use - for bullets). Each bullet is one short sentence capturing a key point. Be neutral and factual." },
-          { role: "user", content: `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}` }
+          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each: exactly 3 bullets. Each bullet is MAX 12 words. Use - for bullets. Be neutral and factual. No paragraphs." },
+          { role: "user", content: storyContext }
         ],
         [{
           type: "function",
@@ -86,34 +88,32 @@ serve(async (req) => {
       if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
     }
 
-    // Step 2: "What might the other half think?" perspective
+    // Step 2: Perspective
     let otherHalfPerspective = "";
     try {
-      const args = await aiCall(
+      const args = await aiCall(LOVABLE_API_KEY,
         [
-          { role: "system", content: `You are an empathetic relationship counselor. Given both sides of a couple's argument, write a structured "what your partner might be feeling" section using this exact markdown format:
+          { role: "system", content: `Empathetic relationship counselor. Given both sides, write perspective using this EXACT format. Each bullet is ONE sentence, MAX 15 words. No paragraphs.
 
 **🧠 What they might be thinking**
-- (2-3 single-sentence bullet points)
+- (3 short bullets)
 
 **💔 Where they might feel hurt**
-- (2-3 single-sentence bullet points)
+- (3 short bullets)
 
 **🤝 What they might need from you**
-- (2-3 single-sentence bullet points)
-
-Be warm, non-judgmental. Each bullet is ONE short sentence. No paragraphs.` },
-          { role: "user", content: `${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
+- (3 short bullets)` },
+          { role: "user", content: storyContext }
         ],
         [{
           type: "function",
           function: {
             name: "other_half_perspective",
-            description: "Generate what the other half might be thinking/feeling",
+            description: "Generate perspective",
             parameters: {
               type: "object",
               properties: {
-                perspective: { type: "string", description: "Markdown text about what each partner might be feeling" },
+                perspective: { type: "string" },
               },
               required: ["perspective"],
               additionalProperties: false,
@@ -127,29 +127,33 @@ Be warm, non-judgmental. Each bullet is ONE short sentence. No paragraphs.` },
       if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
     }
 
-    // Step 3: Judge the quarrel
-    const judgment = await aiCall(
+    // Step 3: Judge with categorical breakdowns
+    const judgment = await aiCall(LOVABLE_API_KEY,
       [
-        { role: "system", content: `You are Verdikt, a fair and empathetic AI judge who settles couple's quarrels.
+        { role: "system", content: `You are Verdikt, a fair AI judge for couple's quarrels.
+
+Rules for ALL text output:
+- Every bullet is ONE sentence, MAX 15 words
+- Use - for bullets. No paragraphs. No multi-sentence bullets.
 
 Your job:
-1. Analyze both sides fairly
-2. Give a percentage split (must total 100) of who has a stronger case
-3. Provide an explanation using markdown bullet points — NOT paragraphs. Use this format:
+1. Overall percentage split (must total 100)
+2. Explanation using ONLY bullets:
    **⚖️ Key findings**
-   - (3-4 bullet points, each one sentence)
+   - (3 bullets, each max 15 words)
    **✅ Where each side is right**
-   - (2-3 bullets)
-4. Give advice as 3-4 actionable bullet points (use - for bullets), each one sentence. Be specific to this quarrel, not generic.
+   - (2-3 bullets, each max 15 words)
+3. Advice: 3 actionable bullets, each max 15 words
+4. Category scores: identify 3-5 specific topics from this quarrel (e.g. "Emotional control", "Time management", "Communication"). For each, give side_a and side_b percentages that total 100.
 
-Be empathetic. Neither side is fully "wrong" — focus on understanding and communication.` },
-        { role: "user", content: `Judge this quarrel:\n\n${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
+Be empathetic. Neither side is fully wrong.` },
+        { role: "user", content: `Judge this quarrel:\n\n${storyContext}` }
       ],
       [{
         type: "function",
         function: {
           name: "deliver_judgment",
-          description: "Deliver the judgment",
+          description: "Deliver judgment with category breakdowns",
           parameters: {
             type: "object",
             properties: {
@@ -157,8 +161,21 @@ Be empathetic. Neither side is fully "wrong" — focus on understanding and comm
               side_b_percentage: { type: "number" },
               explanation: { type: "string" },
               advice: { type: "string" },
+              category_scores: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    topic: { type: "string", description: "Short topic name, 2-3 words" },
+                    side_a_pct: { type: "number" },
+                    side_b_pct: { type: "number" },
+                  },
+                  required: ["topic", "side_a_pct", "side_b_pct"],
+                },
+                description: "3-5 categorical argument breakdowns"
+              },
             },
-            required: ["side_a_percentage", "side_b_percentage", "explanation", "advice"],
+            required: ["side_a_percentage", "side_b_percentage", "explanation", "advice", "category_scores"],
             additionalProperties: false,
           }
         }
@@ -174,6 +191,7 @@ Be empathetic. Neither side is fully "wrong" — focus on understanding and comm
       side_b_percentage: judgment.side_b_percentage,
       explanation: judgment.explanation,
       advice: judgment.advice,
+      category_scores: judgment.category_scores,
       status: 'judged',
     };
 
