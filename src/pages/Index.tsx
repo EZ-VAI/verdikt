@@ -104,7 +104,8 @@ const Index = () => {
           <motion.button
             onClick={() => handleStart('quick')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-border bg-secondary hover:border-primary/50 transition-all text-left disabled:opacity-50"
+            className="w-full flex items-center gap-4 p-5 rounded-2xl border-l-4 transition-all text-left disabled:opacity-50 shadow-sm hover:shadow-md"
+            style={{ backgroundColor: '#FFE8F0', borderLeftColor: '#FF4D6D' }}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45, duration: 0.4 }}
@@ -126,7 +127,8 @@ const Index = () => {
           <motion.button
             onClick={() => handleStart('real_talk')}
             disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-border bg-secondary hover:border-primary/50 transition-all text-left disabled:opacity-50"
+            className="w-full flex items-center gap-4 p-5 rounded-2xl border-l-4 transition-all text-left disabled:opacity-50 shadow-sm hover:shadow-md"
+            style={{ backgroundColor: '#EEF0FF', borderLeftColor: '#7B8CDE' }}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.4 }}
