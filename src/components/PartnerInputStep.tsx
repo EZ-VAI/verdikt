@@ -109,6 +109,31 @@ const PartnerInputStep = ({
         </motion.div>
       )}
 
+      {mode === 'avatar' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          <div className="text-center">
+            <h3 className="font-display text-base font-bold mb-1">Pick their avatar 🐱</h3>
+            <p className="text-xs text-muted-foreground font-body">Choose a cat that represents your partner</p>
+          </div>
+          <AvatarPicker selected={partnerAvatar} onSelect={onPartnerAvatarChange} />
+          <button
+            onClick={() => setMode('type')}
+            className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
+            style={{
+              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+            }}
+          >
+            Write their story →
+          </button>
+          <button
+            onClick={() => setMode('choose')}
+            className="text-xs text-muted-foreground underline block mx-auto"
+          >
+            ← Back to options
+          </button>
+        </motion.div>
+      )}
+
       {mode === 'type' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div>
