@@ -131,7 +131,7 @@ const Index = () => {
               <img src={realTalkIcon} alt="Real Talk" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-semibold" style={{ fontSize: '17px', color: '#444444' }}>
+              <p className="font-semibold" style={{ fontSize: '17px', color: '#2C1810' }}>
                 {loading === 'real' ? 'Opening...' : 'Real Talk'}
               </p>
               <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
