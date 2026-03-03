@@ -107,7 +107,7 @@ const Index = () => {
               <img src={quickSettleIcon} alt="Quick Settle" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-bold" style={{ fontSize: '20px', color: '#1A1A1A' }}>
+              <p className="font-bold" style={{ fontSize: '20px', color: '#2C1810' }}>
                 {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
               </p>
               <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
