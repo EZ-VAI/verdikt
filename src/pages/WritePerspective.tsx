@@ -299,7 +299,7 @@ const WritePerspective = () => {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-body font-bold text-muted-foreground">
-                  {isQuick ? 'Your hot take' : t('write.story_label')}
+                  {isQuick ? 'Your take' : t('write.story_label')}
                 </label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
