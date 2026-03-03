@@ -222,7 +222,7 @@ const JudgmentResult = () => {
                   <h3 className="font-display text-sm font-bold">What your partner might be thinking</h3>
                 </div>
                 <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
-                  <ReactMarkdown>{caseData.other_half_perspective}</ReactMarkdown>
+                  <ReactMarkdown>{formattedPerspective}</ReactMarkdown>
                 </div>
               </motion.div>
             )}
