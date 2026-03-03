@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Plus, X, Upload } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
-import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile, ReactionImage } from '@/lib/reactions-api';
+import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
 import { useToast } from '@/hooks/use-toast';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
@@ -46,7 +46,7 @@ const Settings = () => {
       const url = await uploadReactionFile(file, index);
       await upsertReactionImage(index, slots[index].label, url);
       setSlots((prev) => prev.map((s, i) => i === index ? { ...s, image_url: url, loading: false } : s));
-      toast({ title: '✅ Reaction image uploaded!' });
+      toast({ title: 'Reaction image uploaded' });
     } catch {
       toast({ title: 'Upload failed', variant: 'destructive' });
       setSlots((prev) => prev.map((s, i) => i === index ? { ...s, loading: false } : s));
@@ -77,7 +77,7 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen pb-20 bg-background">
+    <div className="min-h-screen pb-20" style={{ background: '#FFFBF5' }}>
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div
@@ -85,12 +85,16 @@ const Settings = () => {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-secondary border-2 border-border btn-3d">
-            <ArrowLeft className="w-5 h-5" />
+          <button
+            onClick={() => navigate('/')}
+            className="p-2 rounded-xl bg-white border border-border"
+            style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
+          >
+            <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div className="flex-1">
-            <h1 className="font-display text-xl font-extrabold">Settings</h1>
-            <p className="text-xs text-muted-foreground font-body">Customize your experience 🎨</p>
+            <h1 className="font-display text-xl font-extrabold text-foreground">Settings</h1>
+            <p className="text-xs text-muted-foreground font-body">Customize your experience</p>
           </div>
           <JudgeCat size="sm" />
         </motion.div>
@@ -101,19 +105,18 @@ const Settings = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <h2 className="font-display text-base font-extrabold mb-1">Customize Reactions</h2>
-          <p className="text-xs text-muted-foreground font-body mb-4">Upload your own cat images for verdict reactions</p>
+          <h2 className="font-display text-base font-extrabold text-foreground mb-1">Customize Reactions</h2>
+          <p className="text-xs text-muted-foreground font-body mb-4">Upload your own images for verdict reactions</p>
 
           <div className="grid grid-cols-4 gap-3 mb-6">
             {slots.map((slot, i) => (
               <div key={i} className="flex flex-col items-center gap-2">
-                {/* Upload area */}
                 <button
                   onClick={() => fileRefs.current[i]?.click()}
-                  className="relative w-full aspect-square rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1 bg-secondary hover:bg-muted transition-colors overflow-hidden"
+                  className="relative w-full aspect-square rounded-2xl border border-dashed border-border flex flex-col items-center justify-center gap-1 bg-white hover:bg-muted/50 transition-colors overflow-hidden"
                 >
                   {slot.loading ? (
-                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <div className="w-6 h-6 border-2 border-side-a border-t-transparent rounded-full animate-spin" />
                   ) : slot.image_url ? (
                     <>
                       <img
@@ -131,7 +134,7 @@ const Settings = () => {
                   ) : (
                     <>
                       <Plus className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-[9px] text-muted-foreground font-body font-bold uppercase">add cat</span>
+                      <span className="text-[9px] text-muted-foreground font-body font-bold uppercase">add</span>
                     </>
                   )}
                 </button>
@@ -142,13 +145,12 @@ const Settings = () => {
                   className="hidden"
                   onChange={(e) => handleFileChange(i, e.target.files?.[0] || null)}
                 />
-                {/* Label */}
                 <input
                   type="text"
                   value={slot.label}
                   onChange={(e) => handleLabelChange(i, e.target.value)}
                   placeholder={DEFAULT_LABELS[i]}
-                  className="w-full text-center text-[10px] font-display font-extrabold uppercase bg-transparent border-b border-border focus:border-primary outline-none py-1 text-foreground placeholder:text-muted-foreground"
+                  className="w-full text-center text-[10px] font-display font-extrabold uppercase bg-transparent border-b border-border focus:border-side-a outline-none py-1 text-foreground placeholder:text-muted-foreground"
                   maxLength={12}
                 />
               </div>
@@ -156,23 +158,24 @@ const Settings = () => {
           </div>
 
           {/* Live preview */}
-          <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
+          <div
+            className="p-4 rounded-2xl bg-white"
+            style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
+          >
             <p className="text-xs font-display font-extrabold mb-3 text-muted-foreground">Live Preview</p>
             <div className="flex items-center justify-around">
               {slots.map((slot, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
                   <div
-                    className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center"
+                    className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center bg-white"
                     style={{
-                      border: '2.5px solid #F0E8E4',
-                      borderBottom: '5px solid #E8DAD4',
-                      background: 'white',
+                      border: '2px solid hsl(var(--border))',
                     }}
                   >
                     {slot.image_url ? (
                       <img src={slot.image_url} alt={slot.label} className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-lg text-muted-foreground">🐾</span>
+                      <span className="text-lg text-muted-foreground">?</span>
                     )}
                   </div>
                   <span className="text-[10px] font-display font-extrabold uppercase text-muted-foreground">
