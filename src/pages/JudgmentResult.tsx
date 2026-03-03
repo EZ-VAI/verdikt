@@ -43,7 +43,7 @@ const mdClasses = "prose prose-sm max-w-none text-sm font-body [&_ul]:list-disc 
 const cardStyle = {
   background: '#FFFFFF',
   borderRadius: '16px',
-  boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
 };
 
 const JudgmentResult = () => {
