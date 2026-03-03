@@ -246,7 +246,7 @@ const JudgmentResult = () => {
                 <MessageSquare className="w-4 h-4 text-primary" />
                 <h3 className="font-display text-sm font-bold">The Explanation</h3>
               </div>
-              <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
+              <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
                 <ReactMarkdown>{formattedExplanation}</ReactMarkdown>
               </div>
             </motion.div>
