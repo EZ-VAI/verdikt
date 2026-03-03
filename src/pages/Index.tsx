@@ -56,11 +56,10 @@ const Index = () => {
 
         {/* Tagline */}
         <motion.p
-          className="font-handwritten text-primary text-[24px] text-center"
+          className="text-muted-foreground text-[15px] text-center tracking-wide uppercase font-medium"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.4 }}
-          style={{ transform: 'rotate(-1.5deg)' }}
         >
           see their side. find your middle.
         </motion.p>
