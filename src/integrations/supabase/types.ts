@@ -23,10 +23,12 @@ export type Database = {
           id: string
           other_half_perspective: string | null
           share_token: string
+          side_a_avatar: number | null
           side_a_name: string | null
           side_a_percentage: number | null
           side_a_story: string | null
           side_a_summary: string | null
+          side_b_avatar: number | null
           side_b_name: string | null
           side_b_percentage: number | null
           side_b_story: string | null
@@ -43,10 +45,12 @@ export type Database = {
           id?: string
           other_half_perspective?: string | null
           share_token?: string
+          side_a_avatar?: number | null
           side_a_name?: string | null
           side_a_percentage?: number | null
           side_a_story?: string | null
           side_a_summary?: string | null
+          side_b_avatar?: number | null
           side_b_name?: string | null
           side_b_percentage?: number | null
           side_b_story?: string | null
@@ -63,10 +67,12 @@ export type Database = {
           id?: string
           other_half_perspective?: string | null
           share_token?: string
+          side_a_avatar?: number | null
           side_a_name?: string | null
           side_a_percentage?: number | null
           side_a_story?: string | null
           side_a_summary?: string | null
+          side_b_avatar?: number | null
           side_b_name?: string | null
           side_b_percentage?: number | null
           side_b_story?: string | null

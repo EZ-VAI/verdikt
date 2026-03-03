@@ -7,9 +7,11 @@ import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
 import CatReactionPicker from '@/components/CatReactionPicker';
+import CatFightAnimation from '@/components/CatFightAnimation';
 import BottomNav from '@/components/BottomNav';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 function capBullets(raw?: string | null, maxWords = 15) {
   if (!raw) return '';
@@ -17,15 +19,12 @@ function capBullets(raw?: string | null, maxWords = 15) {
     .split('\n')
     .map((line) => {
       const trimmed = line.trim();
-      // Keep headings and empty lines as-is
       if (!trimmed || trimmed.startsWith('**') || trimmed.startsWith('#')) return line;
-      // Cap bullet lines
       if (/^[-*]\s+/.test(trimmed)) {
         const prefix = trimmed.match(/^[-*]\s+/)![0];
         const text = trimmed.slice(prefix.length);
         const words = text.split(/\s+/).slice(0, maxWords);
         let capped = words.join(' ');
-        // Ensure it ends with punctuation
         if (!/[.!?]$/.test(capped)) capped += '.';
         return prefix + capped;
       }
@@ -40,6 +39,7 @@ const JudgmentResult = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const [caseData, setCaseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -101,10 +101,10 @@ const JudgmentResult = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-extrabold">
-              {isJudged ? 'The Verdict' : 'Case Room'}
+              {isJudged ? t('result.verdict') : t('result.case_room')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {isJudged ? 'The judge has spoken ⚖️' : 'Waiting for judgment...'}
+              {isJudged ? t('result.spoken') : t('result.waiting_judgment')}
             </p>
           </div>
           <JudgeCat size="sm" />
@@ -114,7 +114,7 @@ const JudgmentResult = () => {
           <motion.div className="text-center py-12" {...stagger}>
             <JudgeCat size="md" />
             <p className="mt-4 font-body text-sm text-muted-foreground">
-              Waiting for both partners to submit their stories...
+              {t('result.waiting_both')}
             </p>
           </motion.div>
         )}
@@ -145,22 +145,18 @@ const JudgmentResult = () => {
               transition={{ delay: 0.25 }}
             >
               <Gavel className="w-5 h-5" />
-              Get the Verdict!
+              {t('result.get_verdict')}
             </motion.button>
           </motion.div>
         )}
 
         {judging && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-12 space-y-4"
-          >
-            <JudgeCat size="lg" />
-            <h2 className="font-display text-xl font-extrabold animate-pulse">Deliberating...</h2>
-            <p className="text-sm text-muted-foreground font-body">This may take a moment ⚖️</p>
-            <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto" />
-          </motion.div>
+          <CatFightAnimation
+            sideAAvatar={caseData?.side_a_avatar || 0}
+            sideBAvatar={caseData?.side_b_avatar || 0}
+            sideAName={caseData?.side_a_name}
+            sideBName={caseData?.side_b_name}
+          />
         )}
 
         {isJudged && (
@@ -173,7 +169,6 @@ const JudgmentResult = () => {
               <JudgeCat size="md" />
             </div>
 
-            {/* Overall verdict bar */}
             <PercentageBar
               sideAPercent={caseData.side_a_percentage || 50}
               sideBPercent={caseData.side_b_percentage || 50}
@@ -181,7 +176,6 @@ const JudgmentResult = () => {
               sideBName={caseData.side_b_name}
             />
 
-            {/* Category breakdowns */}
             {caseData.category_scores && (
               <motion.div
                 className="p-4 rounded-2xl bg-secondary border-2 border-border"
@@ -197,7 +191,6 @@ const JudgmentResult = () => {
               </motion.div>
             )}
 
-            {/* Side-by-side summaries */}
             {(caseData.side_a_summary || caseData.side_b_summary) && (
               <div className="grid grid-cols-2 gap-3">
                 {[
@@ -220,7 +213,6 @@ const JudgmentResult = () => {
               </div>
             )}
 
-            {/* Partner perspective */}
             {caseData.other_half_perspective && (
               <motion.div
                 className="p-4 rounded-2xl bg-whisker/10 border-2 border-whisker/30"
@@ -230,7 +222,7 @@ const JudgmentResult = () => {
               >
                 <div className="flex items-center gap-2 mb-2">
                   <Eye className="w-4 h-4 text-whisker" />
-                  <h3 className="font-display text-sm font-bold">What your partner might be thinking</h3>
+                  <h3 className="font-display text-sm font-bold">{t('result.partner_thinking')}</h3>
                 </div>
                 <div className={mdClasses}>
                   <ReactMarkdown>{capBullets(caseData.other_half_perspective)}</ReactMarkdown>
@@ -238,7 +230,6 @@ const JudgmentResult = () => {
               </motion.div>
             )}
 
-            {/* Explanation */}
             <motion.div
               className="p-4 rounded-2xl bg-secondary border-2 border-border"
               initial={{ opacity: 0, y: 10 }}
@@ -247,14 +238,13 @@ const JudgmentResult = () => {
             >
               <div className="flex items-center gap-2 mb-3">
                 <MessageSquare className="w-4 h-4 text-primary" />
-                <h3 className="font-display text-sm font-bold">The Explanation</h3>
+                <h3 className="font-display text-sm font-bold">{t('result.explanation')}</h3>
               </div>
               <div className={mdClasses}>
                 <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
               </div>
             </motion.div>
 
-            {/* Advice */}
             {caseData.advice && (
               <motion.div
                 className="p-4 rounded-2xl bg-primary/10 border-2 border-primary/20"
@@ -264,7 +254,7 @@ const JudgmentResult = () => {
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-lg">💡</span>
-                  <h3 className="font-display text-sm font-bold">Advice for You Both</h3>
+                  <h3 className="font-display text-sm font-bold">{t('result.advice')}</h3>
                 </div>
                 <div className={mdClasses}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>

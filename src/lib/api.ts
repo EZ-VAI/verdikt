@@ -128,6 +128,15 @@ export async function getAllCases() {
   return data || [];
 }
 
+export async function updateCaseAvatar(caseId: string, side: 'a' | 'b', avatarId: number) {
+  const field = side === 'a' ? 'side_a_avatar' : 'side_b_avatar';
+  const { error } = await supabase
+    .from('cases')
+    .update({ [field]: avatarId } as any)
+    .eq('id', caseId);
+  if (error) throw error;
+}
+
 export function subscribeToCaseChanges(caseId: string, callback: (payload: any) => void) {
   return supabase
     .channel(`case-${caseId}`)

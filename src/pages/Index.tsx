@@ -3,15 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
+import LanguagePicker from '@/components/LanguagePicker';
 import { createCase } from '@/lib/api';
 import judgeCat from '@/assets/judge-cat.jpg';
 import judgeSamoyed from '@/assets/judge-samoyed.jpg';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const catImg = theme === 'samoyed' ? judgeSamoyed : judgeCat;
 
   const handleStart = async () => {
@@ -26,6 +29,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Language picker top-right */}
+      <div className="absolute top-4 right-4 z-50">
+        <LanguagePicker />
+      </div>
+
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
         {/* Big cat mascot */}
         <motion.div
@@ -88,7 +96,7 @@ const Index = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.4 }}
         >
-          see their side. find your middle.
+          {t('home.tagline')}
         </motion.p>
       </div>
 
@@ -108,10 +116,10 @@ const Index = () => {
           transition={{ delay: 0.5, duration: 0.4, type: 'spring' }}
         >
           {loading ? (
-            'opening case...'
+            t('home.loading')
           ) : (
             <>
-              settle this
+              {t('home.cta')}
               <ArrowRight className="w-5 h-5" />
             </>
           )}
