@@ -97,15 +97,15 @@ serve(async (req) => {
       try {
         const args = await aiCall(LOVABLE_API_KEY,
           [
-            { role: "system", content: `Empathetic relationship counselor. Given both sides, write perspective using this EXACT format. Each bullet is ONE sentence, MAX 15 words. No paragraphs.
+            { role: "system", content: `Direct relationship counselor. Given both sides, write perspective using this EXACT format. Each bullet is ONE sentence, MAX 15 words. No paragraphs. No emojis. Be calm and honest, not dramatic.
 
-**🧠 What they might be thinking**
+**What they might be thinking**
 - (3 short bullets)
 
-**💔 Where they might feel hurt**
+**Where they might feel hurt**
 - (3 short bullets)
 
-**🤝 What they might need from you**
+**What they might need from you**
 - (3 short bullets)` },
             { role: "user", content: storyContext }
           ],

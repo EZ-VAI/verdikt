@@ -338,7 +338,6 @@ const JudgmentResult = () => {
                 transition={{ delay: 0.4 }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-lg">💡</span>
                   <h3 className="font-display text-sm font-bold">{t('result.advice')}</h3>
                 </div>
                 <div className={mdClasses}>

@@ -39,7 +39,7 @@ serve(async (req) => {
 
     if (!resp.ok) {
       if (resp.status === 429) {
-        return new Response(JSON.stringify({ suggestion: "Judge Whiskers needs a catnap. Try again in a moment!" }), {
+        return new Response(JSON.stringify({ suggestion: "Give it a moment and try again." }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
