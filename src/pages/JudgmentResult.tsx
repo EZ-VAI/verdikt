@@ -263,7 +263,7 @@ const JudgmentResult = () => {
                   <span className="text-lg">💡</span>
                   <h3 className="font-display text-sm font-bold">Advice for You Both</h3>
                 </div>
-                <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
+                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
                   <ReactMarkdown>{formattedAdvice}</ReactMarkdown>
                 </div>
               </motion.div>
