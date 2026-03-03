@@ -26,135 +26,140 @@ serve(async (req) => {
       .single();
     if (error || !caseData) throw new Error("Case not found");
 
-    // First, summarize both stories
-    const summaryResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          {
-            role: "system",
-            content: "You summarize stories from a couple's quarrel. Return a JSON object with side_a_summary and side_b_summary. Each summary should be 1-2 sentences capturing the core argument. Be concise and neutral."
-          },
-          {
-            role: "user",
-            content: `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}`
-          }
+    const aiCall = async (messages: any[], tools: any[], toolName: string) => {
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-3-flash-preview",
+          messages,
+          tools,
+          tool_choice: { type: "function", function: { name: toolName } },
+        }),
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        console.error("AI error:", resp.status, errText);
+        if (resp.status === 429) throw new Error("RATE_LIMIT");
+        if (resp.status === 402) throw new Error("CREDITS_DEPLETED");
+        throw new Error("AI gateway error");
+      }
+
+      const data = await resp.json();
+      return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
+    };
+
+    // Step 1: Summarize both stories
+    let sideASummary = "";
+    let sideBSummary = "";
+    try {
+      const args = await aiCall(
+        [
+          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each 1-2 sentences, concise and neutral." },
+          { role: "user", content: `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}` }
         ],
-        tools: [{
+        [{
           type: "function",
           function: {
             name: "summarize_stories",
-            description: "Summarize both sides of the quarrel",
+            description: "Summarize both sides",
             parameters: {
               type: "object",
               properties: {
-                side_a_summary: { type: "string", description: "1-2 sentence summary of side A's story" },
-                side_b_summary: { type: "string", description: "1-2 sentence summary of side B's story" },
+                side_a_summary: { type: "string" },
+                side_b_summary: { type: "string" },
               },
               required: ["side_a_summary", "side_b_summary"],
               additionalProperties: false,
             }
           }
         }],
-        tool_choice: { type: "function", function: { name: "summarize_stories" } },
-      }),
-    });
-
-    let sideASummary = "";
-    let sideBSummary = "";
-    if (summaryResp.ok) {
-      const summaryData = await summaryResp.json();
-      try {
-        const args = JSON.parse(summaryData.choices[0].message.tool_calls[0].function.arguments);
-        sideASummary = args.side_a_summary;
-        sideBSummary = args.side_b_summary;
-      } catch { /* fallback */ }
+        "summarize_stories"
+      );
+      sideASummary = args.side_a_summary;
+      sideBSummary = args.side_b_summary;
+    } catch (e) {
+      if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
     }
 
-    // Now judge the quarrel
-    const judgeResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          {
-            role: "system",
-            content: `You are Judge Whiskers, a wise and adorable cat judge who settles couple's quarrels. You're fair, empathetic, and sprinkle in cat puns. 
+    // Step 2: "What might the other half think?" perspective
+    let otherHalfPerspective = "";
+    try {
+      const args = await aiCall(
+        [
+          { role: "system", content: `You are an empathetic relationship counselor. Given both sides of a couple's argument, write a brief "what your partner might be feeling" section. Address BOTH partners — help each person understand the other's emotional state, unspoken needs, and possible fears. Be warm, non-judgmental, and insightful. Use markdown. Keep it to 3-4 short paragraphs.` },
+          { role: "user", content: `${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
+        ],
+        [{
+          type: "function",
+          function: {
+            name: "other_half_perspective",
+            description: "Generate what the other half might be thinking/feeling",
+            parameters: {
+              type: "object",
+              properties: {
+                perspective: { type: "string", description: "Markdown text about what each partner might be feeling" },
+              },
+              required: ["perspective"],
+              additionalProperties: false,
+            }
+          }
+        }],
+        "other_half_perspective"
+      );
+      otherHalfPerspective = args.perspective;
+    } catch (e) {
+      if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
+    }
+
+    // Step 3: Judge the quarrel
+    const judgment = await aiCall(
+      [
+        { role: "system", content: `You are Verdikt, a fair and empathetic AI judge who settles couple's quarrels.
 
 Your job:
 1. Analyze both sides fairly
 2. Give a percentage split (must total 100) of who has a stronger case
 3. Provide a detailed, balanced explanation using markdown
-4. Give tailored relationship advice based on the specific issues
+4. Give tailored relationship advice specific to the issues raised
 
-Be empathetic. Neither side is "wrong" - focus on understanding and communication.
-If the explanation highlights communication breakdown, advise on active listening.
-If it shows differing values, advise on respecting differences.
-Be specific to the quarrel, not generic.`
-          },
-          {
-            role: "user",
-            content: `Judge this quarrel:\n\n${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}`
+Be empathetic. Neither side is fully "wrong" — focus on understanding and communication.
+Be specific to this quarrel, not generic.` },
+        { role: "user", content: `Judge this quarrel:\n\n${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
+      ],
+      [{
+        type: "function",
+        function: {
+          name: "deliver_judgment",
+          description: "Deliver the judgment",
+          parameters: {
+            type: "object",
+            properties: {
+              side_a_percentage: { type: "number" },
+              side_b_percentage: { type: "number" },
+              explanation: { type: "string" },
+              advice: { type: "string" },
+            },
+            required: ["side_a_percentage", "side_b_percentage", "explanation", "advice"],
+            additionalProperties: false,
           }
-        ],
-        tools: [{
-          type: "function",
-          function: {
-            name: "deliver_judgment",
-            description: "Deliver the judgment for the quarrel",
-            parameters: {
-              type: "object",
-              properties: {
-                side_a_percentage: { type: "number", description: "Percentage for side A (0-100)" },
-                side_b_percentage: { type: "number", description: "Percentage for side B (0-100)" },
-                explanation: { type: "string", description: "Detailed explanation in markdown with cat puns" },
-                advice: { type: "string", description: "Tailored relationship advice in markdown, specific to the issues raised" },
-              },
-              required: ["side_a_percentage", "side_b_percentage", "explanation", "advice"],
-              additionalProperties: false,
-            }
-          }
-        }],
-        tool_choice: { type: "function", function: { name: "deliver_judgment" } },
-      }),
-    });
-
-    if (!judgeResp.ok) {
-      const errText = await judgeResp.text();
-      console.error("AI error:", judgeResp.status, errText);
-      
-      if (judgeResp.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again shortly" }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (judgeResp.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits depleted" }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      throw new Error("AI gateway error");
-    }
-
-    const judgeData = await judgeResp.json();
-    const args = JSON.parse(judgeData.choices[0].message.tool_calls[0].function.arguments);
+        }
+      }],
+      "deliver_judgment"
+    );
 
     const updateData = {
       side_a_summary: sideASummary,
       side_b_summary: sideBSummary,
-      side_a_percentage: args.side_a_percentage,
-      side_b_percentage: args.side_b_percentage,
-      explanation: args.explanation,
-      advice: args.advice,
+      other_half_perspective: otherHalfPerspective,
+      side_a_percentage: judgment.side_a_percentage,
+      side_b_percentage: judgment.side_b_percentage,
+      explanation: judgment.explanation,
+      advice: judgment.advice,
       status: 'judged',
     };
 
@@ -165,7 +170,18 @@ Be specific to the quarrel, not generic.`
     });
   } catch (e) {
     console.error("judge error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    const msg = (e as Error).message;
+    if (msg === "RATE_LIMIT") {
+      return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again shortly" }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (msg === "CREDITS_DEPLETED") {
+      return new Response(JSON.stringify({ error: "AI credits depleted" }), {
+        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify({ error: msg || "Unknown error" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
