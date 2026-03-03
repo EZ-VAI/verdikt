@@ -30,7 +30,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a writing coach helping someone describe their side of a couple's quarrel. Give ONE brief, friendly tip (1-2 sentences max) about how to improve their story for clarity, detail, or neutrality. Be encouraging and non-judgmental. Use cat puns occasionally. If the story is already good, say so briefly.`
+            content: `You are a writing coach helping someone describe their side of a couple's quarrel. Give ONE brief, practical tip (1-2 sentences max) about how to improve their story for clarity, detail, or neutrality. Be direct and honest. No emojis, no puns, no dramatic language. If the story is already good, say so briefly.`
           },
           { role: "user", content: story }
         ],
