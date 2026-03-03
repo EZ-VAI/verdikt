@@ -5,10 +5,36 @@ import { Loader2, Gavel, ArrowLeft, MessageSquare, Eye } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
+import CategoryScores from '@/components/CategoryScores';
 import CatReactionPicker from '@/components/CatReactionPicker';
 import BottomNav from '@/components/BottomNav';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+
+function capBullets(raw?: string | null, maxWords = 15) {
+  if (!raw) return '';
+  return raw
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      // Keep headings and empty lines as-is
+      if (!trimmed || trimmed.startsWith('**') || trimmed.startsWith('#')) return line;
+      // Cap bullet lines
+      if (/^[-*]\s+/.test(trimmed)) {
+        const prefix = trimmed.match(/^[-*]\s+/)![0];
+        const text = trimmed.slice(prefix.length);
+        const words = text.split(/\s+/).slice(0, maxWords);
+        let capped = words.join(' ');
+        // Ensure it ends with punctuation
+        if (!/[.!?]$/.test(capped)) capped += '.';
+        return prefix + capped;
+      }
+      return line;
+    })
+    .join('\n');
+}
+
+const mdClasses = "prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_li]:my-1.5 [&_p]:my-1 [&_strong]:text-foreground";
 
 const JudgmentResult = () => {
   const { token } = useParams<{ token: string }>();
@@ -62,51 +88,8 @@ const JudgmentResult = () => {
 
   const isJudged = caseData?.status === 'judged';
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
-  const formattedPerspective = formatBulletSections(caseData?.other_half_perspective, 3);
-  const formattedExplanation = formatBulletSections(caseData?.explanation, 4);
-  const formattedAdvice = formatBulletSections(caseData?.advice, 4);
 
   const stagger = { initial: { opacity: 0, y: 15 }, animate: { opacity: 1, y: 0 } };
-
-  function formatBulletSections(raw?: string | null, maxPoints = 4) {
-    if (!raw) return '';
-
-    // Only skip if actual bullet lines already dominate (not just bold text)
-    const bulletLines = (raw.match(/^\s*[-*]\s+\S/gm) || []).length;
-    const totalLines = raw.split('\n').filter((l) => l.trim()).length;
-    if (bulletLines > 0 && bulletLines / totalLines > 0.4) return raw;
-
-    // Strip markdown headings (###) to just bold
-    const cleaned = raw.replace(/^#{1,4}\s+/gm, '');
-
-    const toSentences = (text: string) =>
-      text
-        .replace(/\*\*/g, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .split(/(?<=[.!?])\s+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 10)
-        .slice(0, maxPoints);
-
-    const chunks = cleaned.split(/\n\s*\n+/).map((c) => c.trim()).filter(Boolean);
-
-    const formatted = chunks.map((chunk) => {
-      // Match "To Partner A/B:" or "1. **Title:**" style headings
-      const headingMatch = chunk.match(/^(?:To\s+Partner\s+[AB]:\s*[^\n]*|\d+\.\s*\*\*[^*]+\*\*:?)/i);
-      const heading = headingMatch ? headingMatch[0].replace(/\*\*/g, '').replace(/^\d+\.\s*/, '').trim() : null;
-      const body = heading ? chunk.slice(headingMatch![0].length).trim() : chunk;
-      const points = toSentences(body || chunk);
-
-      if (!points.length) return heading ? `**${heading}**` : '';
-
-      const bullets = points.map((p) => `- ${p}`).join('\n');
-      return heading ? `**${heading}**\n\n${bullets}` : bullets;
-    }).filter(Boolean);
-
-    return formatted.join('\n\n');
-  }
-
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -138,7 +121,6 @@ const JudgmentResult = () => {
 
         {bothSubmitted && !isJudged && !judging && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            {/* Story cards */}
             {[
               { label: caseData.side_a_name, story: caseData.side_a_story, color: 'side-a' },
               { label: caseData.side_b_name, story: caseData.side_b_story, color: 'side-b' },
@@ -191,6 +173,7 @@ const JudgmentResult = () => {
               <JudgeCat size="md" />
             </div>
 
+            {/* Overall verdict bar */}
             <PercentageBar
               sideAPercent={caseData.side_a_percentage || 50}
               sideBPercent={caseData.side_b_percentage || 50}
@@ -198,26 +181,46 @@ const JudgmentResult = () => {
               sideBName={caseData.side_b_name}
             />
 
-            {/* Summaries */}
-            {[
-              { label: caseData.side_a_name, summary: caseData.side_a_summary, color: 'side-a' },
-              { label: caseData.side_b_name, summary: caseData.side_b_summary, color: 'side-b' },
-            ].map(({ label, summary, color }, i) => summary && (
+            {/* Category breakdowns */}
+            {caseData.category_scores && (
               <motion.div
-                key={label}
                 className="p-4 rounded-2xl bg-secondary border-2 border-border"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
+                transition={{ delay: 0.1 }}
               >
-                <p className={`text-xs font-display font-bold text-${color} mb-1`}>{label}'s Side</p>
-                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
-                  <ReactMarkdown>{summary}</ReactMarkdown>
-                </div>
+                <CategoryScores
+                  scores={caseData.category_scores}
+                  sideAName={caseData.side_a_name}
+                  sideBName={caseData.side_b_name}
+                />
               </motion.div>
-            ))}
+            )}
 
-            {/* "What the other half might think" section */}
+            {/* Side-by-side summaries */}
+            {(caseData.side_a_summary || caseData.side_b_summary) && (
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: caseData.side_a_name, summary: caseData.side_a_summary, color: 'side-a' },
+                  { label: caseData.side_b_name, summary: caseData.side_b_summary, color: 'side-b' },
+                ].map(({ label, summary, color }, i) => (
+                  <motion.div
+                    key={label}
+                    className="p-3 rounded-2xl bg-secondary border-2 border-border"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                  >
+                    <p className={`text-xs font-display font-bold text-${color} mb-1`}>{label}</p>
+                    <div className={mdClasses}>
+                      <ReactMarkdown>{capBullets(summary)}</ReactMarkdown>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+
+            {/* Partner perspective */}
             {caseData.other_half_perspective && (
               <motion.div
                 className="p-4 rounded-2xl bg-whisker/10 border-2 border-whisker/30"
@@ -229,8 +232,8 @@ const JudgmentResult = () => {
                   <Eye className="w-4 h-4 text-whisker" />
                   <h3 className="font-display text-sm font-bold">What your partner might be thinking</h3>
                 </div>
-                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
-                  <ReactMarkdown>{formattedPerspective}</ReactMarkdown>
+                <div className={mdClasses}>
+                  <ReactMarkdown>{capBullets(caseData.other_half_perspective)}</ReactMarkdown>
                 </div>
               </motion.div>
             )}
@@ -246,8 +249,8 @@ const JudgmentResult = () => {
                 <MessageSquare className="w-4 h-4 text-primary" />
                 <h3 className="font-display text-sm font-bold">The Explanation</h3>
               </div>
-              <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
-                <ReactMarkdown>{formattedExplanation}</ReactMarkdown>
+              <div className={mdClasses}>
+                <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
               </div>
             </motion.div>
 
@@ -263,8 +266,8 @@ const JudgmentResult = () => {
                   <span className="text-lg">💡</span>
                   <h3 className="font-display text-sm font-bold">Advice for You Both</h3>
                 </div>
-                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_li]:my-0.5">
-                  <ReactMarkdown>{formattedAdvice}</ReactMarkdown>
+                <div className={mdClasses}>
+                  <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
                 </div>
               </motion.div>
             )}
