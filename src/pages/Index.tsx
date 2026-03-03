@@ -14,7 +14,7 @@ const stagger = {
 };
 const popUp = {
   hidden: { opacity: 0, y: 24, scale: 0.92 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', bounce: 0.45, duration: 0.6 } },
+  show: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring' as const, bounce: 0.45, duration: 0.6 } },
 };
 
 const Index = () => {
