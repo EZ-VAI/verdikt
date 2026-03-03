@@ -19,16 +19,16 @@ const CaseHistory = () => {
 
   const statusLabel = (status: string) => {
     switch (status) {
-      case 'waiting': return { text: 'Waiting', color: 'text-whisker' };
-      case 'ready': return { text: 'Ready', color: 'text-primary' };
+      case 'waiting': return { text: 'Waiting', color: 'text-muted-foreground' };
+      case 'ready': return { text: 'Ready', color: 'text-side-a' };
       case 'judging': return { text: 'Judging...', color: 'text-accent' };
-      case 'judged': return { text: 'Judged ✅', color: 'text-primary' };
+      case 'judged': return { text: 'Judged', color: 'text-foreground' };
       default: return { text: status, color: 'text-muted-foreground' };
     }
   };
 
   return (
-    <div className="min-h-screen pb-20 bg-background">
+    <div className="min-h-screen pb-20" style={{ background: '#FFFBF5' }}>
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div
@@ -36,31 +36,36 @@ const CaseHistory = () => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-secondary border-2 border-border btn-3d">
-            <ArrowLeft className="w-5 h-5" />
+          <button
+            onClick={() => navigate('/')}
+            className="p-2 rounded-xl bg-white border border-border"
+            style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
+          >
+            <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div>
-            <h1 className="font-display text-xl font-extrabold">Past Cases</h1>
+            <h1 className="font-display text-xl font-extrabold text-foreground">Past Cases</h1>
             <p className="text-xs text-muted-foreground font-body">Your verdict history</p>
           </div>
         </motion.div>
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+            <Loader2 className="w-6 h-6 animate-spin text-side-a" />
           </div>
         ) : cases.length === 0 ? (
           <motion.div className="text-center py-12" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <p className="text-sm text-muted-foreground font-body mb-4">No cases yet! Start your first one.</p>
+            <p className="text-sm text-muted-foreground font-body mb-4">No cases yet. Start your first one.</p>
             <button
               onClick={() => navigate('/')}
-              className="px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-body font-extrabold text-sm btn-3d"
+              className="px-6 py-3 rounded-full text-white font-body font-extrabold text-sm"
+              style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
             >
               Start a Case
             </button>
           </motion.div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {cases.map((c, i) => {
               const status = statusLabel(c.status);
               return (
@@ -70,12 +75,14 @@ const CaseHistory = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className="w-full p-4 rounded-2xl bg-secondary border-2 border-border text-left transition-all hover:border-primary active:scale-[0.98]"
+                  className="w-full p-4 rounded-2xl bg-white text-left transition-all active:scale-[0.98]"
+                  style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
+                  whileTap={{ scale: 0.98 }}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <Gavel className="w-4 h-4 text-primary" />
-                      <span className="font-display text-sm font-bold">{c.side_a_name} vs {c.side_b_name}</span>
+                      <Gavel className="w-4 h-4 text-side-a" />
+                      <span className="font-display text-sm font-bold text-foreground">{c.side_a_name} vs {c.side_b_name}</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
@@ -100,9 +107,9 @@ const CaseHistory = () => {
                   </div>
 
                   {c.status === 'judged' && c.side_a_percentage != null && (
-                    <div className="mt-2 h-3 rounded-full overflow-hidden bg-muted border-2 border-border flex">
-                      <div className="h-full bg-side-a rounded-l-full" style={{ width: `${c.side_a_percentage}%` }} />
-                      <div className="h-full bg-side-b rounded-r-full" style={{ width: `${c.side_b_percentage}%` }} />
+                    <div className="mt-3 flex gap-1 h-3 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full bg-side-a" style={{ width: `${c.side_a_percentage}%` }} />
+                      <div className="h-full rounded-full bg-side-b" style={{ width: `${c.side_b_percentage}%`, opacity: 0.25 }} />
                     </div>
                   )}
                 </motion.button>
