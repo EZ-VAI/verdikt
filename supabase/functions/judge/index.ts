@@ -91,7 +91,18 @@ serve(async (req) => {
     try {
       const args = await aiCall(
         [
-          { role: "system", content: `You are an empathetic relationship counselor. Given both sides of a couple's argument, write a brief "what your partner might be feeling" section. Address BOTH partners — help each person understand the other's emotional state, unspoken needs, and possible fears. Be warm, non-judgmental, and insightful. Use markdown. Keep it to 3-4 short paragraphs.` },
+          { role: "system", content: `You are an empathetic relationship counselor. Given both sides of a couple's argument, write a structured "what your partner might be feeling" section using this exact markdown format:
+
+**🧠 What they might be thinking**
+- (2-3 single-sentence bullet points)
+
+**💔 Where they might feel hurt**
+- (2-3 single-sentence bullet points)
+
+**🤝 What they might need from you**
+- (2-3 single-sentence bullet points)
+
+Be warm, non-judgmental. Each bullet is ONE short sentence. No paragraphs.` },
           { role: "user", content: `${caseData.side_a_name}'s side: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s side: ${caseData.side_b_story}` }
         ],
         [{
