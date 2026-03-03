@@ -71,24 +71,31 @@ const JudgmentResult = () => {
   function formatBulletSections(raw?: string | null, maxPoints = 4) {
     if (!raw) return '';
 
-    const alreadyStructured = /^\s*[-*]\s+/m.test(raw) || /^\s*\*\*.+\*\*\s*$/m.test(raw);
-    if (alreadyStructured) return raw;
+    // Only skip if actual bullet lines already dominate (not just bold text)
+    const bulletLines = (raw.match(/^\s*[-*]\s+\S/gm) || []).length;
+    const totalLines = raw.split('\n').filter((l) => l.trim()).length;
+    if (bulletLines > 0 && bulletLines / totalLines > 0.4) return raw;
+
+    // Strip markdown headings (###) to just bold
+    const cleaned = raw.replace(/^#{1,4}\s+/gm, '');
 
     const toSentences = (text: string) =>
       text
+        .replace(/\*\*/g, '')
         .replace(/\s+/g, ' ')
         .trim()
         .split(/(?<=[.!?])\s+/)
         .map((s) => s.trim())
-        .filter(Boolean)
+        .filter((s) => s.length > 10)
         .slice(0, maxPoints);
 
-    const chunks = raw.split(/\n\s*\n+/).map((c) => c.trim()).filter(Boolean);
+    const chunks = cleaned.split(/\n\s*\n+/).map((c) => c.trim()).filter(Boolean);
 
     const formatted = chunks.map((chunk) => {
-      const headingMatch = chunk.match(/^(To\s+Partner\s+[AB]:\s*[^\n]+)/i);
-      const heading = headingMatch ? headingMatch[1].trim() : null;
-      const body = heading ? chunk.replace(headingMatch![1], '').trim() : chunk;
+      // Match "To Partner A/B:" or "1. **Title:**" style headings
+      const headingMatch = chunk.match(/^(?:To\s+Partner\s+[AB]:\s*[^\n]*|\d+\.\s*\*\*[^*]+\*\*:?)/i);
+      const heading = headingMatch ? headingMatch[0].replace(/\*\*/g, '').replace(/^\d+\.\s*/, '').trim() : null;
+      const body = heading ? chunk.slice(headingMatch![0].length).trim() : chunk;
       const points = toSentences(body || chunk);
 
       if (!points.length) return heading ? `**${heading}**` : '';
