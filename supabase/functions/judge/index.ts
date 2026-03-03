@@ -59,7 +59,7 @@ serve(async (req) => {
     try {
       const args = await aiCall(
         [
-          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each 1-2 sentences, concise and neutral." },
+          { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each should be 2-3 concise bullet points in markdown (use - for bullets). Each bullet is one short sentence capturing a key point. Be neutral and factual." },
           { role: "user", content: `${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}` }
         ],
         [{
