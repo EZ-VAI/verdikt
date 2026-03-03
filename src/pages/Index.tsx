@@ -132,8 +132,8 @@ const Index = () => {
             transition={{ delay: 0.55, duration: 0.4 }}
             whileTap={{ scale: 0.97 }}
           >
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              <Scale className="w-6 h-6 text-primary" />
+            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+              <img src={realTalkCat} alt="Real Talk" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
               <p className="font-display text-base font-extrabold">
