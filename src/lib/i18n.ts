@@ -67,7 +67,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Settings',
   },
   zh: {
-    'home.tagline': '到底谁才是对的？👀',
+    'home.tagline': '看看对方的立场，找到你们的中间点。',
     'home.cta': '开始评理',
     'home.loading': '正在打开案件...',
     'write.title': '你的说法',
