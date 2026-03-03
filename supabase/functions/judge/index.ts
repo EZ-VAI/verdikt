@@ -66,19 +66,25 @@ serve(async (req) => {
       try {
         const args = await aiCall(LOVABLE_API_KEY,
           [
-            { role: "system", content: "Summarize stories from a couple's quarrel. Return side_a_summary and side_b_summary. Each: exactly 3 bullets. Each bullet is MAX 12 words. Use - for bullets. Be neutral, factual, and direct. No paragraphs. No emojis. No dramatic language." },
+            { role: "system", content: `Summarize each person's side in a couple's quarrel.
+
+STRICT RULES:
+- side_a_summary: max 2 sentences, max 25 words total. Must end with a period.
+- side_b_summary: max 2 sentences, max 25 words total. Must end with a period.
+- Be neutral, factual, direct. No emojis. No dramatic language.
+- NEVER truncate mid-sentence. If you can't fit it, write fewer words.` },
             { role: "user", content: storyContext }
           ],
           [{
             type: "function",
             function: {
               name: "summarize_stories",
-              description: "Summarize both sides",
+              description: "Summarize both sides concisely",
               parameters: {
                 type: "object",
                 properties: {
-                  side_a_summary: { type: "string" },
-                  side_b_summary: { type: "string" },
+                  side_a_summary: { type: "string", description: "Max 2 sentences, max 25 words total" },
+                  side_b_summary: { type: "string", description: "Max 2 sentences, max 25 words total" },
                 },
                 required: ["side_a_summary", "side_b_summary"],
                 additionalProperties: false,
@@ -93,31 +99,28 @@ serve(async (req) => {
         if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
       }
 
-      // Step 2: Perspective (Real Talk only)
+      // Step 2: Partner perspective (Real Talk only)
       try {
         const args = await aiCall(LOVABLE_API_KEY,
           [
-            { role: "system", content: `Direct relationship counselor. Given both sides, write perspective using this EXACT format. Each bullet is ONE sentence, MAX 15 words. No paragraphs. No emojis. Be calm and honest, not dramatic.
+            { role: "system", content: `You are a calm relationship counselor. Write what the other partner might be thinking.
 
-**What they might be thinking**
-- (3 short bullets)
-
-**Where they might feel hurt**
-- (3 short bullets)
-
-**What they might need from you**
-- (3 short bullets)` },
+STRICT RULES:
+- Output EXACTLY 1 sentence, maximum 20 words.
+- The sentence must be complete — never truncate mid-word or mid-sentence.
+- Be calm, honest, empathetic. No emojis. No bullet points. No headers.
+- Write as a single plain sentence, not a list.` },
             { role: "user", content: storyContext }
           ],
           [{
             type: "function",
             function: {
               name: "other_half_perspective",
-              description: "Generate perspective",
+              description: "Generate 1 sentence about what the partner might be thinking",
               parameters: {
                 type: "object",
                 properties: {
-                  perspective: { type: "string" },
+                  perspective: { type: "string", description: "Exactly 1 complete sentence, max 20 words" },
                 },
                 required: ["perspective"],
                 additionalProperties: false,
@@ -133,39 +136,31 @@ serve(async (req) => {
     }
 
     // Step 3: Judge
-    const quickSystemPrompt = `You are Verdikt, a calm and direct AI judge for couple's disagreements. This is QUICK SETTLE mode — keep it short and honest.
+    const quickSystemPrompt = `You are Verdikt, a calm and direct AI judge for couple's disagreements. This is QUICK SETTLE mode.
 
 Rules:
 - Be dry, direct, and slightly deadpan. Like a smart friend stating the obvious.
-- No dramatic metaphors, no forced slang, no exaggerated expressions.
-- No emojis in your text.
-- Every bullet is ONE sentence, MAX 10 words.
-- Use - for bullets. No paragraphs.
+- No emojis. No dramatic metaphors.
 
 Your job:
 1. Overall percentage split (must total 100) — be decisive, not 50/50
-2. Explanation: Write 2-3 honest, matter-of-fact bullets about why this person has the stronger case
-3. Advice: 1-2 practical suggestions, keep it grounded
-4. No category scores needed for quick mode — return empty array
+2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
+3. Advice: Exactly 1 sentence, max 20 words. Write like a friend talking — casual, direct, no formal language. Must be a complete sentence ending with a period.
+4. No category scores needed — return empty array
 
-Be confident and understated. No trying to be funny.`;
+Be confident and understated.`;
 
     const realTalkSystemPrompt = `You are Verdikt, a fair and direct AI judge for couple's quarrels.
 
 Rules for ALL text output:
 - Be dry, direct, and understated. Like a calm, smart friend being honest.
-- No dramatic metaphors, no forced slang, no exaggerated expressions, no emojis.
-- Every bullet is ONE sentence, MAX 15 words.
-- Use - for bullets. No paragraphs. No multi-sentence bullets.
+- No emojis. No dramatic metaphors. No forced slang.
+- NEVER truncate mid-sentence. Every output must end with a complete sentence and a period.
 
 Your job:
 1. Overall percentage split (must total 100)
-2. Explanation using ONLY bullets:
-   **Key findings**
-   - (3 bullets, each max 15 words)
-   **Where each side is right**
-   - (2-3 bullets, each max 15 words)
-3. Advice: 3 actionable bullets, each max 15 words
+2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.
+3. Advice: Exactly 1 sentence, max 20 words. Written like a friend talking — casual, direct, no formal language. Must end with a period.
 4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words).
 
 State things plainly. Neither side is fully wrong.`;
@@ -185,8 +180,8 @@ State things plainly. Neither side is fully wrong.`;
             properties: {
               side_a_percentage: { type: "number" },
               side_b_percentage: { type: "number" },
-              explanation: { type: "string" },
-              advice: { type: "string" },
+              explanation: { type: "string", description: "Exactly 3 short sentences separated by newlines, each max 15 words" },
+              advice: { type: "string", description: "Exactly 1 casual sentence, max 20 words, like a friend talking" },
               category_scores: {
                 type: "array",
                 items: {
@@ -195,7 +190,7 @@ State things plainly. Neither side is fully wrong.`;
                     topic: { type: "string", description: "Short topic name, 2-3 words" },
                     side_a_pct: { type: "number" },
                     side_b_pct: { type: "number" },
-                    reason: { type: "string", description: "One sentence, max 12 words, explaining the score" },
+                    reason: { type: "string", description: "One sentence, max 12 words" },
                   },
                   required: ["topic", "side_a_pct", "side_b_pct", "reason"],
                 },
