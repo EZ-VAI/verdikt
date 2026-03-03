@@ -82,7 +82,9 @@ const Index = () => {
             transition={{ delay: 0.35, duration: 0.4 }}
             whileTap={{ scale: 0.98 }}
           >
-            <span className="text-3xl">🎮</span>
+            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+              <img src={quickSettleIcon} alt="Quick Settle" className="w-full h-full object-cover" />
+            </div>
             <div className="flex-1">
               <p className="text-base font-bold text-foreground">
                 {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
