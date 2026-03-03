@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Clock, Palette } from 'lucide-react';
+import { Home, Clock, Palette, Settings } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
