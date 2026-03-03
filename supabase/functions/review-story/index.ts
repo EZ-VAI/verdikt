@@ -1,0 +1,148 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+};
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+  try {
+    const { story, userName, mode } = await req.json();
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+    if (!story || story.length < 20) {
+      return new Response(JSON.stringify({ error: "Story too short" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const aiCall = async (messages: any[], tools: any[], toolName: string) => {
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-3-flash-preview",
+          messages,
+          tools,
+          tool_choice: { type: "function", function: { name: toolName } },
+        }),
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text();
+        console.error("AI error:", resp.status, errText);
+        if (resp.status === 429) throw new Error("RATE_LIMIT");
+        if (resp.status === 402) throw new Error("CREDITS_DEPLETED");
+        throw new Error("AI gateway error");
+      }
+
+      const data = await resp.json();
+      return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
+    };
+
+    if (mode === "partner_perspective") {
+      const result = await aiCall(
+        [
+          {
+            role: "system",
+            content: `You are an empathetic relationship counselor. Based on ONE person's side of a quarrel, infer what their partner might be thinking, feeling, and where the partner might feel wronged. Be warm, non-judgmental, and insightful. Write in second person addressing the user ("Your partner might feel..."). Use markdown. Keep it to 3-4 concise paragraphs.`
+          },
+          { role: "user", content: `${userName || "This person"}'s side of the story:\n\n${story}` }
+        ],
+        [{
+          type: "function",
+          function: {
+            name: "partner_perspective",
+            description: "Generate what the partner might be thinking and feeling",
+            parameters: {
+              type: "object",
+              properties: {
+                perspective: { type: "string", description: "Markdown text about what the partner might be thinking/feeling and where they might feel wronged" },
+              },
+              required: ["perspective"],
+              additionalProperties: false,
+            }
+          }
+        }],
+        "partner_perspective"
+      );
+
+      return new Response(JSON.stringify(result), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Default mode: review summary
+    const result = await aiCall(
+      [
+        {
+          role: "system",
+          content: `You are a structured relationship analyst. Given someone's side of a quarrel, produce a systematic review that:
+1. Organizes their input into a clear, logical narrative
+2. Identifies specific pain points (concrete issues causing friction)
+3. Highlights areas of emotional dissatisfaction (feelings of being unheard, disrespected, etc.)
+
+Be neutral, empathetic, and precise. Use markdown formatting. Structure the output as:
+- **Summary**: 2-3 sentence overview of the situation
+- **Key Pain Points**: Bullet list of specific issues
+- **Emotional Undertones**: What emotions are driving this conflict
+Keep the entire review concise — no more than 200 words.`
+        },
+        { role: "user", content: `${userName || "This person"}'s story:\n\n${story}` }
+      ],
+      [{
+        type: "function",
+        function: {
+          name: "review_story",
+          description: "Generate a structured review of the story",
+          parameters: {
+            type: "object",
+            properties: {
+              summary: { type: "string", description: "2-3 sentence overview" },
+              pain_points: {
+                type: "array",
+                items: { type: "string" },
+                description: "List of specific pain points"
+              },
+              emotional_undertones: {
+                type: "array",
+                items: { type: "string" },
+                description: "List of emotional themes driving the conflict"
+              },
+            },
+            required: ["summary", "pain_points", "emotional_undertones"],
+            additionalProperties: false,
+          }
+        }
+      }],
+      "review_story"
+    );
+
+    return new Response(JSON.stringify(result), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("review-story error:", e);
+    const msg = (e as Error).message;
+    if (msg === "RATE_LIMIT") {
+      return new Response(JSON.stringify({ error: "Rate limit exceeded, please try again shortly" }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (msg === "CREDITS_DEPLETED") {
+      return new Response(JSON.stringify({ error: "AI credits depleted" }), {
+        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    return new Response(JSON.stringify({ error: msg || "Unknown error" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
