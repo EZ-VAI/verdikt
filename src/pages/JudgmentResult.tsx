@@ -62,8 +62,43 @@ const JudgmentResult = () => {
 
   const isJudged = caseData?.status === 'judged';
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
+  const formattedPerspective = formatBulletSections(caseData?.other_half_perspective, 3);
+  const formattedExplanation = formatBulletSections(caseData?.explanation, 4);
+  const formattedAdvice = formatBulletSections(caseData?.advice, 4);
 
   const stagger = { initial: { opacity: 0, y: 15 }, animate: { opacity: 1, y: 0 } };
+
+  function formatBulletSections(raw?: string | null, maxPoints = 4) {
+    if (!raw) return '';
+
+    const alreadyStructured = /^\s*[-*]\s+/m.test(raw) || /^\s*\*\*.+\*\*\s*$/m.test(raw);
+    if (alreadyStructured) return raw;
+
+    const toSentences = (text: string) =>
+      text
+        .replace(/\s+/g, ' ')
+        .trim()
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, maxPoints);
+
+    const chunks = raw.split(/\n\s*\n+/).map((c) => c.trim()).filter(Boolean);
+
+    const formatted = chunks.map((chunk) => {
+      const headingMatch = chunk.match(/^(To\s+Partner\s+[AB]:\s*[^\n]+)/i);
+      const heading = headingMatch ? headingMatch[1].trim() : null;
+      const body = heading ? chunk.replace(headingMatch![1], '').trim() : chunk;
+      const points = toSentences(body || chunk);
+
+      if (!points.length) return heading ? `**${heading}**` : '';
+
+      return `${heading ? `**${heading}**\n` : ''}${points.map((p) => `- ${p}`).join('\n')}`;
+    }).filter(Boolean);
+
+    return formatted.join('\n\n');
+  }
+
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -168,7 +203,9 @@ const JudgmentResult = () => {
                 transition={{ delay: i * 0.1 }}
               >
                 <p className={`text-xs font-display font-bold text-${color} mb-1`}>{label}'s Side</p>
-                <p className="text-sm font-body">{summary}</p>
+                <div className="prose prose-sm max-w-none text-sm font-body text-foreground [&_ul]:my-1 [&_li]:my-0.5">
+                  <ReactMarkdown>{summary}</ReactMarkdown>
+                </div>
               </motion.div>
             ))}
 
@@ -185,7 +222,7 @@ const JudgmentResult = () => {
                   <h3 className="font-display text-sm font-bold">What your partner might be thinking</h3>
                 </div>
                 <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
-                  <ReactMarkdown>{caseData.other_half_perspective}</ReactMarkdown>
+                  <ReactMarkdown>{formattedPerspective}</ReactMarkdown>
                 </div>
               </motion.div>
             )}
@@ -202,7 +239,7 @@ const JudgmentResult = () => {
                 <h3 className="font-display text-sm font-bold">The Explanation</h3>
               </div>
               <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
-                <ReactMarkdown>{caseData.explanation || ''}</ReactMarkdown>
+                <ReactMarkdown>{formattedExplanation}</ReactMarkdown>
               </div>
             </motion.div>
 
@@ -219,7 +256,7 @@ const JudgmentResult = () => {
                   <h3 className="font-display text-sm font-bold">Advice for You Both</h3>
                 </div>
                 <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
-                  <ReactMarkdown>{caseData.advice}</ReactMarkdown>
+                  <ReactMarkdown>{formattedAdvice}</ReactMarkdown>
                 </div>
               </motion.div>
             )}
