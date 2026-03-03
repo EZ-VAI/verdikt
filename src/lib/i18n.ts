@@ -391,7 +391,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Einstellungen',
   },
   pt: {
-    'home.tagline': 'quem tá certo de verdade? 👀',
+    'home.tagline': 'veja o lado deles. encontre o seu meio.',
     'home.cta': 'resolver isso',
     'home.loading': 'abrindo caso...',
     'write.title': 'Seu Lado',
