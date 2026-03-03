@@ -6,60 +6,61 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 220 15% 16%;
+    --background: 0 0% 99%;
+    --foreground: 230 25% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 15% 16%;
+    --card-foreground: 230 25% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 16%;
+    --popover-foreground: 230 25% 12%;
 
-    --primary: 4 85% 60%;
+    --primary: 350 82% 58%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 15% 16%;
+    --secondary: 230 20% 95%;
+    --secondary-foreground: 230 25% 12%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 8% 52%;
+    --muted: 230 15% 94%;
+    --muted-foreground: 230 10% 48%;
 
-    --accent: 30 100% 62%;
+    --accent: 32 100% 55%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 70% 55%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 4 85% 60%;
+    --border: 230 15% 90%;
+    --input: 230 15% 90%;
+    --ring: 350 82% 58%;
 
     --radius: 1rem;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 15% 16%;
-    --sidebar-primary: 4 85% 60%;
+    --sidebar-foreground: 230 25% 12%;
+    --sidebar-primary: 350 82% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 96%;
-    --sidebar-accent-foreground: 220 15% 16%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 4 85% 60%;
+    --sidebar-accent: 230 20% 95%;
+    --sidebar-accent-foreground: 230 25% 12%;
+    --sidebar-border: 230 15% 90%;
+    --sidebar-ring: 350 82% 58%;
 
-    --paw-pink: 4 85% 60%;
-    --whisker-gold: 30 100% 62%;
+    --paw-pink: 350 82% 58%;
+    --whisker-gold: 32 100% 55%;
     --fur-cream: 40 40% 97%;
-    --eye-blue: 210 65% 58%;
-    --nose-pink: 350 50% 70%;
+    --eye-blue: 220 75% 55%;
+    --nose-pink: 340 55% 65%;
     --warm-brown: 25 35% 35%;
 
-    --side-a: 4 85% 60%;
-    --side-a-light: 4 85% 95%;
-    --side-b: 210 65% 58%;
-    --side-b-light: 210 65% 95%;
+    --side-a: 350 82% 58%;
+    --side-a-light: 350 80% 95%;
+    --side-b: 220 75% 55%;
+    --side-b-light: 220 70% 95%;
 
-    --primary-dark: 4 85% 48%;
-    --success: 145 65% 42%;
-    --success-dark: 145 65% 32%;
+    --primary-dark: 350 82% 45%;
+    --primary-glow: 20 100% 60%;
+    --success: 155 70% 42%;
+    --success-dark: 155 70% 32%;
   }
 
   .theme-samoyed {
