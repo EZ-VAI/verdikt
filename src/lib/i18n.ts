@@ -337,7 +337,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': '설정',
   },
   de: {
-    'home.tagline': 'sieh ihre Seite. finde deine Mitte.',
+    'home.tagline': 'lass die Katze entscheiden.',
     'home.cta': 'das klären',
     'home.loading': 'Fall wird geöffnet...',
     'write.title': 'Deine Seite',
