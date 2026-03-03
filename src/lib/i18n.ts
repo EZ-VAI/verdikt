@@ -229,7 +229,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Réglages',
   },
   ja: {
-    'home.tagline': '相手の立場を知り、妥協点を見つけよう。',
+    'home.tagline': 'ぶっちゃけどっちが正しい？👀',
     'home.cta': 'これを解決',
     'home.loading': 'ケースを開いています...',
     'write.title': 'あなたの言い分',
