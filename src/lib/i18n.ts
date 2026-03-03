@@ -175,7 +175,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Ajustes',
   },
   fr: {
-    'home.tagline': 'voir leur côté. trouver votre juste milieu.',
+    'home.tagline': "qui a vraiment raison ? 👀",
     'home.cta': 'régler ça',
     'home.loading': 'ouverture du dossier...',
     'write.title': 'Votre Version',
