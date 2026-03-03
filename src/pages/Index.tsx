@@ -45,15 +45,41 @@ const Index = () => {
         </motion.div>
 
         {/* Title */}
-        <motion.h1
-          className="text-[36px] text-foreground text-center leading-none mb-2"
-          style={{ fontFamily: "'Nunito', sans-serif", fontWeight: 900, letterSpacing: '-1px' }}
+        <motion.div
+          className="text-center mb-2 flex justify-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.4 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
         >
-          Verdikt
-        </motion.h1>
+          {'Verdikt'.split('').map((letter, i) => (
+            <motion.span
+              key={i}
+              className="text-[40px] leading-none inline-block"
+              style={{
+                fontFamily: "'Nunito', sans-serif",
+                fontWeight: 900,
+                letterSpacing: '-0.5px',
+                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+              animate={{
+                y: [0, -4, 0],
+                rotate: [0, i % 2 === 0 ? 2 : -2, 0],
+                scale: [1, 1.05, 1],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: i * 0.12,
+              }}
+            >
+              {letter}
+            </motion.span>
+          ))}
+        </motion.div>
 
         {/* Tagline */}
         <motion.p
