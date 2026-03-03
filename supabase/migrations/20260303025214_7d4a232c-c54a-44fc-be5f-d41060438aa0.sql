@@ -1,0 +1,1 @@
+ALTER TABLE public.cases ADD COLUMN category_scores jsonb DEFAULT NULL;

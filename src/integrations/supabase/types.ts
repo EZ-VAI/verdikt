@@ -17,6 +17,7 @@ export type Database = {
       cases: {
         Row: {
           advice: string | null
+          category_scores: Json | null
           created_at: string
           explanation: string | null
           id: string
@@ -36,6 +37,7 @@ export type Database = {
         }
         Insert: {
           advice?: string | null
+          category_scores?: Json | null
           created_at?: string
           explanation?: string | null
           id?: string
@@ -55,6 +57,7 @@ export type Database = {
         }
         Update: {
           advice?: string | null
+          category_scores?: Json | null
           created_at?: string
           explanation?: string | null
           id?: string
