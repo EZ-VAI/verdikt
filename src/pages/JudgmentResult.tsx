@@ -73,7 +73,6 @@ function trimWords(raw?: string | null, maxWords = 35): string {
     if (!/[.!?]$/.test(result)) result += '.';
     return result;
   }
-  // Find last sentence boundary within limit
   const capped = words.slice(0, maxWords).join(' ');
   const lastSentenceEnd = Math.max(capped.lastIndexOf('.'), capped.lastIndexOf('!'), capped.lastIndexOf('?'));
   if (lastSentenceEnd > 0) {
@@ -100,7 +99,7 @@ const JudgmentResult = () => {
       setLoading(false);
       if (data.status === 'judged') setShowConfetti(true);
     }).catch(() => {
-      toast({ title: 'Case not found', variant: 'destructive' });
+      toast({ title: t('error.case_not_found'), variant: 'destructive' });
       navigate('/');
     });
   }, [token]);
@@ -125,7 +124,7 @@ const JudgmentResult = () => {
       setCaseData({ ...caseData, ...result, status: 'judged' });
       setShowConfetti(true);
     } catch {
-      toast({ title: 'Error', description: 'Something went wrong', variant: 'destructive' });
+      toast({ title: t('error.something_wrong'), variant: 'destructive' });
     } finally {
       setJudging(false);
     }
@@ -139,7 +138,7 @@ const JudgmentResult = () => {
       } catch { /* cancelled */ }
     } else {
       navigator.clipboard.writeText(link);
-      toast({ title: 'Link copied' });
+      toast({ title: '🔗 Link copied!' });
     }
   };
 
@@ -190,10 +189,10 @@ const JudgmentResult = () => {
           </button>
           <div className="flex-1">
             <h1 className="text-xl font-extrabold" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
-              {isJudged ? (isQuick ? 'Verdict' : t('result.verdict')) : t('result.case_room')}
+              {isJudged ? (isQuick ? t('result.verdict_title') : t('result.verdict')) : t('result.case_room')}
             </h1>
             <p className="text-xs" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>
-              {isJudged ? (isQuick ? "Here's what we think." : t('result.spoken')) : t('result.waiting_judgment')}
+              {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
             </p>
           </div>
           <JudgeCat size="sm" />
@@ -219,7 +218,7 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
               >
-                <p className="text-sm font-bold mb-2" style={{ color }}>{label}'s Story</p>
+                <p className="text-sm font-bold mb-2" style={{ color }}>{label}{t('result.story_label')}</p>
                 <p className="text-sm line-clamp-4" style={{ color: TEXT_COLOR }}>{story}</p>
               </motion.div>
             ))}
@@ -299,7 +298,7 @@ const JudgmentResult = () => {
               transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
             >
               <h2 style={{ fontSize: '36px', fontWeight: 900, color: 'transparent', background: 'linear-gradient(135deg, #FF416C, #FF6B35)', WebkitBackgroundClip: 'text', backgroundClip: 'text', fontFamily: 'Nunito, sans-serif' }}>
-                {winnerName} wins this one.
+                {winnerName} {t('result.wins')}
               </h2>
               {(caseData as any)?.topic && (
                 <p className="text-sm mt-2" style={{ color: SIDE_A_COLOR }}>
@@ -332,7 +331,7 @@ const JudgmentResult = () => {
                 }}
                 whileTap={{ scale: 0.98 }}
               >
-                Show them.
+                {t('result.show_them')}
               </motion.button>
             </ScrollReveal>
 
@@ -345,7 +344,7 @@ const JudgmentResult = () => {
             {caseData.explanation && (
               <ScrollReveal delay={0.1}>
                 <div>
-                  <p style={sectionTitle} className="mb-3">The Take</p>
+                  <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
                   <div className="flex flex-col" style={{ gap: '10px' }}>
                     {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                       <div
@@ -394,7 +393,7 @@ const JudgmentResult = () => {
             {caseData.other_half_perspective && (
               <ScrollReveal delay={0.1}>
                 <div style={cardStyle}>
-                  <p style={sectionTitle} className="mb-2">What your partner might be thinking</p>
+                  <p style={sectionTitle} className="mb-2">{t('result.partner_thinking')}</p>
                   <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
                     {trimWords(caseData.other_half_perspective, 20)}
                   </p>
@@ -425,7 +424,7 @@ const JudgmentResult = () => {
             {caseData.advice && (
               <ScrollReveal delay={0.1}>
                 <div style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}>
-                  <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">Advice</p>
+                  <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">{t('result.advice')}</p>
                   <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
                     {trimWords(caseData.advice, 20)}
                   </p>

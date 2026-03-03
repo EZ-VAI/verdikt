@@ -7,6 +7,7 @@ import JudgeCat from '@/components/JudgeCat';
 import AvatarPicker from '@/components/AvatarPicker';
 import { reviewStory } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ReviewData {
   summary: string;
@@ -40,18 +41,16 @@ const PartnerInputStep = ({
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const isQuick = mode === 'quick';
   const minChars = isQuick ? 1 : 80;
 
-  const shareText = isQuick
-    ? "My AI judge needs your side of the story 👀"
-    : "I've shared my side. Now it's your turn!";
+  const shareText = isQuick ? t('partner.share_text_quick') : t('partner.share_text');
 
   const handleReviewStory = async () => {
     if (!partnerStory.trim()) return;
     if (partnerStory.trim().length < minChars) return;
-    // Skip review for quick mode or short stories
     if (isQuick || partnerStory.trim().length < 20) {
       onSubmitPartnerStory(partnerStory);
       return;
@@ -62,7 +61,7 @@ const PartnerInputStep = ({
       const review = await reviewStory(partnerStory, partnerName);
       setReviewData(review);
     } catch {
-      toast({ title: 'Could not generate review', variant: 'destructive' });
+      toast({ title: t('error.review_failed'), variant: 'destructive' });
       setCurrentMode('type');
     } finally {
       setReviewLoading(false);
@@ -77,9 +76,9 @@ const PartnerInputStep = ({
     >
       <div className="text-center">
         <JudgeCat size="sm" />
-        <h2 className="font-display text-lg font-bold mt-3">Now, their side</h2>
+        <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
-          {currentMode === 'review' ? "Here's their story — reviewed" : "How would you like to get your partner's perspective?"}
+          {currentMode === 'review' ? t('partner.reviewed') : t('partner.how')}
         </p>
       </div>
 
@@ -91,8 +90,8 @@ const PartnerInputStep = ({
           >
             <Share2 className="w-5 h-5 text-primary shrink-0" />
             <div>
-              <p className="text-sm font-bold">Send them a link</p>
-              <p className="text-xs text-muted-foreground">They'll write their own side privately</p>
+              <p className="text-sm font-bold">{t('partner.send_link')}</p>
+              <p className="text-xs text-muted-foreground">{t('partner.send_desc')}</p>
             </div>
           </button>
 
@@ -102,8 +101,8 @@ const PartnerInputStep = ({
           >
             <Send className="w-5 h-5 text-primary shrink-0" />
             <div>
-              <p className="text-sm font-bold">Type their story here</p>
-              <p className="text-xs text-muted-foreground">Pick their avatar & enter their side</p>
+              <p className="text-sm font-bold">{t('partner.type_it')}</p>
+              <p className="text-xs text-muted-foreground">{t('partner.type_desc')}</p>
             </div>
           </button>
         </div>
@@ -112,14 +111,14 @@ const PartnerInputStep = ({
       {currentMode === 'share' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
-            <p className="text-sm font-bold mb-3">📤 Send to your partner</p>
+            <p className="text-sm font-bold mb-3">{t('partner.send_to')}</p>
             <ShareSheet shareLink={shareLink} text={shareText} />
           </div>
           <button
             onClick={() => setCurrentMode('choose')}
             className="text-xs text-muted-foreground underline"
           >
-            ← Back to options
+            {t('partner.back')}
           </button>
         </motion.div>
       )}
@@ -127,8 +126,8 @@ const PartnerInputStep = ({
       {currentMode === 'avatar' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
           <div className="text-center">
-            <h3 className="font-display text-base font-bold mb-1">Pick their avatar 🐱</h3>
-            <p className="text-xs text-muted-foreground font-body">Choose a cat that represents your partner</p>
+            <h3 className="font-display text-base font-bold mb-1">{t('partner.pick_avatar')}</h3>
+            <p className="text-xs text-muted-foreground font-body">{t('partner.pick_avatar_desc')}</p>
           </div>
           <AvatarPicker selected={partnerAvatar} onSelect={onPartnerAvatarChange} />
           <button
@@ -138,13 +137,13 @@ const PartnerInputStep = ({
               background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
             }}
           >
-            Write their story →
+            {t('partner.write_story')}
           </button>
           <button
             onClick={() => setCurrentMode('choose')}
             className="text-xs text-muted-foreground underline block mx-auto"
           >
-            ← Back to options
+            {t('partner.back')}
           </button>
         </motion.div>
       )}
@@ -152,12 +151,12 @@ const PartnerInputStep = ({
       {currentMode === 'type' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div>
-            <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">Partner's name</label>
+            <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">{t('partner.name')}</label>
             <input
               type="text"
               value={partnerName}
               onChange={(e) => onPartnerNameChange(e.target.value)}
-              placeholder="Their name..."
+              placeholder={t('partner.name_placeholder')}
               className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
@@ -165,7 +164,7 @@ const PartnerInputStep = ({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-body font-bold text-muted-foreground">
-                {isQuick ? 'Their hot take' : 'Their side of the story'}
+                {isQuick ? t('partner.quick_label') : t('partner.story_label')}
               </label>
               <VoiceInputButton
                 onTranscript={(text) => setPartnerStory((prev) => prev + (prev ? ' ' : '') + text)}
@@ -174,14 +173,14 @@ const PartnerInputStep = ({
             <textarea
               value={partnerStory}
               onChange={(e) => setPartnerStory(e.target.value)}
-              placeholder={isQuick ? "What's their take?" : 'Type what they would say happened...'}
+              placeholder={isQuick ? t('partner.quick_placeholder') : t('partner.story_placeholder')}
               className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-36'}`}
             />
             <div className="flex justify-between items-center mt-1">
-              <p className="text-xs text-muted-foreground font-body">{partnerStory.length} characters</p>
+              <p className="text-xs text-muted-foreground font-body">{partnerStory.length} {t('write.chars')}</p>
               {!isQuick && partnerStory.trim().length > 0 && partnerStory.trim().length < minChars && (
                 <p className="text-xs text-destructive font-body">
-                  {minChars - partnerStory.trim().length} more needed
+                  {minChars - partnerStory.trim().length} {t('partner.more_needed')}
                 </p>
               )}
             </div>
@@ -196,14 +195,14 @@ const PartnerInputStep = ({
             }}
           >
             <Send className="w-5 h-5" />
-            {isQuick ? 'Submit & Judge' : 'Review & Submit'}
+            {isQuick ? t('partner.quick_submit') : t('partner.review_submit')}
           </button>
 
           <button
             onClick={() => setCurrentMode('choose')}
             className="text-xs text-muted-foreground underline block mx-auto"
           >
-            ← Back to options
+            {t('partner.back')}
           </button>
         </motion.div>
       )}
@@ -213,7 +212,7 @@ const PartnerInputStep = ({
           {reviewLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground font-body">Analyzing their story...</p>
+              <p className="text-sm text-muted-foreground font-body">{t('partner.analyzing')}</p>
             </div>
           ) : reviewData ? (
             <>
@@ -221,17 +220,17 @@ const PartnerInputStep = ({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-primary" />
                   <h3 className="font-display text-base font-bold">
-                    {partnerName ? `${partnerName}'s Story` : "Partner's Story"} — Reviewed
+                    {partnerName ? `${partnerName}${t('result.story_label')}` : t('partner.story_reviewed')}
                   </h3>
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Summary</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">{t('review.summary')}</p>
                   <p className="text-sm font-body">{reviewData.summary}</p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Pain Points</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{t('review.pain_points')}</p>
                   <ul className="space-y-1.5">
                     {reviewData.pain_points.map((point, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm font-body">
@@ -243,7 +242,7 @@ const PartnerInputStep = ({
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Emotional Undertones</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{t('review.emotional')}</p>
                   <div className="flex flex-wrap gap-2">
                     {reviewData.emotional_undertones.map((emotion, i) => (
                       <span key={i} className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">
@@ -259,7 +258,7 @@ const PartnerInputStep = ({
                   onClick={() => setCurrentMode('type')}
                   className="flex-1 py-3.5 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
                 >
-                  ← Edit Story
+                  {t('partner.edit')}
                 </button>
                 <button
                   onClick={() => onSubmitPartnerStory(partnerStory)}
@@ -270,7 +269,7 @@ const PartnerInputStep = ({
                   }}
                 >
                   <ArrowRight className="w-4 h-4" />
-                  {submitting ? 'Submitting...' : 'Get Judgment'}
+                  {submitting ? t('write.submitting') : t('partner.get_judgment')}
                 </button>
               </div>
             </>

@@ -104,14 +104,14 @@ const Index = () => {
             whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
           >
             <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-              <img src={quickSettleIcon} alt="Quick Settle" className="w-full h-full object-cover" />
+              <img src={quickSettleIcon} alt={t('home.quick_settle')} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
               <p className="font-bold" style={{ fontSize: '20px', color: '#2C1810' }}>
-                {loading === 'quick' ? 'Opening...' : 'Quick Settle'}
+                {loading === 'quick' ? t('home.opening') : t('home.quick_settle')}
               </p>
               <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
-                Settle the small stuff — fast & fun
+                {t('home.quick_desc')}
               </p>
             </div>
           </motion.button>
@@ -128,14 +128,14 @@ const Index = () => {
             whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
           >
             <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-              <img src={realTalkIcon} alt="Real Talk" className="w-full h-full object-cover" />
+              <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
               <p className="font-semibold" style={{ fontSize: '17px', color: '#2C1810' }}>
-                {loading === 'real' ? 'Opening...' : 'Real Talk'}
+                {loading === 'real' ? t('home.opening') : t('home.real_talk')}
               </p>
               <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
-                For when it actually matters
+                {t('home.real_desc')}
               </p>
             </div>
           </motion.button>
