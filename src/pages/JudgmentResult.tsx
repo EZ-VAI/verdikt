@@ -100,7 +100,8 @@ const JudgmentResult = () => {
 
       if (!points.length) return heading ? `**${heading}**` : '';
 
-      return `${heading ? `**${heading}**\n` : ''}${points.map((p) => `- ${p}`).join('\n')}`;
+      const bullets = points.map((p) => `- ${p}`).join('\n');
+      return heading ? `**${heading}**\n\n${bullets}` : bullets;
     }).filter(Boolean);
 
     return formatted.join('\n\n');
