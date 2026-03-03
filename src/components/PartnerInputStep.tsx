@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Share2, Loader2 } from 'lucide-react';
+import { Send, Share2, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
 import ShareSheet from '@/components/ShareSheet';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
+import { reviewStory } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+
+interface ReviewData {
+  summary: string;
+  pain_points: string[];
+  emotional_undertones: string[];
+}
 
 interface PartnerInputStepProps {
   shareLink: string;
@@ -20,8 +28,26 @@ const PartnerInputStep = ({
   onSubmitPartnerStory,
   submitting,
 }: PartnerInputStepProps) => {
-  const [mode, setMode] = useState<'choose' | 'share' | 'type'>('choose');
+  const [mode, setMode] = useState<'choose' | 'share' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
+  const [reviewData, setReviewData] = useState<ReviewData | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleReviewStory = async () => {
+    if (!partnerStory.trim()) return;
+    setReviewLoading(true);
+    setMode('review');
+    try {
+      const review = await reviewStory(partnerStory, partnerName);
+      setReviewData(review);
+    } catch {
+      toast({ title: 'Could not generate review', variant: 'destructive' });
+      setMode('type');
+    } finally {
+      setReviewLoading(false);
+    }
+  };
 
   return (
     <motion.div
@@ -33,7 +59,7 @@ const PartnerInputStep = ({
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">Now, their side</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
-          How would you like to get your partner's perspective?
+          {mode === 'review' ? "Here's their story — reviewed" : "How would you like to get your partner's perspective?"}
         </p>
       </div>
 
@@ -108,15 +134,15 @@ const PartnerInputStep = ({
           </div>
 
           <button
-            onClick={() => onSubmitPartnerStory(partnerStory)}
-            disabled={submitting || !partnerStory.trim()}
+            onClick={handleReviewStory}
+            disabled={!partnerStory.trim()}
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base disabled:opacity-50 btn-3d"
             style={{
               background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
             }}
           >
             <Send className="w-5 h-5" />
-            {submitting ? 'Submitting...' : 'Submit & Get Judgment'}
+            Review & Submit
           </button>
 
           <button
@@ -125,6 +151,76 @@ const PartnerInputStep = ({
           >
             ← Back to options
           </button>
+        </motion.div>
+      )}
+
+      {mode === 'review' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+          {reviewLoading ? (
+            <div className="flex flex-col items-center justify-center py-16 gap-3">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground font-body">Analyzing their story...</p>
+            </div>
+          ) : reviewData ? (
+            <>
+              <div className="p-4 rounded-2xl bg-secondary border-2 border-border space-y-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-primary" />
+                  <h3 className="font-display text-base font-bold">
+                    {partnerName ? `${partnerName}'s Story` : "Partner's Story"} — Reviewed
+                  </h3>
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Summary</p>
+                  <p className="text-sm font-body">{reviewData.summary}</p>
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Pain Points</p>
+                  <ul className="space-y-1.5">
+                    {reviewData.pain_points.map((point, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm font-body">
+                        <span className="text-destructive mt-0.5 shrink-0">•</span>
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Emotional Undertones</p>
+                  <div className="flex flex-wrap gap-2">
+                    {reviewData.emotional_undertones.map((emotion, i) => (
+                      <span key={i} className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">
+                        {emotion}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setMode('type')}
+                  className="flex-1 py-3.5 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
+                >
+                  ← Edit Story
+                </button>
+                <button
+                  onClick={() => onSubmitPartnerStory(partnerStory)}
+                  disabled={submitting}
+                  className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl text-primary-foreground font-bold text-sm disabled:opacity-50 btn-3d"
+                  style={{
+                    background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+                  }}
+                >
+                  <ArrowRight className="w-4 h-4" />
+                  {submitting ? 'Submitting...' : 'Get Judgment'}
+                </button>
+              </div>
+            </>
+          ) : null}
         </motion.div>
       )}
     </motion.div>
