@@ -2,10 +2,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
-export async function createCase(sideAName: string) {
+export async function createCase(sideAName: string, mode: 'quick' | 'real_talk' = 'real_talk', topic?: string) {
   const { data, error } = await supabase
     .from('cases')
-    .insert({ side_a_name: sideAName, status: 'waiting' })
+    .insert({ side_a_name: sideAName, status: 'waiting', mode, topic } as any)
     .select()
     .single();
   if (error) throw error;
@@ -56,6 +56,14 @@ export async function submitStory(caseId: string, side: 'a' | 'b', story: string
     .single();
   if (error) throw error;
   return data;
+}
+
+export async function updateCaseTopic(caseId: string, topic: string) {
+  const { error } = await supabase
+    .from('cases')
+    .update({ topic } as any)
+    .eq('id', caseId);
+  if (error) throw error;
 }
 
 export async function requestJudgment(caseId: string) {

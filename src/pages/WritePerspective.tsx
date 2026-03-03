@@ -9,15 +9,16 @@ import StoryReviewStep from '@/components/StoryReviewStep';
 import PartnerInputStep from '@/components/PartnerInputStep';
 import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
+import TopicPicker from '@/components/TopicPicker';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
   subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
-  updateCaseAvatar,
+  updateCaseAvatar, updateCaseTopic,
 } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-type Step = 'avatar' | 'write' | 'review' | 'partner';
+type Step = 'topic' | 'avatar' | 'write' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
@@ -33,6 +34,7 @@ const WritePerspective = () => {
   const [suggestion, setSuggestion] = useState('');
   const [sugLoading, setSugLoading] = useState(false);
   const [avatar, setAvatar] = useState(0);
+  const [topic, setTopic] = useState('');
 
   const [step, setStep] = useState<Step>('avatar');
   const [reviewData, setReviewData] = useState<any>(null);
@@ -42,6 +44,9 @@ const WritePerspective = () => {
   const [partnerName, setPartnerName] = useState('');
 
   const isA = side === 'a';
+  const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
+  const isQuick = mode === 'quick';
+  const minChars = isQuick ? 1 : 80;
 
   useEffect(() => {
     if (!token) return;
@@ -51,10 +56,19 @@ const WritePerspective = () => {
       if (existingStory) {
         setStory(existingStory);
         setStep('partner');
+      } else {
+        // Determine starting step
+        const caseMode = (data as any).mode;
+        if (caseMode === 'quick' && !(data as any).topic) {
+          setStep('topic');
+        } else {
+          setStep('avatar');
+        }
       }
       setName(isA ? data.side_a_name || '' : data.side_b_name || '');
       setPartnerName(isA ? data.side_b_name || '' : data.side_a_name || '');
       setAvatar(isA ? (data.side_a_avatar || 0) : (data.side_b_avatar || 0));
+      setTopic((data as any)?.topic || '');
       setLoading(false);
     }).catch(() => {
       toast({ title: 'Case not found', variant: 'destructive' });
@@ -76,6 +90,14 @@ const WritePerspective = () => {
 
   const shareLink = `${window.location.origin}/case/${token}/side/b`;
 
+  const handleTopicSelect = async (selectedTopic: string) => {
+    setTopic(selectedTopic);
+    if (caseData) {
+      try { await updateCaseTopic(caseData.id, selectedTopic); } catch { /* non-critical */ }
+    }
+    setStep('avatar');
+  };
+
   const handleAvatarConfirm = async () => {
     if (caseData) {
       try {
@@ -87,6 +109,7 @@ const WritePerspective = () => {
 
   const handleSubmit = async () => {
     if (!story.trim() || !caseData) return;
+    if (story.trim().length < minChars) return;
     setSubmitting(true);
     try {
       const updated = await submitStory(caseData.id, side as 'a' | 'b', story, name);
@@ -99,8 +122,8 @@ const WritePerspective = () => {
 
       toast({ title: t('write.submitted') });
 
-      // Skip review for very short stories (edge function requires 20+ chars)
-      if (story.trim().length < 20) {
+      // Skip review for quick mode or very short stories
+      if (isQuick || story.trim().length < 20) {
         setStep('partner');
       } else {
         setStep('review');
@@ -139,7 +162,6 @@ const WritePerspective = () => {
     setSubmitting(true);
     try {
       const otherSide = isA ? 'b' : 'a';
-      // Save partner avatar
       const partnerAvatarId = isA ? (caseData.side_b_avatar || 0) : (caseData.side_a_avatar || 0);
       try {
         await updateCaseAvatar(caseData.id, otherSide, partnerAvatarId);
@@ -165,13 +187,13 @@ const WritePerspective = () => {
   }, [story]);
 
   useEffect(() => {
-    if (step !== 'write' || story.length < 50) {
+    if (isQuick || step !== 'write' || story.length < 50) {
       setSuggestion('');
       return;
     }
     const timer = setTimeout(handleGetSuggestion, 3000);
     return () => clearTimeout(timer);
-  }, [story, step]);
+  }, [story, step, isQuick]);
 
   if (loading) {
     return (
@@ -181,8 +203,12 @@ const WritePerspective = () => {
     );
   }
 
-  const allSteps: Step[] = ['avatar', 'write', 'review', 'partner'];
-  const stepLabels = ['Avatar', t('steps.write'), t('steps.review'), t('steps.partner')];
+  const allSteps: Step[] = isQuick
+    ? ['topic', 'avatar', 'write', 'partner']
+    : ['avatar', 'write', 'review', 'partner'];
+  const stepLabels = isQuick
+    ? ['Topic', 'Avatar', t('steps.write'), t('steps.partner')]
+    : ['Avatar', t('steps.write'), t('steps.review'), t('steps.partner')];
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -226,14 +252,19 @@ const WritePerspective = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-bold">
-              {step === 'avatar' ? t('avatar.pick') : step === 'write' ? t('write.title') : step === 'review' ? t('review.title') : t('partner.title')}
+              {step === 'topic' ? '🎮 Pick a topic' : step === 'avatar' ? t('avatar.pick') : step === 'write' ? (isQuick ? '⚡ Quick take' : t('write.title')) : step === 'review' ? t('review.title') : t('partner.title')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {step === 'avatar' ? '🐱' : step === 'write' ? t('write.subtitle') : step === 'review' ? t('review.subtitle') : t('partner.subtitle')}
+              {step === 'topic' ? 'What are we settling?' : step === 'avatar' ? '🐱' : step === 'write' ? (isQuick && topic ? topic : t('write.subtitle')) : step === 'review' ? t('review.subtitle') : t('partner.subtitle')}
             </p>
           </div>
           <JudgeCat size="sm" />
         </motion.div>
+
+        {/* Step: Topic (Quick Settle only) */}
+        {step === 'topic' && (
+          <TopicPicker onSelect={handleTopicSelect} />
+        )}
 
         {/* Step: Avatar */}
         {step === 'avatar' && (
@@ -267,16 +298,25 @@ const WritePerspective = () => {
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-body font-bold text-muted-foreground">{t('write.story_label')}</label>
+                <label className="text-xs font-body font-bold text-muted-foreground">
+                  {isQuick ? 'Your hot take' : t('write.story_label')}
+                </label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
               <textarea
                 value={story}
                 onChange={(e) => setStory(e.target.value)}
-                placeholder={t('write.story_placeholder')}
-                className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none h-40 focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder={isQuick ? 'Keep it short and spicy...' : t('write.story_placeholder')}
+                className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
               />
-              <p className="text-xs text-muted-foreground font-body mt-1">{story.length} {t('write.chars')}</p>
+              <div className="flex justify-between items-center mt-1">
+                <p className="text-xs text-muted-foreground font-body">{story.length} {t('write.chars')}</p>
+                {!isQuick && story.trim().length > 0 && story.trim().length < minChars && (
+                  <p className="text-xs text-destructive font-body">
+                    {minChars - story.trim().length} more needed — the more detail, the fairer the verdict
+                  </p>
+                )}
+              </div>
             </div>
 
             {suggestion && (
@@ -299,7 +339,7 @@ const WritePerspective = () => {
 
             <button
               onClick={handleSubmit}
-              disabled={submitting || !story.trim()}
+              disabled={submitting || !story.trim() || story.trim().length < minChars}
               className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base disabled:opacity-50 btn-3d"
               style={{
                 background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
@@ -311,7 +351,7 @@ const WritePerspective = () => {
           </motion.div>
         )}
 
-        {/* Step: Review */}
+        {/* Step: Review (Real Talk only) */}
         {step === 'review' && (
           reviewLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
@@ -345,6 +385,7 @@ const WritePerspective = () => {
                 try { await updateCaseAvatar(caseData.id, otherSide, id); } catch { /* non-critical */ }
               }
             }}
+            mode={mode}
           />
         )}
       </div>

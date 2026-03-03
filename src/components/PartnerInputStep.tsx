@@ -22,6 +22,7 @@ interface PartnerInputStepProps {
   submitting: boolean;
   partnerAvatar: number;
   onPartnerAvatarChange: (id: number) => void;
+  mode?: 'quick' | 'real_talk';
 }
 
 const PartnerInputStep = ({
@@ -32,28 +33,37 @@ const PartnerInputStep = ({
   submitting,
   partnerAvatar,
   onPartnerAvatarChange,
+  mode = 'real_talk',
 }: PartnerInputStepProps) => {
-  const [mode, setMode] = useState<'choose' | 'share' | 'avatar' | 'type' | 'review'>('choose');
+  const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const { toast } = useToast();
 
+  const isQuick = mode === 'quick';
+  const minChars = isQuick ? 1 : 80;
+
+  const shareText = isQuick
+    ? "My AI judge needs your side of the story 👀"
+    : "I've shared my side. Now it's your turn!";
+
   const handleReviewStory = async () => {
     if (!partnerStory.trim()) return;
-    // Skip review for short stories (edge function requires 20+ chars)
-    if (partnerStory.trim().length < 20) {
+    if (partnerStory.trim().length < minChars) return;
+    // Skip review for quick mode or short stories
+    if (isQuick || partnerStory.trim().length < 20) {
       onSubmitPartnerStory(partnerStory);
       return;
     }
     setReviewLoading(true);
-    setMode('review');
+    setCurrentMode('review');
     try {
       const review = await reviewStory(partnerStory, partnerName);
       setReviewData(review);
     } catch {
       toast({ title: 'Could not generate review', variant: 'destructive' });
-      setMode('type');
+      setCurrentMode('type');
     } finally {
       setReviewLoading(false);
     }
@@ -69,14 +79,14 @@ const PartnerInputStep = ({
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">Now, their side</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
-          {mode === 'review' ? "Here's their story — reviewed" : "How would you like to get your partner's perspective?"}
+          {currentMode === 'review' ? "Here's their story — reviewed" : "How would you like to get your partner's perspective?"}
         </p>
       </div>
 
-      {mode === 'choose' && (
+      {currentMode === 'choose' && (
         <div className="space-y-3">
           <button
-            onClick={() => setMode('share')}
+            onClick={() => setCurrentMode('share')}
             className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
           >
             <Share2 className="w-5 h-5 text-primary shrink-0" />
@@ -87,7 +97,7 @@ const PartnerInputStep = ({
           </button>
 
           <button
-            onClick={() => setMode('avatar')}
+            onClick={() => setCurrentMode('avatar')}
             className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
           >
             <Send className="w-5 h-5 text-primary shrink-0" />
@@ -99,14 +109,14 @@ const PartnerInputStep = ({
         </div>
       )}
 
-      {mode === 'share' && (
+      {currentMode === 'share' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
             <p className="text-sm font-bold mb-3">📤 Send to your partner</p>
-            <ShareSheet shareLink={shareLink} />
+            <ShareSheet shareLink={shareLink} text={shareText} />
           </div>
           <button
-            onClick={() => setMode('choose')}
+            onClick={() => setCurrentMode('choose')}
             className="text-xs text-muted-foreground underline"
           >
             ← Back to options
@@ -114,7 +124,7 @@ const PartnerInputStep = ({
         </motion.div>
       )}
 
-      {mode === 'avatar' && (
+      {currentMode === 'avatar' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
           <div className="text-center">
             <h3 className="font-display text-base font-bold mb-1">Pick their avatar 🐱</h3>
@@ -122,7 +132,7 @@ const PartnerInputStep = ({
           </div>
           <AvatarPicker selected={partnerAvatar} onSelect={onPartnerAvatarChange} />
           <button
-            onClick={() => setMode('type')}
+            onClick={() => setCurrentMode('type')}
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
             style={{
               background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
@@ -131,7 +141,7 @@ const PartnerInputStep = ({
             Write their story →
           </button>
           <button
-            onClick={() => setMode('choose')}
+            onClick={() => setCurrentMode('choose')}
             className="text-xs text-muted-foreground underline block mx-auto"
           >
             ← Back to options
@@ -139,7 +149,7 @@ const PartnerInputStep = ({
         </motion.div>
       )}
 
-      {mode === 'type' && (
+      {currentMode === 'type' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div>
             <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">Partner's name</label>
@@ -154,7 +164,9 @@ const PartnerInputStep = ({
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-body font-bold text-muted-foreground">Their side of the story</label>
+              <label className="text-xs font-body font-bold text-muted-foreground">
+                {isQuick ? 'Their hot take' : 'Their side of the story'}
+              </label>
               <VoiceInputButton
                 onTranscript={(text) => setPartnerStory((prev) => prev + (prev ? ' ' : '') + text)}
               />
@@ -162,26 +174,33 @@ const PartnerInputStep = ({
             <textarea
               value={partnerStory}
               onChange={(e) => setPartnerStory(e.target.value)}
-              placeholder="Type what they would say happened..."
-              className="w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none h-36 focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder={isQuick ? "What's their take?" : 'Type what they would say happened...'}
+              className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-36'}`}
             />
-            <p className="text-xs text-muted-foreground font-body mt-1">{partnerStory.length} characters</p>
+            <div className="flex justify-between items-center mt-1">
+              <p className="text-xs text-muted-foreground font-body">{partnerStory.length} characters</p>
+              {!isQuick && partnerStory.trim().length > 0 && partnerStory.trim().length < minChars && (
+                <p className="text-xs text-destructive font-body">
+                  {minChars - partnerStory.trim().length} more needed
+                </p>
+              )}
+            </div>
           </div>
 
           <button
             onClick={handleReviewStory}
-            disabled={!partnerStory.trim()}
+            disabled={!partnerStory.trim() || partnerStory.trim().length < minChars}
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base disabled:opacity-50 btn-3d"
             style={{
               background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
             }}
           >
             <Send className="w-5 h-5" />
-            Review & Submit
+            {isQuick ? 'Submit & Judge' : 'Review & Submit'}
           </button>
 
           <button
-            onClick={() => setMode('choose')}
+            onClick={() => setCurrentMode('choose')}
             className="text-xs text-muted-foreground underline block mx-auto"
           >
             ← Back to options
@@ -189,7 +208,7 @@ const PartnerInputStep = ({
         </motion.div>
       )}
 
-      {mode === 'review' && (
+      {currentMode === 'review' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
           {reviewLoading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
@@ -237,7 +256,7 @@ const PartnerInputStep = ({
 
               <div className="flex gap-3">
                 <button
-                  onClick={() => setMode('type')}
+                  onClick={() => setCurrentMode('type')}
                   className="flex-1 py-3.5 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
                 >
                   ← Edit Story
