@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { Loader2, Gavel, ArrowLeft } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
@@ -36,6 +36,23 @@ const sectionTitle = {
   fontFamily: 'Nunito, sans-serif',
 };
 
+/** Scroll-reveal wrapper */
+const ScrollReveal = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-40px' });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 24 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+      transition={{ duration: 0.5, ease: 'easeOut', delay }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
 /** Turn markdown bullet text into an array of plain sentences */
 function extractSentences(raw?: string | null, max = 3): string[] {
   if (!raw) return [];
@@ -46,14 +63,23 @@ function extractSentences(raw?: string | null, max = 3): string[] {
   return lines.slice(0, max);
 }
 
-/** Trim text to N words */
+/** Trim text to N words — finds last complete sentence within limit */
 function trimWords(raw?: string | null, maxWords = 35): string {
   if (!raw) return '';
   const plain = raw.replace(/^[-*#]+\s*/gm, '').replace(/\*\*/g, '').replace(/\n+/g, ' ').trim();
-  const words = plain.split(/\s+/).slice(0, maxWords);
-  let result = words.join(' ');
-  if (!/[.!?]$/.test(result)) result += '.';
-  return result;
+  const words = plain.split(/\s+/);
+  if (words.length <= maxWords) {
+    let result = words.join(' ');
+    if (!/[.!?]$/.test(result)) result += '.';
+    return result;
+  }
+  // Find last sentence boundary within limit
+  const capped = words.slice(0, maxWords).join(' ');
+  const lastSentenceEnd = Math.max(capped.lastIndexOf('.'), capped.lastIndexOf('!'), capped.lastIndexOf('?'));
+  if (lastSentenceEnd > 0) {
+    return capped.slice(0, lastSentenceEnd + 1);
+  }
+  return capped + '.';
 }
 
 const JudgmentResult = () => {
@@ -133,7 +159,6 @@ const JudgmentResult = () => {
   const winnerName = sideAWins ? caseData?.side_a_name : caseData?.side_b_name;
   const winnerAvatar = sideAWins ? (caseData?.side_a_avatar || 0) : (caseData?.side_b_avatar || 0);
   const winnerColor = sideAWins ? SIDE_A_COLOR : SIDE_B_COLOR;
-  const loserName = sideAWins ? caseData?.side_b_name : caseData?.side_a_name;
 
   /** Guess pill dot color from sentence content */
   const getPillDotColor = (sentence: string) => {
@@ -146,7 +171,7 @@ const JudgmentResult = () => {
   };
 
   return (
-    <div className="min-h-screen pb-10" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
+    <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
@@ -227,9 +252,9 @@ const JudgmentResult = () => {
           />
         )}
 
-        {/* ========== JUDGED VERDICT (both quick & real talk) ========== */}
+        {/* ========== JUDGED VERDICT ========== */}
         {isJudged && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col" style={{ gap: '16px' }}>
+          <div className="flex flex-col" style={{ gap: '16px' }}>
 
             {/* === Avatars === */}
             <motion.div
@@ -280,12 +305,7 @@ const JudgmentResult = () => {
             </motion.div>
 
             {/* === Score pills === */}
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ delay: 0.8, duration: 0.5 }}
-              style={{ transformOrigin: 'center' }}
-            >
+            <ScrollReveal>
               <PercentageBar
                 sideAPercent={caseData.side_a_percentage || 50}
                 sideBPercent={caseData.side_b_percentage || 50}
@@ -293,138 +313,126 @@ const JudgmentResult = () => {
                 sideBName={caseData.side_b_name}
                 highlightWinner
               />
-            </motion.div>
+            </ScrollReveal>
 
             {/* === Show them. button === */}
-            <motion.button
-              onClick={handleShare}
-              className="w-full font-bold text-white"
-              style={{
-                background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
-                height: '56px',
-                borderRadius: '999px',
-                fontSize: '17px',
-              }}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.0 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Show them.
-            </motion.button>
+            <ScrollReveal delay={0.1}>
+              <motion.button
+                onClick={handleShare}
+                className="w-full font-bold text-white"
+                style={{
+                  background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+                  height: '56px',
+                  borderRadius: '999px',
+                  fontSize: '17px',
+                }}
+                whileTap={{ scale: 0.98 }}
+              >
+                Show them.
+              </motion.button>
+            </ScrollReveal>
 
             {/* === Star rating === */}
-            <FeedbackForm caseId={caseData.id} />
+            <ScrollReveal delay={0.15}>
+              <FeedbackForm caseId={caseData.id} />
+            </ScrollReveal>
 
             {/* === The Take — pill cards === */}
             {caseData.explanation && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2 }}
-              >
-                <p style={sectionTitle} className="mb-3">The Take</p>
-                <div className="flex flex-col" style={{ gap: '10px' }}>
-                  {extractSentences(caseData.explanation, 3).map((sentence, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-3"
-                      style={{
-                        background: '#FFFFFF',
-                        borderRadius: '12px',
-                        boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-                        padding: '14px 16px',
-                      }}
-                    >
+              <ScrollReveal delay={0.1}>
+                <div>
+                  <p style={sectionTitle} className="mb-3">The Take</p>
+                  <div className="flex flex-col" style={{ gap: '10px' }}>
+                    {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                       <div
-                        className="flex-shrink-0 mt-1"
+                        key={i}
+                        className="flex items-start gap-3"
                         style={{
-                          width: '6px',
-                          height: '6px',
-                          borderRadius: '50%',
-                          backgroundColor: getPillDotColor(sentence),
+                          background: '#FFFFFF',
+                          borderRadius: '12px',
+                          boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+                          padding: '14px 16px',
                         }}
-                      />
-                      <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                        {sentence}
-                      </p>
-                    </div>
-                  ))}
+                      >
+                        <div
+                          className="flex-shrink-0 mt-1"
+                          style={{
+                            width: '6px',
+                            height: '6px',
+                            borderRadius: '50%',
+                            backgroundColor: getPillDotColor(sentence),
+                          }}
+                        />
+                        <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                          {sentence}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </motion.div>
+              </ScrollReveal>
             )}
 
             {/* === Category scores (real talk only) === */}
             {!isQuick && caseData.category_scores && (
-              <motion.div
-                style={cardStyle}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.3 }}
-              >
-                <CategoryScores
-                  scores={caseData.category_scores}
-                  sideAName={caseData.side_a_name}
-                  sideBName={caseData.side_b_name}
-                />
-              </motion.div>
+              <ScrollReveal delay={0.1}>
+                <div style={cardStyle}>
+                  <CategoryScores
+                    scores={caseData.category_scores}
+                    sideAName={caseData.side_a_name}
+                    sideBName={caseData.side_b_name}
+                  />
+                </div>
+              </ScrollReveal>
             )}
 
             {/* === Partner thinking paragraph === */}
             {caseData.other_half_perspective && (
-              <motion.div
-                style={cardStyle}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.4 }}
-              >
-                <p style={sectionTitle} className="mb-2">What your partner might be thinking</p>
-                <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                  {trimWords(caseData.other_half_perspective, 25)}
-                </p>
-              </motion.div>
+              <ScrollReveal delay={0.1}>
+                <div style={cardStyle}>
+                  <p style={sectionTitle} className="mb-2">What your partner might be thinking</p>
+                  <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                    {trimWords(caseData.other_half_perspective, 20)}
+                  </p>
+                </div>
+              </ScrollReveal>
             )}
 
             {/* === Summaries (real talk only) === */}
             {!isQuick && (caseData.side_a_summary || caseData.side_b_summary) && (
-              <div className="grid grid-cols-2" style={{ gap: '12px' }}>
-                {[
-                  { label: caseData.side_a_name, summary: caseData.side_a_summary, color: SIDE_A_COLOR },
-                  { label: caseData.side_b_name, summary: caseData.side_b_summary, color: SIDE_B_COLOR },
-                ].map(({ label, summary, color }, i) => (
-                  <motion.div
-                    key={label}
-                    style={cardStyle}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 1.5 + i * 0.1 }}
-                  >
-                    <p className="text-xs font-bold mb-1" style={{ color }}>{label}</p>
-                    <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                      {trimWords(summary, 35)}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
+              <ScrollReveal delay={0.1}>
+                <div className="grid grid-cols-2" style={{ gap: '12px' }}>
+                  {[
+                    { label: caseData.side_a_name, summary: caseData.side_a_summary, color: SIDE_A_COLOR },
+                    { label: caseData.side_b_name, summary: caseData.side_b_summary, color: SIDE_B_COLOR },
+                  ].map(({ label, summary, color }) => (
+                    <div key={label} style={cardStyle}>
+                      <p className="text-xs font-bold mb-1" style={{ color }}>{label}</p>
+                      <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                        {trimWords(summary, 25)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </ScrollReveal>
             )}
 
             {/* === Advice card === */}
             {caseData.advice && (
-              <motion.div
-                style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.6 }}
-              >
-                <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">Advice</p>
-                <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                  {trimWords(caseData.advice, 35)}
-                </p>
-              </motion.div>
+              <ScrollReveal delay={0.1}>
+                <div style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}>
+                  <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">Advice</p>
+                  <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                    {trimWords(caseData.advice, 20)}
+                  </p>
+                </div>
+              </ScrollReveal>
             )}
 
-            <CatReactionPicker caseId={caseData.id} />
-          </motion.div>
+            <ScrollReveal delay={0.1}>
+              <CatReactionPicker caseId={caseData.id} />
+            </ScrollReveal>
+          </div>
         )}
       </div>
       <BottomNav />
