@@ -5,6 +5,8 @@ import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import { createCase } from '@/lib/api';
 import judgeCatNew from '@/assets/judge-cat-new.png';
+import quickSettleIcon from '@/assets/quick-settle-icon.png';
+import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Index = () => {
