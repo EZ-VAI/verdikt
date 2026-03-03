@@ -110,10 +110,10 @@ const JudgmentResult = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-extrabold">
-              {isJudged ? (isQuick ? '🏆 Verdict' : t('result.verdict')) : t('result.case_room')}
+              {isJudged ? (isQuick ? 'Verdict' : t('result.verdict')) : t('result.case_room')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {isJudged ? (isQuick ? 'The people have spoken!' : t('result.spoken')) : t('result.waiting_judgment')}
+              {isJudged ? (isQuick ? 'Here\'s what we think.' : t('result.spoken')) : t('result.waiting_judgment')}
             </p>
           </div>
           <JudgeCat size="sm" />
@@ -190,7 +190,7 @@ const JudgmentResult = () => {
                 />
               </div>
               <h2 className="font-display text-3xl font-black">
-                {winnerName} wins this round 🏆
+                {winnerName} wins this one.
               </h2>
               {(caseData as any)?.topic && (
                 <p className="text-sm text-muted-foreground font-body mt-2">
@@ -215,7 +215,7 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <p className="text-lg font-display font-bold">💬 The Take</p>
+                <p className="text-lg font-display font-bold">The Take</p>
                 <div className={`${mdClasses} mt-2`}>
                   <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
                 </div>
@@ -229,7 +229,7 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
               >
-                <p className="text-lg">💡</p>
+                <p className="text-sm font-display font-bold">Advice</p>
                 <div className={`${mdClasses} mt-1`}>
                   <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
                 </div>
@@ -338,7 +338,6 @@ const JudgmentResult = () => {
                 transition={{ delay: 0.4 }}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-lg">💡</span>
                   <h3 className="font-display text-sm font-bold">{t('result.advice')}</h3>
                 </div>
                 <div className={mdClasses}>
