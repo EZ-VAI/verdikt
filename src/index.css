@@ -134,7 +134,7 @@
 
 @layer utilities {
   .font-handwritten {
-    font-family: 'Caveat', cursive;
+    font-family: 'Space Grotesk', sans-serif;
   }
 
   /* Duolingo-style 3D button */
