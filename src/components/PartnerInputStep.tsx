@@ -41,6 +41,11 @@ const PartnerInputStep = ({
 
   const handleReviewStory = async () => {
     if (!partnerStory.trim()) return;
+    // Skip review for short stories (edge function requires 20+ chars)
+    if (partnerStory.trim().length < 20) {
+      onSubmitPartnerStory(partnerStory);
+      return;
+    }
     setReviewLoading(true);
     setMode('review');
     try {
