@@ -30,8 +30,10 @@ const PartnerInputStep = ({
   onPartnerNameChange,
   onSubmitPartnerStory,
   submitting,
+  partnerAvatar,
+  onPartnerAvatarChange,
 }: PartnerInputStepProps) => {
-  const [mode, setMode] = useState<'choose' | 'share' | 'type' | 'review'>('choose');
+  const [mode, setMode] = useState<'choose' | 'share' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
