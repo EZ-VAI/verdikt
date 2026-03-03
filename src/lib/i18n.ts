@@ -283,7 +283,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': '設定',
   },
   ko: {
-    'home.tagline': '상대방의 입장을 보고, 타협점을 찾으세요.',
+    'home.tagline': '진짜 누가 맞는 거야? 👀',
     'home.cta': '이걸 해결해',
     'home.loading': '케이스 열는 중...',
     'write.title': '당신의 입장',
