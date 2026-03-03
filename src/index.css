@@ -6,117 +6,113 @@
 
 @layer base {
   :root {
-    --background: 20 100% 98%;
-    --foreground: 20 30% 14%;
+    --background: 0 0% 99%;
+    --foreground: 230 25% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 20 30% 14%;
-    --card-border: 20 20% 91%;
-    --card-shadow: 20 20% 85%;
+    --card-foreground: 230 25% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 20 30% 14%;
+    --popover-foreground: 230 25% 12%;
 
-    --primary: 12 100% 63%;
+    --primary: 350 82% 58%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 20 20% 95%;
-    --secondary-foreground: 20 30% 14%;
+    --secondary: 230 20% 95%;
+    --secondary-foreground: 230 25% 12%;
 
-    --muted: 20 15% 94%;
-    --muted-foreground: 20 15% 60%;
+    --muted: 230 15% 94%;
+    --muted-foreground: 230 10% 48%;
 
-    --accent: 45 100% 50%;
-    --accent-foreground: 20 30% 14%;
+    --accent: 32 100% 55%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 20 20% 91%;
-    --input: 20 20% 91%;
-    --ring: 12 100% 63%;
+    --border: 230 15% 90%;
+    --input: 230 15% 90%;
+    --ring: 350 82% 58%;
 
     --radius: 1rem;
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 20 30% 14%;
-    --sidebar-primary: 12 100% 63%;
+    --sidebar-foreground: 230 25% 12%;
+    --sidebar-primary: 350 82% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 20 20% 95%;
-    --sidebar-accent-foreground: 20 30% 14%;
-    --sidebar-border: 20 20% 91%;
-    --sidebar-ring: 12 100% 63%;
+    --sidebar-accent: 230 20% 95%;
+    --sidebar-accent-foreground: 230 25% 12%;
+    --sidebar-border: 230 15% 90%;
+    --sidebar-ring: 350 82% 58%;
 
-    --paw-pink: 12 100% 63%;
-    --whisker-gold: 45 100% 50%;
-    --fur-cream: 20 100% 98%;
+    --paw-pink: 350 82% 58%;
+    --whisker-gold: 32 100% 55%;
+    --fur-cream: 40 40% 97%;
     --eye-blue: 220 75% 55%;
     --nose-pink: 340 55% 65%;
-    --warm-brown: 20 30% 30%;
+    --warm-brown: 25 35% 35%;
 
-    --side-a: 12 100% 63%;
-    --side-a-light: 12 80% 95%;
+    --side-a: 350 82% 58%;
+    --side-a-light: 350 80% 95%;
     --side-b: 220 75% 55%;
     --side-b-light: 220 70% 95%;
 
-    --primary-dark: 12 80% 42%;
-    --primary-glow: 30 100% 60%;
+    --primary-dark: 350 82% 45%;
+    --primary-glow: 20 100% 60%;
     --success: 155 70% 42%;
     --success-dark: 155 70% 32%;
   }
 
   .theme-samoyed {
-    --primary: 30 95% 55%;
-    --primary-dark: 30 95% 40%;
-    --primary-glow: 45 100% 60%;
-    --ring: 30 95% 55%;
+    --primary: 25 95% 52%;
+    --primary-dark: 25 95% 40%;
+    --primary-glow: 40 100% 60%;
+    --ring: 25 95% 52%;
     --paw-pink: 350 50% 72%;
-    --whisker-gold: 45 90% 55%;
+    --whisker-gold: 35 90% 55%;
 
-    --side-a: 30 95% 55%;
-    --side-a-light: 30 95% 95%;
-    --side-b: 45 90% 55%;
-    --side-b-light: 45 90% 95%;
+    --side-a: 25 95% 52%;
+    --side-a-light: 25 95% 95%;
+    --side-b: 35 90% 55%;
+    --side-b-light: 35 90% 95%;
   }
 
   .theme-midnight {
-    --background: 20 15% 8%;
-    --foreground: 20 10% 92%;
+    --background: 240 20% 8%;
+    --foreground: 0 0% 96%;
 
-    --card: 20 12% 13%;
-    --card-foreground: 20 10% 92%;
-    --card-border: 20 10% 18%;
-    --card-shadow: 20 10% 10%;
+    --card: 240 18% 13%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 20 12% 13%;
-    --popover-foreground: 20 10% 92%;
+    --popover: 240 18% 13%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 12 100% 63%;
-    --primary-dark: 12 80% 42%;
-    --primary-glow: 30 100% 62%;
+    --primary: 350 85% 62%;
+    --primary-dark: 350 85% 48%;
+    --primary-glow: 20 100% 62%;
 
-    --secondary: 20 10% 16%;
-    --secondary-foreground: 20 10% 92%;
+    --secondary: 240 14% 16%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 20 8% 16%;
-    --muted-foreground: 20 8% 52%;
+    --muted: 240 12% 16%;
+    --muted-foreground: 240 8% 52%;
 
-    --accent: 45 100% 50%;
-    --accent-foreground: 20 30% 14%;
+    --accent: 20 100% 62%;
+    --accent-foreground: 0 0% 100%;
 
-    --border: 20 10% 20%;
-    --input: 20 10% 20%;
-    --ring: 12 100% 63%;
+    --border: 240 12% 20%;
+    --input: 240 12% 20%;
+    --ring: 350 85% 62%;
 
-    --paw-pink: 12 100% 63%;
-    --whisker-gold: 45 100% 50%;
-    --fur-cream: 20 12% 13%;
+    --paw-pink: 350 85% 62%;
+    --whisker-gold: 20 100% 62%;
+    --fur-cream: 240 18% 13%;
     --eye-blue: 220 80% 62%;
     --nose-pink: 330 50% 58%;
-    --warm-brown: 20 20% 50%;
+    --warm-brown: 25 20% 50%;
 
-    --side-a: 12 100% 63%;
-    --side-a-light: 12 60% 16%;
+    --side-a: 350 85% 62%;
+    --side-a-light: 350 60% 16%;
     --side-b: 220 80% 62%;
     --side-b-light: 220 50% 16%;
   }

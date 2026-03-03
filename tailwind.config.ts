@@ -34,8 +34,6 @@ export default {
         eye: "hsl(var(--eye-blue))",
         nose: "hsl(var(--nose-pink))",
         "warm-brown": "hsl(var(--warm-brown))",
-        "card-border": "hsl(var(--card-border, var(--border)))",
-        "card-shadow": "hsl(var(--card-shadow, var(--border)))",
         "side-a": { DEFAULT: "hsl(var(--side-a))", light: "hsl(var(--side-a-light))" },
         "side-b": { DEFAULT: "hsl(var(--side-b))", light: "hsl(var(--side-b-light))" },
         sidebar: {
