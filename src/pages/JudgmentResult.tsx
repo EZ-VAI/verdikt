@@ -215,7 +215,7 @@ const JudgmentResult = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <p className="text-lg font-display font-bold">💬 The Take</p>
+                <p className="text-lg font-display font-bold">The Take</p>
                 <div className={`${mdClasses} mt-2`}>
                   <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
                 </div>
