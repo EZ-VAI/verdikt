@@ -239,7 +239,7 @@ const JudgmentResult = () => {
                 <h3 className="font-display text-sm font-bold">The Explanation</h3>
               </div>
               <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
-                <ReactMarkdown>{caseData.explanation || ''}</ReactMarkdown>
+                <ReactMarkdown>{formattedExplanation}</ReactMarkdown>
               </div>
             </motion.div>
 
