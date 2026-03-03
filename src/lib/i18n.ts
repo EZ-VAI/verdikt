@@ -13,7 +13,7 @@ export const LANGUAGES: { code: Lang; label: string; flag: string; speechCode: s
 
 const translations: Record<Lang, Record<string, string>> = {
   en: {
-    'home.tagline': "who's actually right tho? 👀",
+    'home.tagline': 'see their side. find your middle.',
     'home.cta': 'settle this',
     'home.loading': 'opening case...',
     'write.title': 'Your Side',
@@ -67,7 +67,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Settings',
   },
   zh: {
-    'home.tagline': '到底谁才是对的？👀',
+    'home.tagline': '看看对方的立场，找到你们的中间点。',
     'home.cta': '开始评理',
     'home.loading': '正在打开案件...',
     'write.title': '你的说法',
@@ -121,7 +121,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': '设置',
   },
   es: {
-    'home.tagline': '¿quién tiene razón de verdad? 👀',
+    'home.tagline': 've su lado. encuentra tu punto medio.',
     'home.cta': 'resolver esto',
     'home.loading': 'abriendo caso...',
     'write.title': 'Tu Lado',
@@ -175,7 +175,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Ajustes',
   },
   fr: {
-    'home.tagline': "qui a vraiment raison ? 👀",
+    'home.tagline': 'vois leur côté. trouve ton juste milieu.',
     'home.cta': 'régler ça',
     'home.loading': 'ouverture du dossier...',
     'write.title': 'Votre Version',
@@ -229,7 +229,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Réglages',
   },
   ja: {
-    'home.tagline': 'ぶっちゃけどっちが正しい？👀',
+    'home.tagline': '相手の立場を見て、真ん中を見つけよう。',
     'home.cta': 'これを解決',
     'home.loading': 'ケースを開いています...',
     'write.title': 'あなたの言い分',
@@ -283,7 +283,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': '設定',
   },
   ko: {
-    'home.tagline': '진짜 누가 맞는 거야? 👀',
+    'home.tagline': '상대의 입장을 보고, 중간점을 찾아보세요.',
     'home.cta': '이걸 해결해',
     'home.loading': '케이스 열는 중...',
     'write.title': '당신의 입장',
@@ -337,7 +337,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': '설정',
   },
   de: {
-    'home.tagline': 'wer hat eigentlich recht? 👀',
+    'home.tagline': 'sieh ihre Seite. finde deine Mitte.',
     'home.cta': 'das klären',
     'home.loading': 'Fall wird geöffnet...',
     'write.title': 'Deine Seite',
@@ -391,7 +391,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.settings': 'Einstellungen',
   },
   pt: {
-    'home.tagline': 'quem tá certo de verdade? 👀',
+    'home.tagline': 'veja o lado deles. encontre o seu meio.',
     'home.cta': 'resolver isso',
     'home.loading': 'abrindo caso...',
     'write.title': 'Seu Lado',
