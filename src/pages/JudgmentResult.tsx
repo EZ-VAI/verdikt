@@ -271,12 +271,16 @@ const JudgmentResult = () => {
                   <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_a_name}</p>
                 </div>
               )}
-              <div className="text-center">
+              <motion.div
+                className="text-center"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              >
                 <div className="w-20 h-20 mx-auto rounded-full overflow-hidden" style={{ boxShadow: '0 0 24px rgba(255,200,0,0.5)' }}>
                   <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
                 </div>
                 <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
-              </div>
+              </motion.div>
               {sideAWins && (
                 <div className="text-center mb-2">
                   <div className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden" style={{ filter: 'grayscale(100%)' }}>
