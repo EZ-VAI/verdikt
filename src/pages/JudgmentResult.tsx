@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft, MessageSquare, Eye } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
+import { Loader2, Gavel, ArrowLeft } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
@@ -17,34 +16,45 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 
 const TEXT_COLOR = '#2C1810';
-
-function capBullets(raw?: string | null, maxWords = 15) {
-  if (!raw) return '';
-  return raw
-    .split('\n')
-    .map((line) => {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('**') || trimmed.startsWith('#')) return line;
-      if (/^[-*]\s+/.test(trimmed)) {
-        const prefix = trimmed.match(/^[-*]\s+/)![0];
-        const text = trimmed.slice(prefix.length);
-        const words = text.split(/\s+/).slice(0, maxWords);
-        let capped = words.join(' ');
-        if (!/[.!?]$/.test(capped)) capped += '.';
-        return prefix + capped;
-      }
-      return line;
-    })
-    .join('\n');
-}
-
-const mdClasses = "prose prose-sm max-w-none text-sm font-body [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_li]:my-1.5 [&_p]:my-1 [&_strong]:font-bold";
+const BODY_COLOR = '#555555';
+const SIDE_A_COLOR = '#FF416C';
+const SIDE_B_COLOR = '#9B7FE8';
 
 const cardStyle = {
   background: '#FFFFFF',
-  borderRadius: '16px',
+  borderRadius: '24px',
   boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+  padding: '20px',
 };
+
+const sectionTitle = {
+  fontSize: '13px',
+  textTransform: 'uppercase' as const,
+  letterSpacing: '0.08em',
+  color: SIDE_A_COLOR,
+  fontWeight: 700,
+  fontFamily: 'Nunito, sans-serif',
+};
+
+/** Turn markdown bullet text into an array of plain sentences */
+function extractSentences(raw?: string | null, max = 3): string[] {
+  if (!raw) return [];
+  const lines = raw
+    .split('\n')
+    .map((l) => l.replace(/^[-*]\s+/, '').replace(/^#+\s+/, '').replace(/\*\*/g, '').trim())
+    .filter((l) => l.length > 0 && !l.startsWith('#'));
+  return lines.slice(0, max);
+}
+
+/** Trim text to N words */
+function trimWords(raw?: string | null, maxWords = 35): string {
+  if (!raw) return '';
+  const plain = raw.replace(/^[-*#]+\s*/gm, '').replace(/\*\*/g, '').replace(/\n+/g, ' ').trim();
+  const words = plain.split(/\s+/).slice(0, maxWords);
+  let result = words.join(' ');
+  if (!/[.!?]$/.test(result)) result += '.';
+  return result;
+}
 
 const JudgmentResult = () => {
   const { token } = useParams<{ token: string }>();
@@ -110,7 +120,7 @@ const JudgmentResult = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: '#FFFBF5' }}>
-        <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#FF416C' }} />
+        <Loader2 className="w-8 h-8 animate-spin" style={{ color: SIDE_A_COLOR }} />
       </div>
     );
   }
@@ -122,12 +132,21 @@ const JudgmentResult = () => {
   const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
   const winnerName = sideAWins ? caseData?.side_a_name : caseData?.side_b_name;
   const winnerAvatar = sideAWins ? (caseData?.side_a_avatar || 0) : (caseData?.side_b_avatar || 0);
-  const loserAvatar = sideAWins ? (caseData?.side_b_avatar || 0) : (caseData?.side_a_avatar || 0);
-  const winnerColor = sideAWins ? '#FF416C' : '#9B7FE8';
+  const winnerColor = sideAWins ? SIDE_A_COLOR : SIDE_B_COLOR;
   const loserName = sideAWins ? caseData?.side_b_name : caseData?.side_a_name;
 
+  /** Guess pill dot color from sentence content */
+  const getPillDotColor = (sentence: string) => {
+    const nameA = (caseData?.side_a_name || '').toLowerCase();
+    const nameB = (caseData?.side_b_name || '').toLowerCase();
+    const lower = sentence.toLowerCase();
+    if (nameA && lower.includes(nameA)) return SIDE_A_COLOR;
+    if (nameB && lower.includes(nameB)) return SIDE_B_COLOR;
+    return '#CCCCCC';
+  };
+
   return (
-    <div className="min-h-screen pb-20" style={{ background: '#FFFBF5' }}>
+    <div className="min-h-screen pb-10" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
@@ -140,7 +159,7 @@ const JudgmentResult = () => {
           <button
             onClick={() => navigate('/')}
             className="p-2 rounded-xl"
-            style={{ ...cardStyle, borderRadius: '12px' }}
+            style={{ background: '#FFFFFF', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
           >
             <ArrowLeft className="w-5 h-5" style={{ color: TEXT_COLOR }} />
           </button>
@@ -165,12 +184,11 @@ const JudgmentResult = () => {
         {bothSubmitted && !isJudged && !judging && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             {[
-              { label: caseData.side_a_name, story: caseData.side_a_story, color: '#FF416C' },
-              { label: caseData.side_b_name, story: caseData.side_b_story, color: '#9B7FE8' },
+              { label: caseData.side_a_name, story: caseData.side_a_story, color: SIDE_A_COLOR },
+              { label: caseData.side_b_name, story: caseData.side_b_story, color: SIDE_B_COLOR },
             ].map(({ label, story, color }, i) => (
               <motion.div
                 key={label}
-                className="p-4"
                 style={cardStyle}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -183,8 +201,13 @@ const JudgmentResult = () => {
 
             <motion.button
               onClick={handleJudge}
-              className="w-full flex items-center justify-center gap-2 py-4 rounded-full font-extrabold text-base text-white"
-              style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
+              className="w-full flex items-center justify-center gap-2 font-extrabold text-white"
+              style={{
+                background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+                height: '56px',
+                borderRadius: '999px',
+                fontSize: '17px',
+              }}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25 }}
@@ -204,139 +227,11 @@ const JudgmentResult = () => {
           />
         )}
 
-        {/* ========== QUICK SETTLE VERDICT ========== */}
-        {isJudged && isQuick && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2" style={{ gap: '8px' }}>
-            {/* Avatars: winner large centered, loser small to side */}
-            <motion.div
-              className="flex justify-center items-end gap-4 pt-4"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4 }}
-            >
-              {!sideAWins && (
-                <div className="text-center mb-2">
-                  <div
-                    className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden"
-                    style={{ filter: 'grayscale(100%)' }}
-                  >
-                    <img src={CAT_AVATARS[caseData?.side_a_avatar || 0]?.src} alt={caseData?.side_a_name} className="w-full h-full object-cover" />
-                  </div>
-                  <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_a_name}</p>
-                </div>
-              )}
-              <div className="text-center">
-                <div
-                  className="w-20 h-20 mx-auto rounded-full overflow-hidden"
-                  style={{ boxShadow: '0 0 24px rgba(255,200,0,0.5)' }}
-                >
-                  <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
-                </div>
-                <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
-              </div>
-              {sideAWins && (
-                <div className="text-center mb-2">
-                  <div
-                    className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden"
-                    style={{ filter: 'grayscale(100%)' }}
-                  >
-                    <img src={CAT_AVATARS[caseData?.side_b_avatar || 0]?.src} alt={caseData?.side_b_name} className="w-full h-full object-cover" />
-                  </div>
-                  <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_b_name}</p>
-                </div>
-              )}
-              {!sideAWins && null}
-              {sideAWins && null}
-            </motion.div>
+        {/* ========== JUDGED VERDICT (both quick & real talk) ========== */}
+        {isJudged && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col" style={{ gap: '16px' }}>
 
-            {/* Winner title bounces in from top */}
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
-            >
-              <h2 className="text-3xl font-black" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
-                {winnerName} wins this one.
-              </h2>
-              {(caseData as any)?.topic && (
-                <p className="text-sm mt-2" style={{ color: '#999999' }}>
-                  Re: {(caseData as any).topic}
-                </p>
-              )}
-            </motion.div>
-
-            {/* Score pills */}
-            <motion.div
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ delay: 0.8, duration: 0.5 }}
-              style={{ transformOrigin: 'center' }}
-            >
-              <PercentageBar
-                sideAPercent={caseData.side_a_percentage || 50}
-                sideBPercent={caseData.side_b_percentage || 50}
-                sideAName={caseData.side_a_name}
-                sideBName={caseData.side_b_name}
-                highlightWinner
-              />
-            </motion.div>
-
-            {/* Share button */}
-            <motion.button
-              onClick={handleShare}
-              className="w-full py-4 rounded-full font-bold text-base text-white"
-              style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.0 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Show them.
-            </motion.button>
-
-            {/* Rate the verdict - immediately after Share */}
-            <FeedbackForm caseId={caseData.id} />
-
-            {/* The Take card */}
-            {caseData.explanation && (
-              <motion.div
-                className="p-5"
-                style={cardStyle}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2 }}
-              >
-                <p className="text-lg font-bold mb-2" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>The Take</p>
-                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
-                  <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Advice card */}
-            {caseData.advice && (
-              <motion.div
-                className="p-4"
-                style={{ ...cardStyle, borderLeft: '3px solid #FF416C' }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.4 }}
-              >
-                <p className="text-sm font-normal mb-1" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>Advice</p>
-                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
-                  <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
-                </div>
-              </motion.div>
-            )}
-
-            <CatReactionPicker caseId={caseData.id} />
-          </motion.div>
-        )}
-
-        {/* ========== REAL TALK VERDICT ========== */}
-        {isJudged && !isQuick && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-2" style={{ gap: '8px' }}>
+            {/* === Avatars === */}
             <motion.div
               className="flex justify-center items-end gap-4 pt-4"
               initial={{ opacity: 0, scale: 0.8 }}
@@ -367,7 +262,24 @@ const JudgmentResult = () => {
               )}
             </motion.div>
 
-            {/* Score pills */}
+            {/* === Winner title === */}
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
+            >
+              <h2 style={{ fontSize: '36px', fontWeight: 900, color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+                {winnerName} wins this one.
+              </h2>
+              {(caseData as any)?.topic && (
+                <p className="text-sm mt-2" style={{ color: SIDE_A_COLOR }}>
+                  Re: {(caseData as any).topic}
+                </p>
+              )}
+            </motion.div>
+
+            {/* === Score pills === */}
             <motion.div
               initial={{ opacity: 0, scaleX: 0 }}
               animate={{ opacity: 1, scaleX: 1 }}
@@ -383,11 +295,16 @@ const JudgmentResult = () => {
               />
             </motion.div>
 
-            {/* Share button */}
+            {/* === Show them. button === */}
             <motion.button
               onClick={handleShare}
-              className="w-full py-4 rounded-full font-bold text-base text-white"
-              style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
+              className="w-full font-bold text-white"
+              style={{
+                background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+                height: '56px',
+                borderRadius: '999px',
+                fontSize: '17px',
+              }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.0 }}
@@ -396,16 +313,54 @@ const JudgmentResult = () => {
               Show them.
             </motion.button>
 
-            {/* Rate the verdict - immediately after Share */}
+            {/* === Star rating === */}
             <FeedbackForm caseId={caseData.id} />
 
-            {caseData.category_scores && (
+            {/* === The Take — pill cards === */}
+            {caseData.explanation && (
               <motion.div
-                className="p-4"
-                style={cardStyle}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1.2 }}
+              >
+                <p style={sectionTitle} className="mb-3">The Take</p>
+                <div className="flex flex-col" style={{ gap: '10px' }}>
+                  {extractSentences(caseData.explanation, 3).map((sentence, i) => (
+                    <div
+                      key={i}
+                      className="flex items-start gap-3"
+                      style={{
+                        background: '#FFFFFF',
+                        borderRadius: '12px',
+                        boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+                        padding: '14px 16px',
+                      }}
+                    >
+                      <div
+                        className="flex-shrink-0 mt-1"
+                        style={{
+                          width: '6px',
+                          height: '6px',
+                          borderRadius: '50%',
+                          backgroundColor: getPillDotColor(sentence),
+                        }}
+                      />
+                      <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                        {sentence}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* === Category scores (real talk only) === */}
+            {!isQuick && caseData.category_scores && (
+              <motion.div
+                style={cardStyle}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.3 }}
               >
                 <CategoryScores
                   scores={caseData.category_scores}
@@ -415,78 +370,56 @@ const JudgmentResult = () => {
               </motion.div>
             )}
 
-            {(caseData.side_a_summary || caseData.side_b_summary) && (
-              <div className="grid grid-cols-2 gap-3">
+            {/* === Partner thinking paragraph === */}
+            {caseData.other_half_perspective && (
+              <motion.div
+                style={cardStyle}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.4 }}
+              >
+                <p style={sectionTitle} className="mb-2">What your partner might be thinking</p>
+                <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                  {trimWords(caseData.other_half_perspective, 25)}
+                </p>
+              </motion.div>
+            )}
+
+            {/* === Summaries (real talk only) === */}
+            {!isQuick && (caseData.side_a_summary || caseData.side_b_summary) && (
+              <div className="grid grid-cols-2" style={{ gap: '12px' }}>
                 {[
-                  { label: caseData.side_a_name, summary: caseData.side_a_summary, color: '#FF416C' },
-                  { label: caseData.side_b_name, summary: caseData.side_b_summary, color: '#9B7FE8' },
+                  { label: caseData.side_a_name, summary: caseData.side_a_summary, color: SIDE_A_COLOR },
+                  { label: caseData.side_b_name, summary: caseData.side_b_summary, color: SIDE_B_COLOR },
                 ].map(({ label, summary, color }, i) => (
                   <motion.div
                     key={label}
-                    className="p-3"
                     style={cardStyle}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 1.3 + i * 0.1 }}
+                    transition={{ delay: 1.5 + i * 0.1 }}
                   >
                     <p className="text-xs font-bold mb-1" style={{ color }}>{label}</p>
-                    <div className={mdClasses} style={{ color: TEXT_COLOR }}>
-                      <ReactMarkdown>{capBullets(summary)}</ReactMarkdown>
-                    </div>
+                    <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                      {trimWords(summary, 35)}
+                    </p>
                   </motion.div>
                 ))}
               </div>
             )}
 
-            {caseData.other_half_perspective && (
-              <motion.div
-                className="p-4"
-                style={cardStyle}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.5 }}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Eye className="w-4 h-4" style={{ color: '#999999' }} />
-                  <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.partner_thinking')}</h3>
-                </div>
-                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
-                  <ReactMarkdown>{capBullets(caseData.other_half_perspective)}</ReactMarkdown>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Explanation / The Take */}
-            <motion.div
-              className="p-4"
-              style={cardStyle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.2 }}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <MessageSquare className="w-4 h-4" style={{ color: '#FF416C' }} />
-                <h3 className="text-sm font-bold" style={{ color: TEXT_COLOR }}>{t('result.explanation')}</h3>
-              </div>
-              <div className={mdClasses} style={{ color: TEXT_COLOR }}>
-                <ReactMarkdown>{capBullets(caseData.explanation)}</ReactMarkdown>
-              </div>
-            </motion.div>
-
+            {/* === Advice card === */}
             {caseData.advice && (
               <motion.div
-                className="p-4"
-                style={{ ...cardStyle, borderLeft: '3px solid #FF416C' }}
+                style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.4 }}
+                transition={{ delay: 1.6 }}
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-sm font-normal" style={{ color: '#999999' }}>{t('result.advice')}</h3>
-                </div>
-                <div className={mdClasses} style={{ color: TEXT_COLOR }}>
-                  <ReactMarkdown>{capBullets(caseData.advice)}</ReactMarkdown>
-                </div>
+                <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">Advice</p>
+                <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                  {trimWords(caseData.advice, 35)}
+                </p>
               </motion.div>
             )}
 
