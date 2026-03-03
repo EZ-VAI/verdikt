@@ -4,9 +4,16 @@ import { motion } from 'framer-motion';
 import { Send, Lightbulb, Loader2, ArrowLeft } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import BottomNav from '@/components/BottomNav';
-import ShareSheet from '@/components/ShareSheet';
-import { getCaseByToken, submitStory, getWritingSuggestion, subscribeToCaseChanges } from '@/lib/api';
+import VoiceInputButton from '@/components/VoiceInputButton';
+import StoryReviewStep from '@/components/StoryReviewStep';
+import PartnerInputStep from '@/components/PartnerInputStep';
+import {
+  getCaseByToken, submitStory, getWritingSuggestion,
+  subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
+} from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+
+type Step = 'write' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
@@ -18,10 +25,15 @@ const WritePerspective = () => {
   const [story, setStory] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [suggestion, setSuggestion] = useState('');
   const [sugLoading, setSugLoading] = useState(false);
-  const [waitingForPartner, setWaitingForPartner] = useState(false);
+
+  const [step, setStep] = useState<Step>('write');
+  const [reviewData, setReviewData] = useState<any>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [partnerPerspective, setPartnerPerspective] = useState<string | null>(null);
+  const [perspectiveLoading, setPerspectiveLoading] = useState(false);
+  const [partnerName, setPartnerName] = useState('');
 
   const isA = side === 'a';
 
@@ -32,9 +44,11 @@ const WritePerspective = () => {
       const existingStory = isA ? data.side_a_story : data.side_b_story;
       if (existingStory) {
         setStory(existingStory);
-        setSubmitted(true);
+        // If this side already submitted, go to partner step
+        setStep('partner');
       }
       setName(isA ? data.side_a_name || '' : data.side_b_name || '');
+      setPartnerName(isA ? data.side_b_name || '' : data.side_a_name || '');
       setLoading(false);
     }).catch(() => {
       toast({ title: 'Case not found', variant: 'destructive' });
@@ -56,19 +70,34 @@ const WritePerspective = () => {
 
   const shareLink = `${window.location.origin}/case/${token}/side/b`;
 
+  // Submit story → generate review
   const handleSubmit = async () => {
     if (!story.trim() || !caseData) return;
     setSubmitting(true);
     try {
       const updated = await submitStory(caseData.id, side as 'a' | 'b', story, name);
       setCaseData(updated);
-      setSubmitted(true);
+
+      // If both sides already have stories, go to result
       if (updated.status === 'ready') {
         navigate(`/case/${token}/result`);
-      } else {
-        setWaitingForPartner(true);
+        return;
       }
+
       toast({ title: '✅ Story submitted!' });
+
+      // Generate review
+      setStep('review');
+      setReviewLoading(true);
+      try {
+        const review = await reviewStory(story, name);
+        setReviewData(review);
+      } catch {
+        toast({ title: 'Could not generate review', variant: 'destructive' });
+        setStep('partner'); // fallback to partner step
+      } finally {
+        setReviewLoading(false);
+      }
     } catch {
       toast({ title: 'Error', description: 'Could not submit story', variant: 'destructive' });
     } finally {
@@ -76,27 +105,52 @@ const WritePerspective = () => {
     }
   };
 
+  const handleRequestPerspective = async () => {
+    setPerspectiveLoading(true);
+    try {
+      const data = await getPartnerPerspectiveGuess(story, name);
+      setPartnerPerspective(data.perspective);
+    } catch {
+      toast({ title: 'Could not load perspective', variant: 'destructive' });
+    } finally {
+      setPerspectiveLoading(false);
+    }
+  };
+
+  const handleSubmitPartnerStory = async (partnerStory: string) => {
+    if (!partnerStory.trim() || !caseData) return;
+    setSubmitting(true);
+    try {
+      const otherSide = isA ? 'b' : 'a';
+      const updated = await submitStory(caseData.id, otherSide, partnerStory, partnerName);
+      setCaseData(updated);
+      navigate(`/case/${token}/result`);
+    } catch {
+      toast({ title: 'Error', description: 'Could not submit partner story', variant: 'destructive' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Writing suggestion auto-trigger
   const handleGetSuggestion = useCallback(async () => {
     if (!story.trim() || story.length < 20) return;
     setSugLoading(true);
     try {
       const data = await getWritingSuggestion(story);
       setSuggestion(data.suggestion);
-    } catch {
-      // silently fail
-    } finally {
-      setSugLoading(false);
-    }
+    } catch { /* silently fail */ }
+    finally { setSugLoading(false); }
   }, [story]);
 
   useEffect(() => {
-    if (submitted || story.length < 50) {
+    if (step !== 'write' || story.length < 50) {
       setSuggestion('');
       return;
     }
     const timer = setTimeout(handleGetSuggestion, 3000);
     return () => clearTimeout(timer);
-  }, [story, submitted]);
+  }, [story, step]);
 
   if (loading) {
     return (
@@ -119,39 +173,19 @@ const WritePerspective = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1">
-            <h1 className="font-display text-xl font-extrabold">Your Side</h1>
-            <p className="text-xs text-muted-foreground font-body">Tell us what happened</p>
+            <h1 className="font-display text-xl font-bold">
+              {step === 'write' ? 'Your Side' : step === 'review' ? 'Story Review' : 'Partner\'s Side'}
+            </h1>
+            <p className="text-xs text-muted-foreground font-body">
+              {step === 'write' ? 'Tell us what happened' : step === 'review' ? 'Here\'s what we see' : 'Get their perspective'}
+            </p>
           </div>
           <JudgeCat size="sm" />
         </motion.div>
 
-        {/* After submission: share or wait */}
-        {submitted && waitingForPartner ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="space-y-6 mt-4"
-          >
-            <div className="text-center">
-              <JudgeCat size="md" />
-              <h2 className="font-display text-xl font-extrabold mt-4">Story submitted! 🎉</h2>
-              <p className="text-sm text-muted-foreground font-body mt-1">
-                Now share the link with your partner so they can tell their side.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
-              <p className="text-sm font-display font-bold mb-3">📤 Send to your partner</p>
-              <ShareSheet shareLink={shareLink} />
-            </div>
-          </motion.div>
-        ) : !submitted ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-4"
-          >
-            {/* Name input */}
+        {/* Step: Write */}
+        {step === 'write' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             <div>
               <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">Your name</label>
               <input
@@ -163,9 +197,11 @@ const WritePerspective = () => {
               />
             </div>
 
-            {/* Story textarea */}
             <div>
-              <label className="text-xs font-body font-bold text-muted-foreground mb-1 block">What happened?</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-body font-bold text-muted-foreground">What happened?</label>
+                <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
+              </div>
               <textarea
                 value={story}
                 onChange={(e) => setStory(e.target.value)}
@@ -175,17 +211,12 @@ const WritePerspective = () => {
               <p className="text-xs text-muted-foreground font-body mt-1">{story.length} characters</p>
             </div>
 
-            {/* AI Suggestion */}
             {suggestion && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                className="p-3 rounded-xl bg-whisker/10 border-2 border-whisker/30"
-              >
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="p-3 rounded-xl bg-accent/30 border-2 border-accent/50">
                 <div className="flex items-start gap-2">
-                  <Lightbulb className="w-4 h-4 text-whisker mt-0.5 shrink-0" />
+                  <Lightbulb className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs font-body font-bold text-foreground mb-1">Writing Tip</p>
+                    <p className="text-xs font-body font-bold mb-1">Writing Tip</p>
                     <p className="text-xs font-body text-muted-foreground">{suggestion}</p>
                   </div>
                 </div>
@@ -198,30 +229,47 @@ const WritePerspective = () => {
               </div>
             )}
 
-            {/* Submit */}
             <button
               onClick={handleSubmit}
               disabled={submitting || !story.trim()}
-              className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-primary text-primary-foreground font-extrabold text-base disabled:opacity-50 btn-3d"
+              className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base disabled:opacity-50 btn-3d"
+              style={{
+                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+              }}
             >
               <Send className="w-5 h-5" />
               {submitting ? 'Submitting...' : 'Submit My Side'}
             </button>
           </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center mt-8"
-          >
-            <p className="font-body text-sm text-muted-foreground">Your story has been submitted!</p>
-            <button
-              onClick={() => navigate(`/case/${token}/result`)}
-              className="mt-4 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-body font-extrabold text-sm btn-3d"
-            >
-              View Result
-            </button>
-          </motion.div>
+        )}
+
+        {/* Step: Review */}
+        {step === 'review' && (
+          reviewLoading ? (
+            <div className="flex flex-col items-center justify-center py-16 gap-3">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground font-body">Analyzing your story...</p>
+            </div>
+          ) : reviewData ? (
+            <StoryReviewStep
+              review={reviewData}
+              partnerPerspective={partnerPerspective}
+              loadingPerspective={perspectiveLoading}
+              onRequestPerspective={handleRequestPerspective}
+              onProceed={() => setStep('partner')}
+            />
+          ) : null
+        )}
+
+        {/* Step: Partner input */}
+        {step === 'partner' && (
+          <PartnerInputStep
+            shareLink={shareLink}
+            partnerName={partnerName}
+            onPartnerNameChange={setPartnerName}
+            onSubmitPartnerStory={handleSubmitPartnerStory}
+            submitting={submitting}
+          />
         )}
       </div>
       <BottomNav />

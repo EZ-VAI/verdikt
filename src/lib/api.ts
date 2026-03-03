@@ -86,6 +86,32 @@ export async function getWritingSuggestion(story: string) {
   return resp.json();
 }
 
+export async function reviewStory(story: string, userName?: string) {
+  const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ story, userName, mode: 'review' }),
+  });
+  if (!resp.ok) throw new Error('Failed to get review');
+  return resp.json();
+}
+
+export async function getPartnerPerspectiveGuess(story: string, userName?: string) {
+  const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ story, userName, mode: 'partner_perspective' }),
+  });
+  if (!resp.ok) throw new Error('Failed to get perspective');
+  return resp.json();
+}
+
 export async function submitFeedback(caseId: string, rating: number, suggestion?: string) {
   const { error } = await supabase
     .from('feedback')
