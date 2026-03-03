@@ -256,7 +256,7 @@ const JudgmentResult = () => {
                   <h3 className="font-display text-sm font-bold">Advice for You Both</h3>
                 </div>
                 <div className="prose prose-sm max-w-none text-sm font-body text-foreground">
-                  <ReactMarkdown>{caseData.advice}</ReactMarkdown>
+                  <ReactMarkdown>{formattedAdvice}</ReactMarkdown>
                 </div>
               </motion.div>
             )}
