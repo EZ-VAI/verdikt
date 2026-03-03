@@ -78,42 +78,43 @@
   }
 
   .theme-midnight {
-    --background: 240 20% 10%;
-    --foreground: 0 0% 95%;
+    --background: 240 20% 8%;
+    --foreground: 0 0% 96%;
 
-    --card: 240 15% 15%;
-    --card-foreground: 0 0% 95%;
+    --card: 240 18% 13%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 240 15% 15%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 240 18% 13%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 4 90% 62%;
-    --primary-dark: 4 90% 50%;
+    --primary: 350 85% 62%;
+    --primary-dark: 350 85% 48%;
+    --primary-glow: 20 100% 62%;
 
-    --secondary: 240 12% 18%;
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 240 14% 16%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 240 10% 18%;
-    --muted-foreground: 240 5% 55%;
+    --muted: 240 12% 16%;
+    --muted-foreground: 240 8% 52%;
 
     --accent: 20 100% 62%;
     --accent-foreground: 0 0% 100%;
 
-    --border: 240 10% 22%;
-    --input: 240 10% 22%;
-    --ring: 4 90% 62%;
+    --border: 240 12% 20%;
+    --input: 240 12% 20%;
+    --ring: 350 85% 62%;
 
-    --paw-pink: 4 90% 62%;
+    --paw-pink: 350 85% 62%;
     --whisker-gold: 20 100% 62%;
-    --fur-cream: 240 15% 15%;
-    --eye-blue: 220 80% 65%;
-    --nose-pink: 330 45% 60%;
+    --fur-cream: 240 18% 13%;
+    --eye-blue: 220 80% 62%;
+    --nose-pink: 330 50% 58%;
     --warm-brown: 25 20% 50%;
 
-    --side-a: 4 90% 62%;
-    --side-a-light: 4 60% 18%;
-    --side-b: 220 80% 65%;
-    --side-b-light: 220 50% 18%;
+    --side-a: 350 85% 62%;
+    --side-a-light: 350 60% 16%;
+    --side-b: 220 80% 62%;
+    --side-b-light: 220 50% 16%;
   }
 }
 
