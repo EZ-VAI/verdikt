@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, X, Crown } from 'lucide-react';
+import { ArrowLeft, Plus, X, Crown, FlaskConical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import JudgeUnlockSheet from '@/components/JudgeUnlockSheet';
 import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -32,6 +33,19 @@ const Settings = () => {
   useEffect(() => {
     if (user) checkPremiumStatus(user.id).then(setIsPremium);
   }, [user]);
+
+  const togglePremium = async () => {
+    if (!user) return;
+    const newVal = !isPremium;
+    const { error } = await supabase
+      .from('profiles')
+      .update({ is_premium: newVal, premium_until: newVal ? '2099-12-31' : null })
+      .eq('id', user.id);
+    if (!error) {
+      setIsPremium(newVal);
+      toast({ title: newVal ? '🎉 Premium activated!' : 'Premium deactivated' });
+    }
+  };
   const [slots, setSlots] = useState<SlotState[]>(
     DEFAULT_LABELS.map((l) => ({ image_url: null, label: l, loading: false }))
   );
@@ -138,6 +152,30 @@ const Settings = () => {
             </button>
           )}
         </motion.div>
+
+        {/* Dev: Premium Toggle */}
+        {user && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="mb-8 p-4 rounded-2xl border-2 border-dashed border-accent/40 bg-accent/5"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="w-4 h-4 text-accent" />
+                <span className="text-xs font-display font-extrabold text-foreground">Test Mode: Premium</span>
+              </div>
+              <button
+                onClick={togglePremium}
+                className={`relative w-11 h-6 rounded-full transition-colors ${isPremium ? 'bg-primary' : 'bg-muted'}`}
+              >
+                <span className={`block w-5 h-5 rounded-full bg-background shadow-lg transition-transform ${isPremium ? 'translate-x-5' : 'translate-x-0.5'}`} />
+              </button>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1 font-body">Toggle to test premium features without payment</p>
+          </motion.div>
+        )}
 
         {/* Customize Reactions */}
         <motion.div
