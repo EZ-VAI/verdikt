@@ -1,0 +1,72 @@
+import { motion } from 'framer-motion';
+import { Lock } from 'lucide-react';
+import { JUDGE_AVATARS, getSavedJudgeId, saveJudgeId } from '@/lib/judgeAvatars';
+import { useState } from 'react';
+
+interface JudgeAvatarPickerProps {
+  isPremium: boolean;
+  onLockedTap?: () => void;
+}
+
+const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) => {
+  const [selected, setSelected] = useState(getSavedJudgeId());
+
+  const handleSelect = (id: string, premium: boolean) => {
+    if (premium && !isPremium) {
+      onLockedTap?.();
+      return;
+    }
+    setSelected(id);
+    saveJudgeId(id);
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-3 justify-center">
+        {JUDGE_AVATARS.map((judge) => {
+          const locked = judge.premium && !isPremium;
+          return (
+            <motion.button
+              key={judge.id}
+              type="button"
+              onClick={() => handleSelect(judge.id, judge.premium)}
+              className={`relative rounded-full overflow-hidden border-[3px] transition-all ${
+                selected === judge.id
+                  ? 'border-primary scale-110 shadow-lg'
+                  : 'border-border opacity-70 hover:opacity-100'
+              }`}
+              whileTap={{ scale: 0.9 }}
+              animate={selected === judge.id ? { y: [0, -4, 0] } : {}}
+              transition={selected === judge.id ? { duration: 1.5, repeat: Infinity } : {}}
+              style={{ width: 56, height: 56 }}
+            >
+              <img
+                src={judge.src}
+                alt={judge.name}
+                className={`w-full h-full object-cover ${locked ? 'opacity-40 blur-[1px]' : ''}`}
+              />
+              {locked && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/30">
+                  <Lock className="w-4 h-4 text-muted-foreground" />
+                </div>
+              )}
+              {selected === judge.id && (
+                <motion.div
+                  className="absolute inset-0 bg-primary/20 rounded-full"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring' }}
+                />
+              )}
+            </motion.button>
+          );
+        })}
+      </div>
+      <p className="text-center text-[10px] text-muted-foreground font-body">
+        {JUDGE_AVATARS.find(j => j.id === selected)?.name}
+      </p>
+    </div>
+  );
+};
+
+export default JudgeAvatarPicker;
