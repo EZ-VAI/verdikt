@@ -174,7 +174,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.quick_settle': '快速裁决',
     'home.quick_desc': '轻松解决小事',
     'home.real_talk': '认真谈谈',
-    'home.real_desc': '当事情真的很重要时',
+    'home.real_desc': '事后一起冷静复盘',
     'home.opening': '正在打开...',
     'write.title': '你的说法',
     'write.subtitle': '告诉我们发生了什么',
