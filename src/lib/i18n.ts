@@ -853,7 +853,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.quick_settle': 'Schnelle Lösung',
     'home.quick_desc': 'Kleine Dinge schnell klären',
     'home.real_talk': 'Ernstes Gespräch',
-    'home.real_desc': 'Wenn es wirklich zählt',
+    'home.real_desc': 'Schweigen · Fernbeziehung · gemeinsam reflektieren',
     'home.opening': 'Öffne...',
     'write.title': 'Deine Seite',
     'write.subtitle': 'Erzähl uns, was passiert ist',
