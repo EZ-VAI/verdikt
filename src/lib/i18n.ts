@@ -460,7 +460,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.quick_settle': 'Règlement Rapide',
     'home.quick_desc': 'Réglez les petites choses — vite et fun',
     'home.real_talk': 'Discussion Sérieuse',
-    'home.real_desc': 'Quand ça compte vraiment',
+    'home.real_desc': 'Silence radio · longue distance · réfléchir ensemble',
     'home.opening': 'Ouverture...',
     'write.title': 'Votre Version',
     'write.subtitle': "Dites-nous ce qui s'est passé",
