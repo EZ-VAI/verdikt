@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      case_reactions: {
+        Row: {
+          case_id: string
+          created_at: string
+          id: string
+          reaction_text: string
+          user_id: string
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          id?: string
+          reaction_text: string
+          user_id: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          id?: string
+          reaction_text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_reactions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cases: {
         Row: {
           advice: string | null
@@ -133,24 +165,66 @@ export type Database = {
           },
         ]
       }
+      monthly_reports: {
+        Row: {
+          created_at: string
+          id: string
+          observation: string | null
+          report_month: string
+          top_topic: string | null
+          total_verdicts: number
+          user_id: string
+          winner_name: string | null
+          winner_percentage: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          observation?: string | null
+          report_month: string
+          top_topic?: string | null
+          total_verdicts?: number
+          user_id: string
+          winner_name?: string | null
+          winner_percentage?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          observation?: string | null
+          report_month?: string
+          top_topic?: string | null
+          total_verdicts?: number
+          user_id?: string
+          winner_name?: string | null
+          winner_percentage?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
           display_name: string | null
           email: string | null
           id: string
+          is_premium: boolean
+          premium_until: string | null
         }
         Insert: {
           created_at?: string
           display_name?: string | null
           email?: string | null
           id: string
+          is_premium?: boolean
+          premium_until?: string | null
         }
         Update: {
           created_at?: string
           display_name?: string | null
           email?: string | null
           id?: string
+          is_premium?: boolean
+          premium_until?: string | null
         }
         Relationships: []
       }
@@ -175,6 +249,33 @@ export type Database = {
           image_url?: string
           label?: string
           slot_index?: number
+        }
+        Relationships: []
+      }
+      usage_tracking: {
+        Row: {
+          created_at: string
+          id: string
+          quick_settle_count: number
+          real_talk_count: number
+          usage_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          quick_settle_count?: number
+          real_talk_count?: number
+          usage_date?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          quick_settle_count?: number
+          real_talk_count?: number
+          usage_date?: string
+          user_id?: string
         }
         Relationships: []
       }

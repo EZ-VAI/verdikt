@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Clock, Settings } from 'lucide-react';
+import { Home, BookHeart, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const BottomNav = () => {
@@ -7,7 +7,7 @@ const BottomNav = () => {
 
   const links = [
     { to: '/', icon: Home, label: 'Home' },
-    { to: '/history', icon: Clock, label: 'History' },
+    { to: '/history', icon: BookHeart, label: 'Our Story' },
     { to: '/settings', icon: Settings, label: 'Settings' },
   ];
 

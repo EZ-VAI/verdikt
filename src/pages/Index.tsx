@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useAnimation } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
+import UsageLimitModal from '@/components/UsageLimitModal';
 import { createCase } from '@/lib/api';
+import { canUseMode, incrementUsage } from '@/lib/premium';
 import judgeCatNew from '@/assets/judge-cat-new.png';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
@@ -12,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
+  const [limitModal, setLimitModal] = useState<{ open: boolean; reason: 'quick_limit' | 'real_talk_limit' }>({ open: false, reason: 'quick_limit' });
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -28,9 +31,22 @@ const Index = () => {
   }, [gavelControls]);
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
+    // Check usage limits if logged in
+    if (user) {
+      const { allowed, reason } = await canUseMode(user.id, mode);
+      if (!allowed) {
+        setLimitModal({ open: true, reason: reason as any });
+        return;
+      }
+    }
+
     setLoading(mode === 'quick' ? 'quick' : 'real');
     try {
       const newCase = await createCase('Partner A', mode, undefined, user?.id);
+      // Track usage
+      if (user) {
+        await incrementUsage(user.id, mode);
+      }
       navigate(`/case/${newCase.share_token}/side/a`);
     } catch {
       setLoading(null);
@@ -38,13 +54,13 @@ const Index = () => {
   };
 
   const cardStyle = {
-    background: '#FFFFFF',
+    background: 'hsl(var(--card))',
     borderRadius: '16px',
     boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: '#FFFBF5' }}>
+    <div className="min-h-screen flex flex-col bg-background">
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>
@@ -72,8 +88,7 @@ const Index = () => {
 
         {/* Title */}
         <motion.h1
-          className="text-4xl font-black mb-1"
-          style={{ color: '#FF416C' }}
+          className="text-4xl font-black mb-1 text-primary"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
@@ -83,8 +98,7 @@ const Index = () => {
 
         {/* Tagline */}
         <motion.p
-          className="text-base text-center mb-10"
-          style={{ color: '#999999' }}
+          className="text-base text-center mb-10 text-muted-foreground"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.4 }}
@@ -93,7 +107,7 @@ const Index = () => {
         </motion.p>
 
         {/* Mode cards */}
-        <div className="w-full max-w-sm" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="w-full max-w-sm flex flex-col gap-4">
           {/* Quick Settle */}
           <motion.button
             onClick={() => handleStart('quick')}
@@ -109,10 +123,10 @@ const Index = () => {
               <img src={quickSettleIcon} alt={t('home.quick_settle')} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-bold" style={{ fontSize: '20px', color: '#2C1810' }}>
+              <p className="font-bold text-xl text-foreground">
                 {loading === 'quick' ? t('home.opening') : t('home.quick_settle')}
               </p>
-              <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
+              <p className="text-sm mt-0.5 text-muted-foreground">
                 {t('home.quick_desc')}
               </p>
             </div>
@@ -133,16 +147,22 @@ const Index = () => {
               <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-semibold" style={{ fontSize: '17px', color: '#2C1810' }}>
+              <p className="font-semibold text-[17px] text-foreground">
                 {loading === 'real' ? t('home.opening') : t('home.real_talk')}
               </p>
-              <p className="text-sm mt-0.5" style={{ color: '#999999' }}>
+              <p className="text-sm mt-0.5 text-muted-foreground">
                 {t('home.real_desc')}
               </p>
             </div>
           </motion.button>
         </div>
       </div>
+
+      <UsageLimitModal
+        open={limitModal.open}
+        onClose={() => setLimitModal({ ...limitModal, open: false })}
+        reason={limitModal.reason}
+      />
 
       <BottomNav />
     </div>
