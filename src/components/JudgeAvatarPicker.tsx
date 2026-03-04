@@ -1,23 +1,23 @@
 import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
-import { JUDGE_AVATARS, getSavedJudgeId, saveJudgeId } from '@/lib/judgeAvatars';
+import { JUDGE_AVATARS, getSavedJudgeId, saveJudgeId, JudgeAvatar } from '@/lib/judgeAvatars';
 import { useState } from 'react';
 
 interface JudgeAvatarPickerProps {
   isPremium: boolean;
-  onLockedTap?: () => void;
+  onLockedTap?: (judge: JudgeAvatar) => void;
 }
 
 const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) => {
   const [selected, setSelected] = useState(getSavedJudgeId());
 
-  const handleSelect = (id: string, premium: boolean) => {
-    if (premium && !isPremium) {
-      onLockedTap?.();
+  const handleSelect = (judge: JudgeAvatar) => {
+    if (judge.premium && !isPremium) {
+      onLockedTap?.(judge);
       return;
     }
-    setSelected(id);
-    saveJudgeId(id);
+    setSelected(judge.id);
+    saveJudgeId(judge.id);
   };
 
   return (
@@ -29,7 +29,7 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
             <motion.button
               key={judge.id}
               type="button"
-              onClick={() => handleSelect(judge.id, judge.premium)}
+              onClick={() => handleSelect(judge)}
               className={`relative rounded-full overflow-hidden border-[3px] transition-all ${
                 selected === judge.id
                   ? 'border-primary scale-110 shadow-lg'
@@ -62,9 +62,14 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
           );
         })}
       </div>
-      <p className="text-center text-[10px] text-muted-foreground font-body">
-        {JUDGE_AVATARS.find(j => j.id === selected)?.name}
-      </p>
+      <div className="text-center space-y-0.5">
+        <p className="text-[11px] text-foreground font-display font-extrabold">
+          {JUDGE_AVATARS.find(j => j.id === selected)?.name}
+        </p>
+        {JUDGE_AVATARS.find(j => j.id === selected)?.premium === false && (
+          <span className="text-[9px] text-muted-foreground font-body">Free</span>
+        )}
+      </div>
     </div>
   );
 };
