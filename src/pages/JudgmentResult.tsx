@@ -121,7 +121,8 @@ const JudgmentResult = () => {
     if (!caseData) return;
     setJudging(true);
     try {
-      const result = await requestJudgment(caseData.id);
+      const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
+      const result = await requestJudgment(caseData.id, savedJudgeId);
       setCaseData({ ...caseData, ...result, status: 'judged' });
       setShowConfetti(true);
     } catch {

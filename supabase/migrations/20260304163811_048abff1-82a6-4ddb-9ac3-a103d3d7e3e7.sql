@@ -1,0 +1,1 @@
+ALTER TABLE public.cases ADD COLUMN judge_id text DEFAULT 'default';
