@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, X, Crown } from 'lucide-react';
+import { ArrowLeft, Plus, X, Crown, FlaskConical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
