@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, X } from 'lucide-react';
+import { ArrowLeft, Plus, X, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
+import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { checkPremiumStatus } from '@/lib/premium';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
