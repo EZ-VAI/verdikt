@@ -34,6 +34,7 @@ const App = () => (
                 <Route path="/case/:token/result" element={<JudgmentResult />} />
                 <Route path="/history" element={<CaseHistory />} />
                 <Route path="/report" element={<MonthlyReport />} />
+                <Route path="/premium" element={<Premium />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
