@@ -197,6 +197,24 @@ const Settings = () => {
             </div>
           </div>
         </motion.div>
+
+        {/* Judge Persona Picker */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mt-8"
+        >
+          <div className="flex items-center gap-2 mb-1">
+            <h2 className="font-display text-base font-extrabold text-foreground">Judge Persona</h2>
+            <Crown className="w-4 h-4 text-amber-500" />
+          </div>
+          <p className="text-xs text-muted-foreground font-body mb-4">Pick who judges your case</p>
+          <JudgeAvatarPicker
+            isPremium={isPremium}
+            onLockedTap={() => toast({ title: 'Unlock Premium to pick your judge persona 🐱' })}
+          />
+        </motion.div>
       </div>
       <BottomNav />
     </div>
