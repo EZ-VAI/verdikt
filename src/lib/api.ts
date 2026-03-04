@@ -2,10 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
-export async function createCase(sideAName: string, mode: 'quick' | 'real_talk' = 'real_talk', topic?: string) {
+export async function createCase(sideAName: string, mode: 'quick' | 'real_talk' = 'real_talk', topic?: string, userId?: string) {
+  const insertData: any = { side_a_name: sideAName, status: 'waiting', mode, topic };
+  if (userId) insertData.user_id = userId;
   const { data, error } = await supabase
     .from('cases')
-    .insert({ side_a_name: sideAName, status: 'waiting', mode, topic } as any)
+    .insert(insertData)
     .select()
     .single();
   if (error) throw error;
@@ -66,6 +68,14 @@ export async function updateCaseTopic(caseId: string, topic: string) {
   if (error) throw error;
 }
 
+export async function updateCaseTrueIntent(caseId: string, trueIntent: string) {
+  const { error } = await supabase
+    .from('cases')
+    .update({ true_intent: trueIntent } as any)
+    .eq('id', caseId);
+  if (error) throw error;
+}
+
 export async function requestJudgment(caseId: string) {
   await supabase.from('cases').update({ status: 'judging' }).eq('id', caseId);
 
@@ -107,16 +117,29 @@ export async function reviewStory(story: string, userName?: string) {
   return resp.json();
 }
 
-export async function getPartnerPerspectiveGuess(story: string, userName?: string) {
+export async function getPartnerPerspectiveGuess(story: string, userName?: string, trueIntent?: string) {
   const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
     },
-    body: JSON.stringify({ story, userName, mode: 'partner_perspective' }),
+    body: JSON.stringify({ story, userName, mode: 'partner_perspective', trueIntent }),
   });
   if (!resp.ok) throw new Error('Failed to get perspective');
+  return resp.json();
+}
+
+export async function generateInviteSummary(story: string) {
+  const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ story, mode: 'invite_summary' }),
+  });
+  if (!resp.ok) throw new Error('Failed to get invite summary');
   return resp.json();
 }
 
@@ -127,12 +150,15 @@ export async function submitFeedback(caseId: string, rating: number, suggestion?
   if (error) throw error;
 }
 
-export async function getAllCases() {
+export async function getAllCases(userId?: string) {
   const { data, error } = await supabase
     .from('cases')
     .select('*')
     .order('created_at', { ascending: false });
   if (error) throw error;
+  if (userId) {
+    return (data || []).filter((c: any) => c.user_id === userId);
+  }
   return data || [];
 }
 
@@ -141,6 +167,14 @@ export async function updateCaseAvatar(caseId: string, side: 'a' | 'b', avatarId
   const { error } = await supabase
     .from('cases')
     .update({ [field]: avatarId } as any)
+    .eq('id', caseId);
+  if (error) throw error;
+}
+
+export async function updateCaseInviteSummary(caseId: string, inviteSummary: string) {
+  const { error } = await supabase
+    .from('cases')
+    .update({ invite_summary: inviteSummary } as any)
     .eq('id', caseId);
   if (error) throw error;
 }

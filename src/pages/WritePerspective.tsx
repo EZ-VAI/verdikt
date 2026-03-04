@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Send, Lightbulb, Loader2, ArrowLeft } from 'lucide-react';
+import { Send, Lightbulb, Loader2, ArrowLeft, Heart } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import BottomNav from '@/components/BottomNav';
 import VoiceInputButton from '@/components/VoiceInputButton';
@@ -13,18 +13,21 @@ import TopicPicker from '@/components/TopicPicker';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
   subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
-  updateCaseAvatar, updateCaseTopic,
+  updateCaseAvatar, updateCaseTopic, updateCaseTrueIntent,
+  generateInviteSummary, updateCaseInviteSummary,
 } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
-type Step = 'topic' | 'avatar' | 'write' | 'review' | 'partner';
+type Step = 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { user } = useAuth();
 
   const [caseData, setCaseData] = useState<any>(null);
   const [name, setName] = useState('');
@@ -35,6 +38,7 @@ const WritePerspective = () => {
   const [sugLoading, setSugLoading] = useState(false);
   const [avatar, setAvatar] = useState(0);
   const [topic, setTopic] = useState('');
+  const [trueIntent, setTrueIntent] = useState('');
 
   const [step, setStep] = useState<Step>('avatar');
   const [reviewData, setReviewData] = useState<any>(null);
@@ -42,6 +46,7 @@ const WritePerspective = () => {
   const [partnerPerspective, setPartnerPerspective] = useState<string | null>(null);
   const [perspectiveLoading, setPerspectiveLoading] = useState(false);
   const [partnerName, setPartnerName] = useState('');
+  const [inviteSummary, setInviteSummary] = useState('');
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
@@ -68,6 +73,7 @@ const WritePerspective = () => {
       setPartnerName(isA ? data.side_b_name || '' : data.side_a_name || '');
       setAvatar(isA ? (data.side_a_avatar || 0) : (data.side_b_avatar || 0));
       setTopic((data as any)?.topic || '');
+      setInviteSummary((data as any)?.invite_summary || '');
       setLoading(false);
     }).catch(() => {
       toast({ title: t('error.case_not_found'), variant: 'destructive' });
@@ -109,8 +115,25 @@ const WritePerspective = () => {
   const handleSubmit = async () => {
     if (!story.trim() || !caseData) return;
     if (story.trim().length < minChars) return;
+
+    // For Real Talk mode, show the "what I really want" step first
+    if (!isQuick && step === 'write') {
+      setStep('intent');
+      return;
+    }
+
+    await doSubmit();
+  };
+
+  const doSubmit = async () => {
+    if (!caseData) return;
     setSubmitting(true);
     try {
+      // Save true intent if provided
+      if (trueIntent.trim() && caseData) {
+        try { await updateCaseTrueIntent(caseData.id, trueIntent.trim()); } catch { /* non-critical */ }
+      }
+
       const updated = await submitStory(caseData.id, side as 'a' | 'b', story, name);
       setCaseData(updated);
 
@@ -120,6 +143,16 @@ const WritePerspective = () => {
       }
 
       toast({ title: t('write.submitted') });
+
+      // Generate invite summary in background
+      if (isA && story.trim().length >= 20) {
+        generateInviteSummary(story).then(async (data) => {
+          if (data.invite_summary) {
+            setInviteSummary(data.invite_summary);
+            try { await updateCaseInviteSummary(caseData.id, data.invite_summary); } catch { /* non-critical */ }
+          }
+        }).catch(() => { /* non-critical */ });
+      }
 
       if (isQuick || story.trim().length < 20) {
         setStep('partner');
@@ -146,7 +179,7 @@ const WritePerspective = () => {
   const handleRequestPerspective = async () => {
     setPerspectiveLoading(true);
     try {
-      const data = await getPartnerPerspectiveGuess(story, name);
+      const data = await getPartnerPerspectiveGuess(story, name, trueIntent || undefined);
       setPartnerPerspective(data.perspective);
     } catch {
       toast({ title: t('error.perspective_failed'), variant: 'destructive' });
@@ -203,10 +236,15 @@ const WritePerspective = () => {
 
   const allSteps: Step[] = isQuick
     ? ['topic', 'avatar', 'write', 'partner']
-    : ['avatar', 'write', 'review', 'partner'];
+    : ['avatar', 'write', 'intent', 'review', 'partner'];
   const stepLabels = isQuick
     ? [t('steps.topic'), 'Avatar', t('steps.write'), t('steps.partner')]
-    : ['Avatar', t('steps.write'), t('steps.review'), t('steps.partner')];
+    : ['Avatar', t('steps.write'), '💭', t('steps.review'), t('steps.partner')];
+
+  // Compute share text with invite summary
+  const shareText = inviteSummary
+    ? t('partner.invite_with_summary').replace('{summary}', inviteSummary)
+    : isQuick ? t('partner.share_text_quick') : t('partner.share_text');
 
   return (
     <div className="min-h-screen pb-20 bg-background">
@@ -250,10 +288,10 @@ const WritePerspective = () => {
           </button>
           <div className="flex-1">
             <h1 className="font-display text-xl font-bold">
-              {step === 'topic' ? t('write.pick_topic') : step === 'avatar' ? t('avatar.pick') : step === 'write' ? (isQuick ? t('write.quick_title') : t('write.title')) : step === 'review' ? t('review.title') : t('partner.title')}
+              {step === 'topic' ? t('write.pick_topic') : step === 'avatar' ? t('avatar.pick') : step === 'write' ? (isQuick ? t('write.quick_title') : t('write.title')) : step === 'intent' ? t('intent.title') : step === 'review' ? t('review.title') : t('partner.title')}
             </h1>
             <p className="text-xs text-muted-foreground font-body">
-              {step === 'topic' ? t('write.what_settling') : step === 'avatar' ? '🐱' : step === 'write' ? (isQuick && topic ? topic : t('write.subtitle')) : step === 'review' ? t('review.subtitle') : t('partner.subtitle')}
+              {step === 'topic' ? t('write.what_settling') : step === 'avatar' ? '🐱' : step === 'write' ? (isQuick && topic ? topic : t('write.subtitle')) : step === 'intent' ? t('intent.subtitle') : step === 'review' ? t('review.subtitle') : t('partner.subtitle')}
             </p>
           </div>
           <JudgeCat size="sm" />
@@ -349,6 +387,38 @@ const WritePerspective = () => {
           </motion.div>
         )}
 
+        {/* Step: Intent (Real Talk only) — "What do you really want?" */}
+        {step === 'intent' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+            <div className="text-center py-4">
+              <Heart className="w-10 h-10 mx-auto mb-3" style={{ color: '#FF416C' }} />
+              <h2 className="font-display text-lg font-bold mb-1">{t('intent.question')}</h2>
+              <p className="text-xs text-muted-foreground font-body">{t('intent.hint')}</p>
+            </div>
+
+            <textarea
+              value={trueIntent}
+              onChange={(e) => setTrueIntent(e.target.value)}
+              placeholder={t('intent.placeholder')}
+              className="w-full p-4 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary h-24"
+            />
+
+            <div className="space-y-3">
+              <button
+                onClick={doSubmit}
+                disabled={submitting}
+                className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base disabled:opacity-50 btn-3d"
+                style={{
+                  background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+                }}
+              >
+                <Send className="w-5 h-5" />
+                {submitting ? t('write.submitting') : (trueIntent.trim() ? t('intent.submit_with') : t('intent.skip'))}
+              </button>
+            </div>
+          </motion.div>
+        )}
+
         {/* Step: Review (Real Talk only) */}
         {step === 'review' && (
           reviewLoading ? (
@@ -384,6 +454,7 @@ const WritePerspective = () => {
               }
             }}
             mode={mode}
+            shareText={shareText}
           />
         )}
       </div>

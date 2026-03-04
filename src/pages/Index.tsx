@@ -8,11 +8,13 @@ import judgeCatNew from '@/assets/judge-cat-new.png';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user } = useAuth();
   const gavelControls = useAnimation();
 
   useEffect(() => {
@@ -28,7 +30,7 @@ const Index = () => {
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     setLoading(mode === 'quick' ? 'quick' : 'real');
     try {
-      const newCase = await createCase('Partner A', mode);
+      const newCase = await createCase('Partner A', mode, undefined, user?.id);
       navigate(`/case/${newCase.share_token}/side/a`);
     } catch {
       setLoading(null);

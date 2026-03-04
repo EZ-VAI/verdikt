@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           explanation: string | null
           id: string
+          invite_summary: string | null
           mode: string
           other_half_perspective: string | null
           share_token: string
@@ -35,9 +36,12 @@ export type Database = {
           side_b_story: string | null
           side_b_summary: string | null
           status: string
+          story_recap: string | null
           theme: string | null
           topic: string | null
+          true_intent: string | null
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           advice?: string | null
@@ -45,6 +49,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
+          invite_summary?: string | null
           mode?: string
           other_half_perspective?: string | null
           share_token?: string
@@ -59,9 +64,12 @@ export type Database = {
           side_b_story?: string | null
           side_b_summary?: string | null
           status?: string
+          story_recap?: string | null
           theme?: string | null
           topic?: string | null
+          true_intent?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           advice?: string | null
@@ -69,6 +77,7 @@ export type Database = {
           created_at?: string
           explanation?: string | null
           id?: string
+          invite_summary?: string | null
           mode?: string
           other_half_perspective?: string | null
           share_token?: string
@@ -83,9 +92,12 @@ export type Database = {
           side_b_story?: string | null
           side_b_summary?: string | null
           status?: string
+          story_recap?: string | null
           theme?: string | null
           topic?: string | null
+          true_intent?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -120,6 +132,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+        }
+        Relationships: []
       }
       reaction_images: {
         Row: {

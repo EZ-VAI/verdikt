@@ -9,9 +9,44 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const { story, userName, mode } = await req.json();
+    const { story, userName, mode, trueIntent } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+
+    // Invite summary mode - very short, no min length
+    if (mode === "invite_summary") {
+      if (!story || story.length < 5) {
+        return new Response(JSON.stringify({ invite_summary: "a disagreement" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash-lite",
+          messages: [
+            {
+              role: "system",
+              content: `Summarize this couple's incident in exactly 6 words or fewer. Be casual and specific. Use lowercase. No punctuation. Examples: "the nightclub drinking and ditching thing", "forgetting our anniversary dinner again", "the parking lot argument yesterday". Output ONLY the summary, nothing else.`
+            },
+            { role: "user", content: story }
+          ],
+        }),
+      });
+
+      if (!resp.ok) throw new Error("AI gateway error");
+      const data = await resp.json();
+      const summary = data.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
+
+      return new Response(JSON.stringify({ invite_summary: summary }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (!story || story.length < 20) {
       return new Response(JSON.stringify({ error: "Story too short" }), {
@@ -48,6 +83,10 @@ serve(async (req) => {
     };
 
     if (mode === "partner_perspective") {
+      const intentContext = trueIntent
+        ? `\n\nIMPORTANT CONTEXT: The person writing this privately shared what they truly want: "${trueIntent}". Factor this into your analysis — lean toward understanding this underlying need when describing what the partner might be thinking, feeling, and needing. Reflect this intent gently in your response.`
+        : '';
+
       const result = await aiCall(
         [
           {
@@ -63,7 +102,7 @@ serve(async (req) => {
 **What they might need from you**
 - 2-3 bullet points, each one sentence max
 
-Keep each bullet to ONE clear sentence. No paragraphs. Address the user in second person ("Your partner might...").`
+Keep each bullet to ONE clear sentence. No paragraphs. Address the user in second person ("Your partner might...").${intentContext}`
           },
           { role: "user", content: `${userName || "This person"}'s side of the story:\n\n${story}` }
         ],
