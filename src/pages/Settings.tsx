@@ -23,6 +23,12 @@ const Settings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const [isPremium, setIsPremium] = useState(false);
+
+  useEffect(() => {
+    if (user) checkPremiumStatus(user.id).then(setIsPremium);
+  }, [user]);
   const [slots, setSlots] = useState<SlotState[]>(
     DEFAULT_LABELS.map((l) => ({ image_url: null, label: l, loading: false }))
   );
