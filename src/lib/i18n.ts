@@ -329,7 +329,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.quick_settle': 'Resolución Rápida',
     'home.quick_desc': 'Resuelve lo pequeño — rápido y divertido',
     'home.real_talk': 'Hablemos en Serio',
-    'home.real_desc': 'Para cuando realmente importa',
+    'home.real_desc': 'Ley del hielo · distancia · reflexionar juntos',
     'home.opening': 'Abriendo...',
     'write.title': 'Tu Lado',
     'write.subtitle': 'Cuéntanos qué pasó',
