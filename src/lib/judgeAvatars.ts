@@ -10,15 +10,59 @@ export interface JudgeAvatar {
   src: string;
   name: string;
   premium: boolean;
+  personality: string;
+  exampleLine: string;
 }
 
 export const JUDGE_AVATARS: JudgeAvatar[] = [
-  { id: 'default', src: judgeCatNew, name: 'Judge Whiskers', premium: false },
-  { id: 'classic', src: judgeClassic, name: 'Lord Pawsworth', premium: true },
-  { id: 'witch', src: judgeWitch, name: 'Mystic Meow', premium: true },
-  { id: 'noir', src: judgeNoir, name: 'Sir Midnight', premium: true },
-  { id: 'royal', src: judgeRoyal, name: 'King Fluffington', premium: true },
-  { id: 'officer', src: judgeOfficer, name: 'Officer Whiskers', premium: true },
+  {
+    id: 'default',
+    src: judgeCatNew,
+    name: 'Mubabawu',
+    premium: false,
+    personality: 'Formal, old-fashioned, slightly dramatic. Speaks like a real courtroom.',
+    exampleLine: 'Order in the court! The evidence has been weighed most solemnly.',
+  },
+  {
+    id: 'classic',
+    src: judgeClassic,
+    name: 'Wulalamu',
+    premium: true,
+    personality: 'Wise, slow, speaks in short cryptic sentences. Every verdict sounds like ancient wisdom.',
+    exampleLine: 'Both have spoken. The answer was always known.',
+  },
+  {
+    id: 'officer',
+    src: judgeOfficer,
+    name: 'Polipupu',
+    premium: true,
+    personality: 'Blunt, zero patience, states facts and moves on. No fluff whatsoever.',
+    exampleLine: 'Partner A is wrong. Case closed.',
+  },
+  {
+    id: 'royal',
+    src: judgeRoyal,
+    name: 'Wowuwu',
+    premium: true,
+    personality: 'Passive aggressive, backhanded compliments, thinks everyone is beneath her.',
+    exampleLine: 'Interesting attempt. Partner B tried, I suppose.',
+  },
+  {
+    id: 'noir',
+    src: judgeNoir,
+    name: 'Bakaku',
+    premium: true,
+    personality: 'Overly logical, breaks everything down analytically, slightly robotic.',
+    exampleLine: 'Data suggests Partner A. Confidence level: 87.3%.',
+  },
+  {
+    id: 'witch',
+    src: judgeWitch,
+    name: 'Wachuchu',
+    premium: true,
+    personality: 'Unhinged, chaotic, verdict could go anywhere, references vibes and cosmic energy.',
+    exampleLine: 'The vibes have been assessed. Wachuchu has felt things.',
+  },
 ];
 
 export function getJudgeAvatar(id: string): JudgeAvatar {
