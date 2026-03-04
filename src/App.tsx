@@ -13,6 +13,7 @@ import CaseHistory from "./pages/CaseHistory";
 import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
 import MonthlyReport from "./pages/MonthlyReport";
+import Premium from "./pages/Premium";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();

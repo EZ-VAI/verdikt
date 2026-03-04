@@ -5,11 +5,13 @@ import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
+import JudgeUnlockSheet from '@/components/JudgeUnlockSheet';
 import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkPremiumStatus } from '@/lib/premium';
+import { JudgeAvatar } from '@/lib/judgeAvatars';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
@@ -25,6 +27,7 @@ const Settings = () => {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [isPremium, setIsPremium] = useState(false);
+  const [lockedJudge, setLockedJudge] = useState<JudgeAvatar | null>(null);
 
   useEffect(() => {
     if (user) checkPremiumStatus(user.id).then(setIsPremium);
@@ -88,7 +91,7 @@ const Settings = () => {
   };
 
   return (
-    <div className="min-h-screen pb-20" style={{ background: '#FFFBF5' }}>
+    <div className="min-h-screen pb-20 bg-background">
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div
@@ -98,7 +101,7 @@ const Settings = () => {
         >
           <button
             onClick={() => navigate('/')}
-            className="p-2 rounded-xl bg-white border border-border"
+            className="p-2 rounded-xl bg-card border border-border"
             style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
           >
             <ArrowLeft className="w-5 h-5 text-foreground" />
@@ -110,11 +113,37 @@ const Settings = () => {
           <JudgeCat size="sm" />
         </motion.div>
 
-        {/* Customize Reactions */}
+        {/* Judge Persona Picker */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
+          className="mb-8"
+        >
+          <div className="flex items-center gap-2 mb-1">
+            <h2 className="font-display text-base font-extrabold text-foreground">Judge Persona</h2>
+            <Crown className="w-4 h-4 text-accent" />
+          </div>
+          <p className="text-xs text-muted-foreground font-body mb-4">Pick who judges your case</p>
+          <JudgeAvatarPicker
+            isPremium={isPremium}
+            onLockedTap={(judge) => setLockedJudge(judge)}
+          />
+          {!isPremium && (
+            <button
+              onClick={() => navigate('/premium')}
+              className="mt-3 w-full text-center text-[11px] font-display font-bold text-primary hover:underline"
+            >
+              See all Premium features →
+            </button>
+          )}
+        </motion.div>
+
+        {/* Customize Reactions */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
         >
           <h2 className="font-display text-base font-extrabold text-foreground mb-1">{t('settings.reactions')}</h2>
           <p className="text-xs text-muted-foreground font-body mb-4">{t('settings.reactions_desc')}</p>
@@ -124,10 +153,10 @@ const Settings = () => {
               <div key={i} className="flex flex-col items-center gap-2">
                 <button
                   onClick={() => fileRefs.current[i]?.click()}
-                  className="relative w-full aspect-square rounded-2xl border border-dashed border-border flex flex-col items-center justify-center gap-1 bg-white hover:bg-muted/50 transition-colors overflow-hidden"
+                  className="relative w-full aspect-square rounded-2xl border border-dashed border-border flex flex-col items-center justify-center gap-1 bg-card hover:bg-muted/50 transition-colors overflow-hidden"
                 >
                   {slot.loading ? (
-                    <div className="w-6 h-6 border-2 border-side-a border-t-transparent rounded-full animate-spin" />
+                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                   ) : slot.image_url ? (
                     <>
                       <img
@@ -161,7 +190,7 @@ const Settings = () => {
                   value={slot.label}
                   onChange={(e) => handleLabelChange(i, e.target.value)}
                   placeholder={DEFAULT_LABELS[i]}
-                  className="w-full text-center text-[10px] font-display font-extrabold uppercase bg-transparent border-b border-border focus:border-side-a outline-none py-1 text-foreground placeholder:text-muted-foreground"
+                  className="w-full text-center text-[10px] font-display font-extrabold uppercase bg-transparent border-b border-border focus:border-primary outline-none py-1 text-foreground placeholder:text-muted-foreground"
                   maxLength={12}
                 />
               </div>
@@ -170,7 +199,7 @@ const Settings = () => {
 
           {/* Live preview */}
           <div
-            className="p-4 rounded-2xl bg-white"
+            className="p-4 rounded-2xl bg-card"
             style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
           >
             <p className="text-xs font-display font-extrabold mb-3 text-muted-foreground">{t('settings.preview')}</p>
@@ -178,10 +207,7 @@ const Settings = () => {
               {slots.map((slot, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
                   <div
-                    className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center bg-white"
-                    style={{
-                      border: '2px solid hsl(var(--border))',
-                    }}
+                    className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center bg-card border-2 border-border"
                   >
                     {slot.image_url ? (
                       <img src={slot.image_url} alt={slot.label} className="w-full h-full object-cover" />
@@ -197,25 +223,13 @@ const Settings = () => {
             </div>
           </div>
         </motion.div>
-
-        {/* Judge Persona Picker */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mt-8"
-        >
-          <div className="flex items-center gap-2 mb-1">
-            <h2 className="font-display text-base font-extrabold text-foreground">Judge Persona</h2>
-            <Crown className="w-4 h-4 text-amber-500" />
-          </div>
-          <p className="text-xs text-muted-foreground font-body mb-4">Pick who judges your case</p>
-          <JudgeAvatarPicker
-            isPremium={isPremium}
-            onLockedTap={() => toast({ title: 'Unlock Premium to pick your judge persona 🐱' })}
-          />
-        </motion.div>
       </div>
+
+      <JudgeUnlockSheet
+        open={!!lockedJudge}
+        onClose={() => setLockedJudge(null)}
+        judge={lockedJudge}
+      />
       <BottomNav />
     </div>
   );
