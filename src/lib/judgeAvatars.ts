@@ -73,6 +73,16 @@ export function getSavedJudgeId(): string {
   return localStorage.getItem('paw-judge-avatar') || 'default';
 }
 
+// Simple event emitter for reactive judge changes
+type Listener = (id: string) => void;
+const listeners = new Set<Listener>();
+
+export function onJudgeChange(cb: Listener) {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
 export function saveJudgeId(id: string) {
   localStorage.setItem('paw-judge-avatar', id);
+  listeners.forEach(cb => cb(id));
 }
