@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useTheme } from '@/contexts/ThemeContext';
-import judgeCatNew from '@/assets/judge-cat-new.png';
 import judgeSamoyed from '@/assets/judge-samoyed.jpg';
+import { getJudgeAvatar, getSavedJudgeId } from '@/lib/judgeAvatars';
 
 interface JudgeCatProps {
   size?: 'sm' | 'md' | 'lg';
@@ -16,7 +16,8 @@ const JudgeCat = ({ size = 'md', animate = true }: JudgeCatProps) => {
     lg: 'w-40 h-40',
   };
 
-  const img = theme === 'samoyed' ? judgeSamoyed : judgeCatNew;
+  const savedJudge = getJudgeAvatar(getSavedJudgeId());
+  const img = theme === 'samoyed' ? judgeSamoyed : savedJudge.src;
   const isSamoyed = theme === 'samoyed';
 
   return (

@@ -1,12 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, X } from 'lucide-react';
+import { ArrowLeft, Plus, X, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
+import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { checkPremiumStatus } from '@/lib/premium';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
@@ -20,6 +23,12 @@ const Settings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const [isPremium, setIsPremium] = useState(false);
+
+  useEffect(() => {
+    if (user) checkPremiumStatus(user.id).then(setIsPremium);
+  }, [user]);
   const [slots, setSlots] = useState<SlotState[]>(
     DEFAULT_LABELS.map((l) => ({ image_url: null, label: l, loading: false }))
   );
@@ -187,6 +196,24 @@ const Settings = () => {
               ))}
             </div>
           </div>
+        </motion.div>
+
+        {/* Judge Persona Picker */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mt-8"
+        >
+          <div className="flex items-center gap-2 mb-1">
+            <h2 className="font-display text-base font-extrabold text-foreground">Judge Persona</h2>
+            <Crown className="w-4 h-4 text-amber-500" />
+          </div>
+          <p className="text-xs text-muted-foreground font-body mb-4">Pick who judges your case</p>
+          <JudgeAvatarPicker
+            isPremium={isPremium}
+            onLockedTap={() => toast({ title: 'Unlock Premium to pick your judge persona 🐱' })}
+          />
         </motion.div>
       </div>
       <BottomNav />
