@@ -32,6 +32,19 @@ const Settings = () => {
   useEffect(() => {
     if (user) checkPremiumStatus(user.id).then(setIsPremium);
   }, [user]);
+
+  const togglePremium = async () => {
+    if (!user) return;
+    const newVal = !isPremium;
+    const { error } = await supabase
+      .from('profiles')
+      .update({ is_premium: newVal, premium_until: newVal ? '2099-12-31' : null })
+      .eq('id', user.id);
+    if (!error) {
+      setIsPremium(newVal);
+      toast({ title: newVal ? '🎉 Premium activated!' : 'Premium deactivated' });
+    }
+  };
   const [slots, setSlots] = useState<SlotState[]>(
     DEFAULT_LABELS.map((l) => ({ image_url: null, label: l, loading: false }))
   );
