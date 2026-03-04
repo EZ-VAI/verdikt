@@ -151,16 +151,19 @@ export async function submitFeedback(caseId: string, rating: number, suggestion?
 }
 
 export async function getAllCases(userId?: string) {
-  let query = supabase
+  if (userId) {
+    const { data, error } = await supabase
+      .from('cases')
+      .select('*')
+      .eq('user_id' as any, userId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+  const { data, error } = await supabase
     .from('cases')
     .select('*')
     .order('created_at', { ascending: false });
-
-  if (userId) {
-    query = query.eq('user_id' as any, userId);
-  }
-
-  const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }
