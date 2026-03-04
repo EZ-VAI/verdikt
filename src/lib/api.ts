@@ -76,8 +76,10 @@ export async function updateCaseTrueIntent(caseId: string, trueIntent: string) {
   if (error) throw error;
 }
 
-export async function requestJudgment(caseId: string) {
-  await supabase.from('cases').update({ status: 'judging' }).eq('id', caseId);
+export async function requestJudgment(caseId: string, judgeId?: string) {
+  const updateData: any = { status: 'judging' };
+  if (judgeId) updateData.judge_id = judgeId;
+  await supabase.from('cases').update(updateData).eq('id', caseId);
 
   const resp = await fetch(`${FUNCTIONS_URL}/judge`, {
     method: 'POST',
