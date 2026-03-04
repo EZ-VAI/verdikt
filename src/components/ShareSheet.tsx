@@ -45,6 +45,7 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
     { label: 'X', emoji: '𝕏', href: `https://x.com/intent/tweet?text=${encodedText}&url=${encodedUrl}` },
     { label: 'Facebook', emoji: '📘', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
     { label: 'Telegram', emoji: '✈️', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
+    { label: 'WeChat', emoji: '💚', href: `weixin://dl/moments` },
     { label: 'Email', emoji: '📧', href: `mailto:?subject=${encodedTitle}&body=${encodedText}%20${encodedUrl}` },
   ];
 
