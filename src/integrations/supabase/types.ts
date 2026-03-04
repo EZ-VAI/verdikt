@@ -54,6 +54,7 @@ export type Database = {
           explanation: string | null
           id: string
           invite_summary: string | null
+          judge_id: string | null
           mode: string
           other_half_perspective: string | null
           share_token: string
@@ -82,6 +83,7 @@ export type Database = {
           explanation?: string | null
           id?: string
           invite_summary?: string | null
+          judge_id?: string | null
           mode?: string
           other_half_perspective?: string | null
           share_token?: string
@@ -110,6 +112,7 @@ export type Database = {
           explanation?: string | null
           id?: string
           invite_summary?: string | null
+          judge_id?: string | null
           mode?: string
           other_half_perspective?: string | null
           share_token?: string
