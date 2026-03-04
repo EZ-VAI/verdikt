@@ -722,7 +722,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.quick_settle': '빠른 해결',
     'home.quick_desc': '사소한 것을 빠르고 재미있게',
     'home.real_talk': '진지한 대화',
-    'home.real_desc': '정말 중요할 때',
+    'home.real_desc': '냉전 중 · 장거리 · 함께 돌아보기',
     'home.opening': '여는 중...',
     'write.title': '당신의 입장',
     'write.subtitle': '무슨 일이 있었는지 알려주세요',
