@@ -591,7 +591,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.quick_settle': 'クイック解決',
     'home.quick_desc': '小さなことをサッと解決',
     'home.real_talk': '本気トーク',
-    'home.real_desc': '本当に大事なときに',
+    'home.real_desc': '冷戦中 · 遠距離 · 一緒に振り返る',
     'home.opening': '開いています...',
     'write.title': 'あなたの言い分',
     'write.subtitle': '何が起きたか教えてください',
