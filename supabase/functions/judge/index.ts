@@ -55,72 +55,82 @@ serve(async (req) => {
 
     const isQuick = caseData.mode === 'quick';
     const topicLine = caseData.topic ? `Topic: ${caseData.topic}\n\n` : '';
-    const storyContext = `${topicLine}${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}`;
+    const trueIntentLine = caseData.true_intent ? `\n\n[Private context - ${caseData.side_a_name}'s underlying need: "${caseData.true_intent}"]` : '';
+    const storyContext = `${topicLine}${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}${trueIntentLine}`;
 
-    let sideASummary = "";
-    let sideBSummary = "";
     let otherHalfPerspective = "";
+    let storyRecap = "";
+
+    // Step 1: Generate story recap (unified factual timeline)
+    try {
+      const args = await aiCall(LOVABLE_API_KEY,
+        [
+          {
+            role: "system",
+            content: `You are a neutral narrator. Given both sides of a couple's quarrel, create a unified factual recap that:
+- Presents ONLY the facts from both stories
+- Organizes events into a clear chronological storyline
+- Is objective — no judgment, no emotional language
+- Keeps only the most important details
+- Maximum 4-5 sentences total
+- Write in third person using their names
+- Must be complete sentences ending with periods
+- No bullet points, no headers — just a clean paragraph`
+          },
+          { role: "user", content: storyContext }
+        ],
+        [{
+          type: "function",
+          function: {
+            name: "generate_recap",
+            description: "Generate a unified factual recap of both stories",
+            parameters: {
+              type: "object",
+              properties: {
+                recap: { type: "string", description: "4-5 sentence factual recap paragraph" },
+              },
+              required: ["recap"],
+              additionalProperties: false,
+            }
+          }
+        }],
+        "generate_recap"
+      );
+      storyRecap = args.recap;
+    } catch (e) {
+      if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
+    }
 
     if (!isQuick) {
-      // Step 1: Summarize both stories (Real Talk only)
+      // Step 2: Partner perspective with true intent influence
       try {
+        const intentContext = caseData.true_intent
+          ? `\n\nIMPORTANT: Side A privately shared their true underlying need: "${caseData.true_intent}". Let this influence your understanding of what both partners might be feeling. Lean toward acknowledging this need.`
+          : '';
+
         const args = await aiCall(LOVABLE_API_KEY,
           [
-            { role: "system", content: `Summarize each person's side in a couple's quarrel.
+            {
+              role: "system",
+              content: `You are a calm relationship counselor. Write what each partner might truly be thinking and feeling, in short concise sentences.
 
 STRICT RULES:
-- side_a_summary: max 2 sentences, max 25 words total. Must end with a period.
-- side_b_summary: max 2 sentences, max 25 words total. Must end with a period.
-- Be neutral, factual, direct. No emojis. No dramatic language.
-- NEVER truncate mid-sentence. If you can't fit it, write fewer words.` },
-            { role: "user", content: storyContext }
-          ],
-          [{
-            type: "function",
-            function: {
-              name: "summarize_stories",
-              description: "Summarize both sides concisely",
-              parameters: {
-                type: "object",
-                properties: {
-                  side_a_summary: { type: "string", description: "Max 2 sentences, max 25 words total" },
-                  side_b_summary: { type: "string", description: "Max 2 sentences, max 25 words total" },
-                },
-                required: ["side_a_summary", "side_b_summary"],
-                additionalProperties: false,
-              }
-            }
-          }],
-          "summarize_stories"
-        );
-        sideASummary = args.side_a_summary;
-        sideBSummary = args.side_b_summary;
-      } catch (e) {
-        if ((e as Error).message === "RATE_LIMIT" || (e as Error).message === "CREDITS_DEPLETED") throw e;
-      }
-
-      // Step 2: Partner perspective (Real Talk only)
-      try {
-        const args = await aiCall(LOVABLE_API_KEY,
-          [
-            { role: "system", content: `You are a calm relationship counselor. Write what the other partner might be thinking.
-
-STRICT RULES:
-- Output EXACTLY 1 sentence, maximum 20 words.
-- The sentence must be complete — never truncate mid-word or mid-sentence.
+- Output 2-3 short sentences about what Partner A's other half might be thinking/feeling
 - Be calm, honest, empathetic. No emojis. No bullet points. No headers.
-- Write as a single plain sentence, not a list.` },
+- Write as plain sentences, concise and simple.
+- Maximum 30 words total.${intentContext}`
+            },
             { role: "user", content: storyContext }
           ],
           [{
             type: "function",
             function: {
               name: "other_half_perspective",
-              description: "Generate 1 sentence about what the partner might be thinking",
+              description: "Generate concise sentences about what the partner might be thinking/feeling",
               parameters: {
                 type: "object",
                 properties: {
-                  perspective: { type: "string", description: "Exactly 1 complete sentence, max 20 words" },
+                  perspective: { type: "string", description: "2-3 short concise sentences, max 30 words total" },
                 },
                 required: ["perspective"],
                 additionalProperties: false,
@@ -150,12 +160,13 @@ Your job:
 
 Be confident and understated.`;
 
-    const realTalkSystemPrompt = `You are Verdikt, a fair and direct AI judge for couple's quarrels.
+    const realTalkSystemPrompt = `You are Verdikt, a fair and direct AI judge for couple's quarrels. This is a post-event retrospection tool — help couples reflect on what happened, not fight about it.
 
 Rules for ALL text output:
 - Be dry, direct, and understated. Like a calm, smart friend being honest.
 - No emojis. No dramatic metaphors. No forced slang.
 - NEVER truncate mid-sentence. Every output must end with a complete sentence and a period.
+- Frame everything as reflection, not accusation. Help them see each other's point.
 
 Your job:
 1. Overall percentage split (must total 100)
@@ -206,8 +217,7 @@ State things plainly. Neither side is fully wrong.`;
     );
 
     const updateData = {
-      side_a_summary: sideASummary,
-      side_b_summary: sideBSummary,
+      story_recap: storyRecap,
       other_half_perspective: otherHalfPerspective,
       side_a_percentage: judgment.side_a_percentage,
       side_b_percentage: judgment.side_b_percentage,

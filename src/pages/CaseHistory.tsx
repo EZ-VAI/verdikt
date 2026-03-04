@@ -1,23 +1,30 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Clock, ChevronRight, Gavel, Loader2, ArrowLeft } from 'lucide-react';
+import { Clock, ChevronRight, Gavel, Loader2, ArrowLeft, LogIn } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import { getAllCases } from '@/lib/api';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const CaseHistory = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user, loading: authLoading } = useAuth();
   const [cases, setCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getAllCases().then((data) => {
+    if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    getAllCases(user.id).then((data) => {
       setCases(data);
       setLoading(false);
     });
-  }, []);
+  }, [user, authLoading]);
 
   const statusLabel = (status: string) => {
     switch (status) {
@@ -29,20 +36,43 @@ const CaseHistory = () => {
     }
   };
 
+  // Not logged in
+  if (!authLoading && !user) {
+    return (
+      <div className="min-h-screen pb-20" style={{ background: '#FFFBF5' }}>
+        <div className="max-w-md mx-auto px-4 pt-6 pb-8">
+          <motion.div className="flex items-center gap-3 mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+            <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-white border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
+              <ArrowLeft className="w-5 h-5 text-foreground" />
+            </button>
+            <div>
+              <h1 className="font-display text-xl font-extrabold text-foreground">{t('history.title')}</h1>
+              <p className="text-xs text-muted-foreground font-body">{t('history.subtitle')}</p>
+            </div>
+          </motion.div>
+
+          <motion.div className="text-center py-16 space-y-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <LogIn className="w-10 h-10 mx-auto" style={{ color: '#FF416C' }} />
+            <p className="text-sm text-muted-foreground font-body">{t('history.login_required')}</p>
+            <button
+              onClick={() => navigate('/auth')}
+              className="px-8 py-3 rounded-full text-white font-bold text-sm"
+              style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
+            >
+              {t('auth.login')}
+            </button>
+          </motion.div>
+        </div>
+        <BottomNav />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen pb-20" style={{ background: '#FFFBF5' }}>
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
-        {/* Header */}
-        <motion.div
-          className="flex items-center gap-3 mb-6"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <button
-            onClick={() => navigate('/')}
-            className="p-2 rounded-xl bg-white border border-border"
-            style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
-          >
+        <motion.div className="flex items-center gap-3 mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+          <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-white border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
             <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div>
@@ -51,18 +81,14 @@ const CaseHistory = () => {
           </div>
         </motion.div>
 
-        {loading ? (
+        {loading || authLoading ? (
           <div className="flex justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-side-a" />
           </div>
         ) : cases.length === 0 ? (
           <motion.div className="text-center py-12" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <p className="text-sm text-muted-foreground font-body mb-4">{t('history.empty')}</p>
-            <button
-              onClick={() => navigate('/')}
-              className="px-6 py-3 rounded-full text-white font-body font-extrabold text-sm"
-              style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
-            >
+            <button onClick={() => navigate('/')} className="px-6 py-3 rounded-full text-white font-body font-extrabold text-sm" style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}>
               {t('history.start')}
             </button>
           </motion.div>
@@ -89,14 +115,9 @@ const CaseHistory = () => {
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
 
-                  {c.side_a_summary && (
-                    <p className="text-xs font-body text-muted-foreground line-clamp-1 mb-1">
-                      <span className="text-side-a font-bold">{c.side_a_name}:</span> {c.side_a_summary}
-                    </p>
-                  )}
-                  {c.side_b_summary && (
-                    <p className="text-xs font-body text-muted-foreground line-clamp-1 mb-2">
-                      <span className="text-side-b font-bold">{c.side_b_name}:</span> {c.side_b_summary}
+                  {c.invite_summary && (
+                    <p className="text-xs font-body text-muted-foreground mb-2 italic">
+                      Re: {c.invite_summary}
                     </p>
                   )}
 

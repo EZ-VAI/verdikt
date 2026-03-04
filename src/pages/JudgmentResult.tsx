@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft } from 'lucide-react';
+import { Loader2, Gavel, ArrowLeft, Lock, Eye } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
@@ -91,6 +91,7 @@ const JudgmentResult = () => {
   const [loading, setLoading] = useState(true);
   const [judging, setJudging] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showPartnerFeelings, setShowPartnerFeelings] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -340,6 +341,18 @@ const JudgmentResult = () => {
               <FeedbackForm caseId={caseData.id} />
             </ScrollReveal>
 
+            {/* === Story Recap === */}
+            {(caseData as any)?.story_recap && (
+              <ScrollReveal delay={0.1}>
+                <div style={cardStyle}>
+                  <p style={sectionTitle} className="mb-2">{t('result.story_recap')}</p>
+                  <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.7, fontFamily: 'Nunito, sans-serif' }}>
+                    {(caseData as any).story_recap}
+                  </p>
+                </div>
+              </ScrollReveal>
+            )}
+
             {/* === The Take — pill cards === */}
             {caseData.explanation && (
               <ScrollReveal delay={0.1}>
@@ -389,36 +402,58 @@ const JudgmentResult = () => {
               </ScrollReveal>
             )}
 
-            {/* === Partner thinking paragraph === */}
+            {/* === What your partner thinks & feels (collapsible) === */}
             {caseData.other_half_perspective && (
               <ScrollReveal delay={0.1}>
                 <div style={cardStyle}>
-                  <p style={sectionTitle} className="mb-2">{t('result.partner_thinking')}</p>
-                  <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                    {trimWords(caseData.other_half_perspective, 20)}
-                  </p>
+                  <button
+                    onClick={() => setShowPartnerFeelings(!showPartnerFeelings)}
+                    className="w-full flex items-center justify-between"
+                  >
+                    <p style={sectionTitle}>{t('result.partner_feels')}</p>
+                    <Eye className="w-4 h-4" style={{ color: SIDE_A_COLOR }} />
+                  </button>
+                  {showPartnerFeelings && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      className="mt-3"
+                      style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}
+                    >
+                      {trimWords(caseData.other_half_perspective, 30)}
+                    </motion.p>
+                  )}
                 </div>
               </ScrollReveal>
             )}
 
-            {/* === Summaries (real talk only) === */}
-            {!isQuick && (caseData.side_a_summary || caseData.side_b_summary) && (
-              <ScrollReveal delay={0.1}>
-                <div className="grid grid-cols-2" style={{ gap: '12px' }}>
-                  {[
-                    { label: caseData.side_a_name, summary: caseData.side_a_summary, color: SIDE_A_COLOR },
-                    { label: caseData.side_b_name, summary: caseData.side_b_summary, color: SIDE_B_COLOR },
-                  ].map(({ label, summary, color }) => (
-                    <div key={label} style={cardStyle}>
-                      <p className="text-xs font-bold mb-1" style={{ color }}>{label}</p>
-                      <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                        {trimWords(summary, 25)}
-                      </p>
-                    </div>
-                  ))}
+            {/* === Premium: See full submitted content (teaser) === */}
+            <ScrollReveal delay={0.1}>
+              <div
+                style={{
+                  ...cardStyle,
+                  background: 'linear-gradient(135deg, #f8f4ff, #fff5f5)',
+                  border: '1px dashed #d4c4f0',
+                }}
+                className="relative overflow-hidden"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Lock className="w-4 h-4" style={{ color: SIDE_B_COLOR }} />
+                  <p style={{ ...sectionTitle, color: SIDE_B_COLOR }}>{t('result.full_stories')}</p>
                 </div>
-              </ScrollReveal>
-            )}
+                <p style={{ fontSize: '13px', color: '#999', lineHeight: 1.5, fontFamily: 'Nunito, sans-serif' }}>
+                  {t('result.full_stories_desc')}
+                </p>
+                <div className="mt-3 flex justify-center">
+                  <span
+                    className="px-4 py-2 rounded-full text-xs font-bold"
+                    style={{ background: 'linear-gradient(135deg, #9B7FE8, #7C5FC4)', color: 'white' }}
+                  >
+                    {t('result.coming_soon')}
+                  </span>
+                </div>
+              </div>
+            </ScrollReveal>
 
             {/* === Advice card === */}
             {caseData.advice && (

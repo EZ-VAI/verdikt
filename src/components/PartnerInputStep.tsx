@@ -24,6 +24,7 @@ interface PartnerInputStepProps {
   partnerAvatar: number;
   onPartnerAvatarChange: (id: number) => void;
   mode?: 'quick' | 'real_talk';
+  shareText?: string;
 }
 
 const PartnerInputStep = ({
@@ -35,6 +36,7 @@ const PartnerInputStep = ({
   partnerAvatar,
   onPartnerAvatarChange,
   mode = 'real_talk',
+  shareText,
 }: PartnerInputStepProps) => {
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
@@ -46,7 +48,7 @@ const PartnerInputStep = ({
   const isQuick = mode === 'quick';
   const minChars = isQuick ? 1 : 80;
 
-  const shareText = isQuick ? t('partner.share_text_quick') : t('partner.share_text');
+  const resolvedShareText = shareText || (isQuick ? t('partner.share_text_quick') : t('partner.share_text'));
 
   const handleReviewStory = async () => {
     if (!partnerStory.trim()) return;
@@ -112,7 +114,7 @@ const PartnerInputStep = ({
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
             <p className="text-sm font-bold mb-3">{t('partner.send_to')}</p>
-            <ShareSheet shareLink={shareLink} text={shareText} />
+            <ShareSheet shareLink={shareLink} text={resolvedShareText} />
           </div>
           <button
             onClick={() => setCurrentMode('choose')}
