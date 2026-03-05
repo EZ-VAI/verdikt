@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
-
+import LanguagePicker from '@/components/LanguagePicker';
 interface OnboardingScreenProps {
   onDismiss: () => void;
 }
