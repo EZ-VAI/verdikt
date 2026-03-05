@@ -132,14 +132,23 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           />
 
           {/* Cat scales up and fades */}
-          <motion.img
-            src={judgeDefault}
-            alt="Mubabawu"
-            className="w-[200px] h-[200px] object-contain"
+          <motion.div
+            className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
+            style={{ background: '#FFFBF5' }}
             initial={{ scale: 1, opacity: 1 }}
             animate={{ scale: 1.15, opacity: 0 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-          />
+          >
+            <video
+              src={mubabawuIdle}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{ mixBlendMode: 'multiply' }}
+            />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
