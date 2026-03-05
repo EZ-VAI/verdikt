@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguagePicker from '@/components/LanguagePicker';
 
@@ -22,7 +22,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
       {!exiting ? (
         <motion.div
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6"
-          style={{ background: '#fff0d9' }}
+          style={{ background: '#FFF5E4' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -37,14 +37,23 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             <LanguagePicker />
           </motion.div>
 
-          <motion.img
-            src={judgeDefault}
-            alt="Mubabawu the Judge Cat"
-            className="w-[200px] h-[200px] object-contain mb-8"
+          <motion.div
+            className="w-[220px] h-[220px] overflow-hidden rounded-[32px] mb-8"
+            style={{ background: '#FFFBF5' }}
             initial={{ opacity: 0, scale: 0.5, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
-          />
+          >
+            <video
+              src={mubabawuIdle}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{ mixBlendMode: 'multiply' }}
+            />
+          </motion.div>
 
           <motion.h1
             className="text-center mb-3"
@@ -106,7 +115,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
       ) : (
         <motion.div
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center"
-          style={{ background: '#fff0d9' }}
+          style={{ background: '#FFF5E4' }}
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.8, ease: 'easeInOut', delay: 0.15 }}
@@ -123,14 +132,23 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           />
 
           {/* Cat scales up and fades */}
-          <motion.img
-            src={judgeDefault}
-            alt="Mubabawu"
-            className="w-[200px] h-[200px] object-contain"
+          <motion.div
+            className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
+            style={{ background: '#FFFBF5' }}
             initial={{ scale: 1, opacity: 1 }}
             animate={{ scale: 1.15, opacity: 0 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
-          />
+          >
+            <video
+              src={mubabawuIdle}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{ mixBlendMode: 'multiply' }}
+            />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
