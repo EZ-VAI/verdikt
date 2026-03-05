@@ -44,20 +44,9 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
           >
-            <video
+            <AutoPlayVideo
               src={mubabawuIdle}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              controlsList="nodownload nofullscreen noremoteplayback"
-              controls={false}
-              onLoadedData={(e) => {
-                void e.currentTarget.play().catch(() => {});
-              }}
-              className="autoplay-video w-full h-full object-cover pointer-events-none"
+              className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
