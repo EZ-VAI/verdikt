@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { checkPremiumStatus } from '@/lib/premium';
+import { checkPremiumStatus, getPremiumTestOverride, setPremiumTestOverride } from '@/lib/premium';
 import { JudgeAvatar } from '@/lib/judgeAvatars';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
