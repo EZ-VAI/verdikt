@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import BottomNav from '@/components/BottomNav';
 import { getJudgeAvatar } from '@/lib/judgeAvatars';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const FEATURES = [
   { icon: '⚖️', title: 'Unlimited Quick Settle and Real Talk', desc: 'No daily caps. Argue freely.' },
@@ -19,6 +20,7 @@ const FEATURES = [
 
 const Premium = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const wachuchu = getJudgeAvatar('witch');
 
   return (
@@ -52,7 +54,7 @@ const Premium = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              The full bench. Yours.
+              {t('premium.headline')}
             </motion.h1>
 
             <motion.p
@@ -61,7 +63,7 @@ const Premium = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.3 }}
             >
-              $4.99 / month — one of you pays, both of you get it
+              {t('premium.price')}
             </motion.p>
           </div>
         </div>
@@ -92,14 +94,13 @@ const Premium = () => {
             className="w-full h-14 rounded-2xl font-display font-extrabold text-base text-primary-foreground border-0"
             style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
             onClick={() => {
-              // Stripe integration placeholder
               navigate('/settings');
             }}
           >
-            Unlock Premium
+            {t('premium.unlock')}
           </Button>
           <p className="text-center text-[11px] text-muted-foreground font-body mt-3">
-            Cancel anytime. No drama. (Unlike your arguments.)
+            {t('premium.cancel')}
           </p>
         </div>
       </div>
