@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import judgeCatNew from '@/assets/judge-cat-new.png';
+import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguagePicker from '@/components/LanguagePicker';
 
@@ -22,7 +22,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
       {!exiting ? (
         <motion.div
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6"
-          style={{ background: '#FFFBF5' }}
+          style={{ background: '#fff0d9' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -38,7 +38,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           </motion.div>
 
           <motion.img
-            src={judgeCatNew}
+            src={judgeDefault}
             alt="Mubabawu the Judge Cat"
             className="w-[200px] h-[200px] object-contain mb-8"
             initial={{ opacity: 0, scale: 0.5, y: 30 }}
@@ -106,7 +106,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
       ) : (
         <motion.div
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center"
-          style={{ background: '#FFFBF5' }}
+          style={{ background: '#fff0d9' }}
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.8, ease: 'easeInOut', delay: 0.15 }}
@@ -124,7 +124,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
 
           {/* Cat scales up and fades */}
           <motion.img
-            src={judgeCatNew}
+            src={judgeDefault}
             alt="Mubabawu"
             className="w-[200px] h-[200px] object-contain"
             initial={{ scale: 1, opacity: 1 }}
