@@ -228,8 +228,8 @@ STRICT RULES:
           parameters: {
             type: "object",
             properties: {
-              side_a_percentage: { type: "number" },
-              side_b_percentage: { type: "number" },
+              side_a_percentage: { type: "number", description: "How RIGHT side A is (0-100). Higher = more right." },
+              side_b_percentage: { type: "number", description: "How RIGHT side B is (0-100). Higher = more right." },
               explanation: { type: "string", description: "Exactly 3 short sentences separated by newlines, each max 15 words" },
               advice: { type: "string", description: "Exactly 1 casual sentence, max 20 words" },
               category_scores: {
