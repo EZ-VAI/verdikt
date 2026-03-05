@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import judgeCatNew from '@/assets/judge-cat-new.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import Confetti from '@/components/Confetti';
+import LanguagePicker from '@/components/LanguagePicker';
 
 interface OnboardingScreenProps {
   onDismiss: () => void;
@@ -32,6 +33,15 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           <Confetti color="#FFD700" count={15} duration={1.5} />
         </>
       )}
+
+      <motion.div
+        className="absolute top-12 right-4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+      >
+        <LanguagePicker />
+      </motion.div>
 
       <motion.img
         src={judgeCatNew}
