@@ -223,7 +223,7 @@ const JudgmentResult = () => {
               {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
             </p>
           </div>
-          <JudgeCat size="sm" />
+          <JudgeCat size="sm" verdictMood={judgeMood} />
         </motion.div>
 
         {!bothSubmitted && (
