@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { getAvatar } from '@/lib/catAvatars';
 import { Loader2 } from 'lucide-react';
+import mubabawuThinking from '@/assets/mubabawu_thinking.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface CatFightAnimationProps {
