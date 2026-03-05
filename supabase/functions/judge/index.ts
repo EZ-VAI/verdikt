@@ -76,7 +76,7 @@ Rules:
 - No emojis. No dramatic metaphors.
 
 Your job:
-1. Overall percentage split (must total 100) — be decisive, not 50/50
+1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
 3. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
 4. No category scores needed — return empty array`;
@@ -91,10 +91,10 @@ Rules for ALL text output:
 - NEVER truncate mid-sentence. Every output must end with a complete sentence and a period.
 
 Your job:
-1. Overall percentage split (must total 100)
+1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.
 3. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
-4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words).`;
+4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).`;
 }
 
 serve(async (req) => {
@@ -228,8 +228,8 @@ STRICT RULES:
           parameters: {
             type: "object",
             properties: {
-              side_a_percentage: { type: "number" },
-              side_b_percentage: { type: "number" },
+              side_a_percentage: { type: "number", description: "How RIGHT side A is (0-100). Higher = more right." },
+              side_b_percentage: { type: "number", description: "How RIGHT side B is (0-100). Higher = more right." },
               explanation: { type: "string", description: "Exactly 3 short sentences separated by newlines, each max 15 words" },
               advice: { type: "string", description: "Exactly 1 casual sentence, max 20 words" },
               category_scores: {
