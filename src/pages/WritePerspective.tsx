@@ -409,6 +409,14 @@ const WritePerspective = () => {
               </div>
             )}
 
+            <ShortInputWarning
+              show={showShortWarning}
+              onContinue={() => {
+                setShowShortWarning(false);
+                handleSubmit();
+              }}
+            />
+
             <button
               onClick={handleSubmit}
               disabled={submitting || !story.trim() || story.trim().length < minChars}
