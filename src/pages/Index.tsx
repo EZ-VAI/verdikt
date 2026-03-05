@@ -18,6 +18,7 @@ const ONBOARDING_KEY = 'verdikt-onboarding-seen';
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const [limitModal, setLimitModal] = useState<{ open: boolean; reason: 'quick_limit' | 'real_talk_limit' }>({ open: false, reason: 'quick_limit' });
+  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
