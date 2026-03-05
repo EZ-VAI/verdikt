@@ -11,6 +11,7 @@ import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
 import ContentSafetyScreen from '@/components/ContentSafetyScreen';
+import ShortInputWarning from '@/components/ShortInputWarning';
 import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
