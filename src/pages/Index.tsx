@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useAnimation } from 'framer-motion';
+import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
+import OnboardingScreen from '@/components/OnboardingScreen';
 import { createCase } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
 import judgeCatNew from '@/assets/judge-cat-new.png';
@@ -12,9 +13,12 @@ import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 
+const ONBOARDING_KEY = 'verdikt-onboarding-seen';
+
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const [limitModal, setLimitModal] = useState<{ open: boolean; reason: 'quick_limit' | 'real_talk_limit' }>({ open: false, reason: 'quick_limit' });
+  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -59,8 +63,16 @@ const Index = () => {
     boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
   };
 
+  const handleDismissOnboarding = () => {
+    localStorage.setItem(ONBOARDING_KEY, 'true');
+    setShowOnboarding(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <AnimatePresence>
+        {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
+      </AnimatePresence>
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>

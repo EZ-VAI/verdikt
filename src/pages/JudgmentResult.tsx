@@ -10,6 +10,7 @@ import CatFightAnimation from '@/components/CatFightAnimation';
 import FeedbackForm from '@/components/FeedbackForm';
 import Confetti from '@/components/Confetti';
 import BottomNav from '@/components/BottomNav';
+import VerdictShareCard from '@/components/VerdictShareCard';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -92,6 +93,7 @@ const JudgmentResult = () => {
   const [judging, setJudging] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showPartnerFeelings, setShowPartnerFeelings] = useState(false);
+  const [showShareCard, setShowShareCard] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -132,16 +134,8 @@ const JudgmentResult = () => {
     }
   };
 
-  const handleShare = async () => {
-    const link = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Verdikt', text: `the cat has decided. ${link}`, url: link });
-      } catch { /* cancelled */ }
-    } else {
-      navigator.clipboard.writeText(link);
-      toast({ title: '🔗 Link copied!' });
-    }
+  const handleShare = () => {
+    setShowShareCard(true);
   };
 
   if (loading) {
@@ -174,6 +168,7 @@ const JudgmentResult = () => {
   return (
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
+      <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
