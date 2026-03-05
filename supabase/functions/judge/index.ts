@@ -255,11 +255,23 @@ STRICT RULES:
       "deliver_judgment"
     );
 
+    // Normalize percentages to always total 100
+    let sideA = Math.round(judgment.side_a_percentage);
+    let sideB = Math.round(judgment.side_b_percentage);
+    const total = sideA + sideB;
+    if (total !== 100 && total > 0) {
+      sideA = Math.round((sideA / total) * 100);
+      sideB = 100 - sideA;
+    } else if (total === 0) {
+      sideA = 50;
+      sideB = 50;
+    }
+
     const updateData = {
       story_recap: storyRecap,
       other_half_perspective: otherHalfPerspective,
-      side_a_percentage: judgment.side_a_percentage,
-      side_b_percentage: judgment.side_b_percentage,
+      side_a_percentage: sideA,
+      side_b_percentage: sideB,
       explanation: judgment.explanation,
       advice: judgment.advice,
       category_scores: judgment.category_scores,
