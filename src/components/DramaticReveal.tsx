@@ -14,7 +14,7 @@ interface DramaticRevealProps {
 const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
   const { lang } = useLanguage();
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
-  const judgeAvatar = getJudgeAvatar(getSavedJudgeId());
+  
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，都给我坐下。' : 'Both of you. Sit down.')
