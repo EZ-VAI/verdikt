@@ -126,6 +126,13 @@ const WritePerspective = () => {
       return;
     }
 
+    // Short input warning for stories under 20 chars
+    if (story.trim().length < 20 && !showShortWarning) {
+      setShowShortWarning(true);
+      return;
+    }
+    setShowShortWarning(false);
+
     // For Real Talk mode, show the "what I really want" step first
     if (!isQuick && step === 'write') {
       setStep('intent');
