@@ -88,7 +88,7 @@ const Index = () => {
               playsInline
               className="w-full h-full object-cover"
               style={{ mixBlendMode: 'multiply' }}
-              animate={gavelControls}
+              
             />
           </motion.div>
         </motion.div>
