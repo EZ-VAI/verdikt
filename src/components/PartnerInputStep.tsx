@@ -186,7 +186,7 @@ const PartnerInputStep = ({
                 </p>
               )}
             </div>
-            <p className="text-xs font-body" style={{ color: '#999999', fontSize: '12px' }}>Best for everyday disagreements.</p>
+            <p className="text-xs font-body" style={{ color: '#999999', fontSize: '12px' }}>{t('write.helper')}</p>
           </div>
 
           <button
