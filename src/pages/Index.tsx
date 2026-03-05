@@ -96,7 +96,7 @@ const Index = () => {
               loop
               muted
               playsInline
-              className="w-full h-full object-cover mix-blend-multiply"
+              className="w-[110%] h-[110%] object-cover mix-blend-multiply -ml-[5%] -mt-[5%]"
               animate={gavelControls}
             />
           </motion.div>
