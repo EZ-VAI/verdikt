@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import mubabawuThinking from '@/assets/mubabawu_thinking-2.mp4';
+import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
   loserName: string;

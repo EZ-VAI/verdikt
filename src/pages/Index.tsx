@@ -5,7 +5,7 @@ import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
-import { createCase } from '@/lib/api';
+import AutoPlayVideo from '@/components/AutoPlayVideo';
 import { canUseMode, incrementUsage } from '@/lib/premium';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
