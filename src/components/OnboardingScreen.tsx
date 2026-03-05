@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import judgeCatNew from '@/assets/judge-cat-new.png';
+import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguagePicker from '@/components/LanguagePicker';
 
