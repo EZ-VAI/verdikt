@@ -9,6 +9,7 @@ import CatReactionPicker from '@/components/CatReactionPicker';
 import CatFightAnimation from '@/components/CatFightAnimation';
 import FeedbackForm from '@/components/FeedbackForm';
 import Confetti from '@/components/Confetti';
+import DramaticReveal from '@/components/DramaticReveal';
 import BottomNav from '@/components/BottomNav';
 import VerdictShareCard from '@/components/VerdictShareCard';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
