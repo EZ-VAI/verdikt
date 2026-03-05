@@ -98,6 +98,7 @@ const JudgmentResult = () => {
   const [showShareCard, setShowShareCard] = useState(false);
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
+  const [showStamp, setShowStamp] = useState(false);
 
   useEffect(() => {
     if (!token) return;
