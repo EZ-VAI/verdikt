@@ -85,6 +85,7 @@ const Index = () => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
+              posterSrc={mubabawuPoster}
               fallbackSrc={judgeDefault}
               fallbackAlt="Mascot idle fallback"
               className="w-full h-full object-cover pointer-events-none"
