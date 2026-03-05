@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 interface AutoPlayVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
   fallbackSrc?: string;
   fallbackAlt?: string;
+  posterSrc?: string;
 }
 
 const AutoPlayVideo = ({
@@ -11,6 +12,7 @@ const AutoPlayVideo = ({
   onLoadedData,
   fallbackSrc,
   fallbackAlt = 'Animated mascot',
+  posterSrc,
   ...props
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -102,6 +104,7 @@ const AutoPlayVideo = ({
         muted
         playsInline
         preload="auto"
+        poster={posterSrc}
         controls={false}
         disablePictureInPicture
         controlsList="nodownload nofullscreen noremoteplayback"

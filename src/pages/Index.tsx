@@ -10,6 +10,7 @@ import { createCase } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -84,6 +85,7 @@ const Index = () => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
+              posterSrc={mubabawuPoster}
               fallbackSrc={judgeDefault}
               fallbackAlt="Mascot idle fallback"
               className="w-full h-full object-cover pointer-events-none"
