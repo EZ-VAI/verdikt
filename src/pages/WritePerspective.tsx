@@ -248,6 +248,10 @@ const WritePerspective = () => {
     );
   }
 
+  if (showSafetyScreen) {
+    return <ContentSafetyScreen />;
+  }
+
   const allSteps: Step[] = isQuick
     ? ['topic', 'avatar', 'write', 'partner']
     : ['avatar', 'write', 'intent', 'review', 'partner'];
