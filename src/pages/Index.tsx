@@ -22,17 +22,6 @@ const Index = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
-  const gavelControls = useAnimation();
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      gavelControls.start({
-        rotate: [0, -15, 0],
-        transition: { duration: 0.3, ease: 'easeInOut' },
-      });
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [gavelControls]);
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     // Check usage limits if logged in
