@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import mubabawuThinking from '@/assets/mubabawu_thinking-2.mp4';
 import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
