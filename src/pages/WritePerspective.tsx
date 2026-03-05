@@ -51,6 +51,7 @@ const WritePerspective = () => {
   const [partnerName, setPartnerName] = useState('');
   const [inviteSummary, setInviteSummary] = useState('');
   const [showSafetyScreen, setShowSafetyScreen] = useState(false);
+  const [showShortWarning, setShowShortWarning] = useState(false);
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
