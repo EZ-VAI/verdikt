@@ -12,6 +12,7 @@ const AutoPlayVideo = ({
   onLoadedData,
   fallbackSrc,
   fallbackAlt = 'Animated mascot',
+  posterSrc,
   ...props
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
