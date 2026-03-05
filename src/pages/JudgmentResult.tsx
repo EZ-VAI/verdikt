@@ -12,6 +12,7 @@ import Confetti from '@/components/Confetti';
 import DramaticReveal from '@/components/DramaticReveal';
 import BottomNav from '@/components/BottomNav';
 import VerdictShareCard from '@/components/VerdictShareCard';
+import CaseClosedStamp from '@/components/CaseClosedStamp';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -97,6 +98,7 @@ const JudgmentResult = () => {
   const [showShareCard, setShowShareCard] = useState(false);
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
+  const [showStamp, setShowStamp] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -139,6 +141,7 @@ const JudgmentResult = () => {
 
   const handleShare = () => {
     setShowShareCard(true);
+    setShowStamp(true);
   };
 
   if (loading) {
@@ -153,10 +156,20 @@ const JudgmentResult = () => {
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
 
-  const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
+  const sideAPercent = caseData?.side_a_percentage || 0;
+  const sideBPercent = caseData?.side_b_percentage || 0;
+  const sideAWins = sideAPercent >= sideBPercent;
   const winnerName = sideAWins ? caseData?.side_a_name : caseData?.side_b_name;
   const winnerAvatar = sideAWins ? (caseData?.side_a_avatar || 0) : (caseData?.side_b_avatar || 0);
   const winnerColor = sideAWins ? SIDE_A_COLOR : SIDE_B_COLOR;
+  const winnerPercent = Math.max(sideAPercent, sideBPercent);
+
+  // Judge mood based on verdict margin
+  const judgeMood: 'landslide' | 'close' | 'tie' | null = !isJudged ? null
+    : sideAPercent === sideBPercent ? 'tie'
+    : winnerPercent >= 75 ? 'landslide'
+    : winnerPercent <= 55 ? 'close'
+    : null;
 
   /** Guess pill dot color from sentence content */
   const getPillDotColor = (sentence: string) => {
@@ -172,6 +185,7 @@ const JudgmentResult = () => {
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
+      <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />
 
       {showReveal && caseData?.status === 'judged' && (
         <DramaticReveal
@@ -209,7 +223,7 @@ const JudgmentResult = () => {
               {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
             </p>
           </div>
-          <JudgeCat size="sm" />
+          <JudgeCat size="sm" verdictMood={judgeMood} />
         </motion.div>
 
         {!bothSubmitted && (

@@ -3,13 +3,18 @@ import { motion } from 'framer-motion';
 import { useTheme } from '@/contexts/ThemeContext';
 import judgeSamoyed from '@/assets/judge-samoyed.jpg';
 import { getJudgeAvatar, getSavedJudgeId, onJudgeChange } from '@/lib/judgeAvatars';
+import catSmug from '@/assets/cats/cat-smug.png';
+import catTeary from '@/assets/cats/cat-teary.png';
+import catLoading from '@/assets/cats/cat-loading.png';
 
 interface JudgeCatProps {
   size?: 'sm' | 'md' | 'lg';
   animate?: boolean;
+  /** Override expression based on verdict margin */
+  verdictMood?: 'landslide' | 'close' | 'tie' | null;
 }
 
-const JudgeCat = ({ size = 'md', animate = true }: JudgeCatProps) => {
+const JudgeCat = ({ size = 'md', animate = true, verdictMood = null }: JudgeCatProps) => {
   const { theme } = useTheme();
   const [judgeId, setJudgeId] = useState(getSavedJudgeId);
 
@@ -22,8 +27,21 @@ const JudgeCat = ({ size = 'md', animate = true }: JudgeCatProps) => {
   };
 
   const savedJudge = getJudgeAvatar(judgeId);
-  const img = theme === 'samoyed' ? judgeSamoyed : savedJudge.src;
   const isSamoyed = theme === 'samoyed';
+
+  // Determine image based on mood override
+  let img: string;
+  if (isSamoyed) {
+    img = judgeSamoyed;
+  } else if (verdictMood === 'landslide') {
+    img = catSmug;   // smug, slightly judgy
+  } else if (verdictMood === 'close') {
+    img = catTeary;  // unsure, slightly apologetic
+  } else if (verdictMood === 'tie') {
+    img = catLoading; // exhausted
+  } else {
+    img = savedJudge.src;
+  }
 
   return (
     <motion.div

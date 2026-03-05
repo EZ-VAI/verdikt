@@ -11,6 +11,7 @@ import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
 import ContentSafetyScreen from '@/components/ContentSafetyScreen';
+import ShortInputWarning from '@/components/ShortInputWarning';
 import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
@@ -50,6 +51,7 @@ const WritePerspective = () => {
   const [partnerName, setPartnerName] = useState('');
   const [inviteSummary, setInviteSummary] = useState('');
   const [showSafetyScreen, setShowSafetyScreen] = useState(false);
+  const [showShortWarning, setShowShortWarning] = useState(false);
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
@@ -123,6 +125,13 @@ const WritePerspective = () => {
       setShowSafetyScreen(true);
       return;
     }
+
+    // Short input warning for stories under 20 chars
+    if (story.trim().length < 20 && !showShortWarning) {
+      setShowShortWarning(true);
+      return;
+    }
+    setShowShortWarning(false);
 
     // For Real Talk mode, show the "what I really want" step first
     if (!isQuick && step === 'write') {
@@ -399,6 +408,14 @@ const WritePerspective = () => {
                 {t('write.thinking')}
               </div>
             )}
+
+            <ShortInputWarning
+              show={showShortWarning}
+              onContinue={() => {
+                setShowShortWarning(false);
+                handleSubmit();
+              }}
+            />
 
             <button
               onClick={handleSubmit}
