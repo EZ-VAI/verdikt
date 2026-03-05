@@ -588,6 +588,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.advice': 'Conseil',
     'result.tap_why': 'touchez pour savoir pourquoi',
     'result.wins': 'gagne cette fois.',
+    'result.you_tied': 'Égalité.',
     'result.show_them': 'Montrez-leur.',
     'result.the_take': "L'Analyse",
     'result.story_label': ' — son histoire',
