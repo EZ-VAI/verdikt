@@ -29,15 +29,15 @@ const JudgeCat = ({ size = 'md', animate = true, verdictMood = null }: JudgeCatP
   const savedJudge = getJudgeAvatar(judgeId);
   const isSamoyed = theme === 'samoyed';
 
-  // Determine image based on mood override
+  // Determine image based on mood override (never apply mood variants to header-sized avatar)
   let img: string;
   if (isSamoyed) {
     img = judgeSamoyed;
-  } else if (verdictMood === 'landslide') {
+  } else if (size !== 'sm' && verdictMood === 'landslide') {
     img = catSmug;   // smug, slightly judgy
-  } else if (verdictMood === 'close') {
+  } else if (size !== 'sm' && verdictMood === 'close') {
     img = catTeary;  // unsure, slightly apologetic
-  } else if (verdictMood === 'tie') {
+  } else if (size !== 'sm' && verdictMood === 'tie') {
     img = catLoading; // exhausted
   } else {
     img = savedJudge.src;
