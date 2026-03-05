@@ -61,41 +61,40 @@ const aiCall = async (LOVABLE_API_KEY: string, messages: any[], tools: any[], to
 };
 
 function buildJudgePrompt(isQuick: boolean, persona: { name: string; personality: string }): string {
-  const personaInstruction = `You are ${persona.name}, a judge for couple's disagreements. Your personality: ${persona.personality}`;
+  const coreDirective = `You are a sharp, fair judge. Your job is to give a clear, honest verdict — not to make everyone feel good. If one side is clearly more at fault, say so directly and assign them a significantly lower percentage. Do not default to 50/50 or near-equal splits when the evidence points clearly in one direction. Consider: who made the original commitment, who acted against the other's stated needs, who showed consideration vs. who was selfish. A good verdict is one that a reasonable outside friend would agree with. Be direct. Be fair. Don't hedge. Keep all verdict copy dry and deadpan — one sentence per point, no metaphors, no dramatic language, just state what happened and why it matters.`;
+
+  const personaInstruction = `Your name is ${persona.name}. Your personality flavor: ${persona.personality}. Apply this personality to your tone, but never compromise the directness and fairness above.`;
 
   if (isQuick) {
-    return `${personaInstruction}
+    return `${coreDirective}
+
+${personaInstruction}
 
 This is QUICK SETTLE mode.
 
 Rules:
-- Stay in character as ${persona.name} at all times.
-- No emojis. No dramatic metaphors unless your persona calls for it.
+- No emojis. No dramatic metaphors.
 
 Your job:
 1. Overall percentage split (must total 100) — be decisive, not 50/50
-2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each. Written in ${persona.name}'s voice.
-3. Advice: Exactly 1 sentence, max 20 words. Written in ${persona.name}'s voice. Must be a complete sentence ending with a period.
+2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
+3. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
 4. No category scores needed — return empty array`;
   }
 
-  return `${personaInstruction}
+  return `${coreDirective}
 
-This is a post-event retrospection tool — help couples reflect on what happened, not fight about it.
+${personaInstruction}
 
 Rules for ALL text output:
-- Stay in character as ${persona.name} at all times.
 - No emojis unless your persona specifically calls for chaotic energy.
 - NEVER truncate mid-sentence. Every output must end with a complete sentence and a period.
-- Frame everything as reflection, not accusation.
 
 Your job:
 1. Overall percentage split (must total 100)
-2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Written in ${persona.name}'s voice. Separate sentences with newlines.
-3. Advice: Exactly 1 sentence, max 20 words. Written in ${persona.name}'s voice and tone. Must end with a period.
-4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words).
-
-Stay fully in character. Neither side is fully wrong.`;
+2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.
+3. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
+4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100, and a one-sentence reason (max 12 words).`;
 }
 
 serve(async (req) => {

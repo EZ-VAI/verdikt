@@ -10,6 +10,8 @@ import PartnerInputStep from '@/components/PartnerInputStep';
 import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
+import ContentSafetyScreen from '@/components/ContentSafetyScreen';
+import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
   subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
@@ -47,6 +49,7 @@ const WritePerspective = () => {
   const [perspectiveLoading, setPerspectiveLoading] = useState(false);
   const [partnerName, setPartnerName] = useState('');
   const [inviteSummary, setInviteSummary] = useState('');
+  const [showSafetyScreen, setShowSafetyScreen] = useState(false);
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
@@ -115,6 +118,11 @@ const WritePerspective = () => {
   const handleSubmit = async () => {
     if (!story.trim() || !caseData) return;
     if (story.trim().length < minChars) return;
+
+    if (detectUnsafeContent(story)) {
+      setShowSafetyScreen(true);
+      return;
+    }
 
     // For Real Talk mode, show the "what I really want" step first
     if (!isQuick && step === 'write') {
@@ -190,6 +198,12 @@ const WritePerspective = () => {
 
   const handleSubmitPartnerStory = async (partnerStory: string) => {
     if (!partnerStory.trim() || !caseData) return;
+
+    if (detectUnsafeContent(story, partnerStory)) {
+      setShowSafetyScreen(true);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const otherSide = isA ? 'b' : 'a';
@@ -232,6 +246,10 @@ const WritePerspective = () => {
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (showSafetyScreen) {
+    return <ContentSafetyScreen />;
   }
 
   const allSteps: Step[] = isQuick
@@ -353,6 +371,7 @@ const WritePerspective = () => {
                   </p>
                 )}
               </div>
+              <p className="text-xs font-body" style={{ color: '#999999', fontSize: '12px' }}>Best for everyday disagreements.</p>
             </div>
 
             {suggestion && (
