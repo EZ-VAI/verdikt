@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion';
 import judgeCatNew from '@/assets/judge-cat-new.png';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface OnboardingScreenProps {
   onDismiss: () => void;
 }
 
 const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
+  const { t } = useLanguage();
+
   return (
     <motion.div
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6"
@@ -35,7 +38,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
       >
-        Finally. An objective opinion.
+        {t('onboarding.title')}
       </motion.h1>
 
       <motion.p
@@ -51,7 +54,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.35 }}
       >
-        Tell your side. They tell theirs. The cat decides.
+        {t('onboarding.subtitle')}
       </motion.p>
 
       <motion.div
@@ -70,13 +73,13 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             fontSize: '17px',
           }}
         >
-          Let's go
+          {t('onboarding.cta')}
         </button>
         <p
           className="text-center mt-4"
           style={{ fontSize: '12px', color: '#999999' }}
         >
-          No sign up needed.
+          {t('onboarding.no_signup')}
         </p>
       </motion.div>
     </motion.div>

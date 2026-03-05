@@ -2,23 +2,25 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-
-const REACTIONS = [
-  { text: "Fine, you're right 🥹", emoji: '🥹' },
-  { text: "Still not over it 😤", emoji: '😤' },
-  { text: "We'll see about that 👀", emoji: '👀' },
-];
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface CardReactionPickerProps {
   caseId: string;
-  partnerUserId?: string; // the other partner's user_id
+  partnerUserId?: string;
 }
 
 const CardReactionPicker = ({ caseId, partnerUserId }: CardReactionPickerProps) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [partnerReaction, setPartnerReaction] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const REACTIONS = [
+    { text: t('reaction.fine'), emoji: '🥹' },
+    { text: t('reaction.not_over'), emoji: '😤' },
+    { text: t('reaction.see'), emoji: '👀' },
+  ];
 
   useEffect(() => {
     if (!user) return;
@@ -64,7 +66,6 @@ const CardReactionPicker = ({ caseId, partnerUserId }: CardReactionPickerProps) 
 
   return (
     <div className="mt-3 space-y-2">
-      {/* My reaction picker */}
       <div className="flex gap-1.5 flex-wrap">
         {REACTIONS.map((r) => (
           <button
@@ -82,7 +83,6 @@ const CardReactionPicker = ({ caseId, partnerUserId }: CardReactionPickerProps) 
         ))}
       </div>
 
-      {/* Partner's reaction (visible only to other partner) */}
       <AnimatePresence>
         {partnerReaction && (
           <motion.p
