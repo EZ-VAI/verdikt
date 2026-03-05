@@ -38,7 +38,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           </motion.div>
 
           <motion.img
-            src={judgeCatNew}
+            src={judgeDefault}
             alt="Mubabawu the Judge Cat"
             className="w-[200px] h-[200px] object-contain mb-8"
             initial={{ opacity: 0, scale: 0.5, y: 30 }}
