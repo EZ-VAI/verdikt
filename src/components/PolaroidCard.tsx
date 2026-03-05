@@ -85,9 +85,9 @@ const PolaroidCard = ({
 
           {/* Winner */}
           <p className="font-display text-base font-extrabold mb-1" style={{
-            color: winnerIsA ? 'hsl(var(--side-a))' : 'hsl(var(--side-b))'
+            color: isTie ? '#999999' : (winnerIsA ? 'hsl(var(--side-a))' : 'hsl(var(--side-b))')
           }}>
-            {winnerName} wins
+            {isTie ? 'You Tied' : `${winnerName} wins`}
           </p>
 
           {/* Summary */}
