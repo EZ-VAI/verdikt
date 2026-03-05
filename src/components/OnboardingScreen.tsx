@@ -22,7 +22,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
       {!exiting ? (
         <motion.div
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6"
-          style={{ background: '#FFFBF5' }}
+          style={{ background: '#fff0d9' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
