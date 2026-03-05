@@ -158,10 +158,11 @@ const JudgmentResult = () => {
 
   const sideAPercent = caseData?.side_a_percentage || 0;
   const sideBPercent = caseData?.side_b_percentage || 0;
+  const isTie = sideAPercent === sideBPercent;
   const sideAWins = sideAPercent >= sideBPercent;
-  const winnerName = sideAWins ? caseData?.side_a_name : caseData?.side_b_name;
+  const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
   const winnerAvatar = sideAWins ? (caseData?.side_a_avatar || 0) : (caseData?.side_b_avatar || 0);
-  const winnerColor = sideAWins ? SIDE_A_COLOR : SIDE_B_COLOR;
+  const winnerColor = isTie ? '#999999' : (sideAWins ? SIDE_A_COLOR : SIDE_B_COLOR);
   const winnerPercent = Math.max(sideAPercent, sideBPercent);
 
   // Judge mood based on verdict margin
