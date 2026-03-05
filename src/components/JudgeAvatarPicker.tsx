@@ -38,12 +38,12 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
               whileTap={{ scale: 0.9 }}
               animate={selected === judge.id ? { y: [0, -4, 0] } : {}}
               transition={selected === judge.id ? { duration: 1.5, repeat: Infinity } : {}}
-              style={{ width: 56, height: 56 }}
+              style={{ width: 56, height: 56, backgroundColor: '#FFFBF5' }}
             >
               <img
                 src={judge.src}
                 alt={judge.name}
-                className={`w-full h-full object-cover ${locked ? 'opacity-40 blur-[1px]' : ''}`}
+                className={`w-full h-full object-contain ${locked ? 'opacity-40 blur-[1px]' : ''}`}
               />
               {locked && (
                 <div className="absolute inset-0 flex items-center justify-center bg-background/30">
