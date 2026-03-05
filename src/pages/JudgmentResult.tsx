@@ -9,6 +9,7 @@ import CatReactionPicker from '@/components/CatReactionPicker';
 import CatFightAnimation from '@/components/CatFightAnimation';
 import FeedbackForm from '@/components/FeedbackForm';
 import Confetti from '@/components/Confetti';
+import DramaticReveal from '@/components/DramaticReveal';
 import BottomNav from '@/components/BottomNav';
 import VerdictShareCard from '@/components/VerdictShareCard';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
@@ -94,13 +95,15 @@ const JudgmentResult = () => {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showPartnerFeelings, setShowPartnerFeelings] = useState(false);
   const [showShareCard, setShowShareCard] = useState(false);
+  const [showReveal, setShowReveal] = useState(false);
+  const [revealDone, setRevealDone] = useState(false);
 
   useEffect(() => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
       setCaseData(data);
       setLoading(false);
-      if (data.status === 'judged') setShowConfetti(true);
+      if (data.status === 'judged') { setRevealDone(true); setShowConfetti(true); }
     }).catch(() => {
       toast({ title: t('error.case_not_found'), variant: 'destructive' });
       navigate('/');
@@ -113,7 +116,7 @@ const JudgmentResult = () => {
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        setShowConfetti(true);
+        setShowReveal(true);
       }
     });
     return () => { channel.unsubscribe(); };
@@ -126,7 +129,7 @@ const JudgmentResult = () => {
       const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
       const result = await requestJudgment(caseData.id, savedJudgeId);
       setCaseData({ ...caseData, ...result, status: 'judged' });
-      setShowConfetti(true);
+      setShowReveal(true);
     } catch {
       toast({ title: t('error.something_wrong'), variant: 'destructive' });
     } finally {
@@ -146,7 +149,7 @@ const JudgmentResult = () => {
     );
   }
 
-  const isJudged = caseData?.status === 'judged';
+  const isJudged = caseData?.status === 'judged' && revealDone;
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
 
@@ -169,6 +172,20 @@ const JudgmentResult = () => {
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
+
+      {showReveal && caseData?.status === 'judged' && (
+        <DramaticReveal
+          loserName={sideAWins ? (caseData?.side_b_name || 'Partner B') : (caseData?.side_a_name || 'Partner A')}
+          isTie={(caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0)}
+          tieNameA={caseData?.side_a_name || 'Partner A'}
+          tieNameB={caseData?.side_b_name || 'Partner B'}
+          onComplete={() => {
+            setShowReveal(false);
+            setRevealDone(true);
+            setShowConfetti(true);
+          }}
+        />
+      )}
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
