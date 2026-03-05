@@ -2,8 +2,22 @@ import { supabase } from "@/integrations/supabase/client";
 
 const FREE_QUICK_SETTLE_PER_DAY = 2;
 const FREE_REAL_TALK_PER_MONTH = 3;
+const PREMIUM_TEST_OVERRIDE_KEY = 'paw-premium-test-override';
+
+export function getPremiumTestOverride(): boolean | null {
+  const raw = localStorage.getItem(PREMIUM_TEST_OVERRIDE_KEY);
+  if (raw === null) return null;
+  return raw === 'true';
+}
+
+export function setPremiumTestOverride(enabled: boolean) {
+  localStorage.setItem(PREMIUM_TEST_OVERRIDE_KEY, String(enabled));
+}
 
 export async function checkPremiumStatus(userId: string): Promise<boolean> {
+  const override = getPremiumTestOverride();
+  if (override !== null) return override;
+
   const { data } = await supabase
     .from('profiles')
     .select('is_premium, premium_until')

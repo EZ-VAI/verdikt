@@ -167,28 +167,26 @@ const Settings = () => {
         </motion.div>
 
         {/* Dev: Premium Toggle */}
-        {user && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="mb-8 p-4 rounded-2xl border-2 border-dashed border-accent/40 bg-accent/5"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FlaskConical className="w-4 h-4 text-accent" />
-                <span className="text-xs font-display font-extrabold text-foreground">Test Mode: Premium</span>
-              </div>
-              <button
-                onClick={togglePremium}
-                className={`relative w-11 h-6 rounded-full transition-colors ${isPremium ? 'bg-primary' : 'bg-muted'}`}
-              >
-                <span className={`block w-5 h-5 rounded-full bg-background shadow-lg transition-transform ${isPremium ? 'translate-x-5' : 'translate-x-0.5'}`} />
-              </button>
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mb-8 p-4 rounded-2xl border-2 border-dashed border-accent/40 bg-accent/5"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <FlaskConical className="w-4 h-4 text-accent" />
+              <span className="text-xs font-display font-extrabold text-foreground">Test Mode: Premium</span>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1 font-body">Toggle to test premium features without payment</p>
-          </motion.div>
-        )}
+            <button
+              onClick={togglePremium}
+              className={`relative w-11 h-6 rounded-full transition-colors ${isPremium ? 'bg-primary' : 'bg-muted'}`}
+            >
+              <span className={`block w-5 h-5 rounded-full bg-background shadow-lg transition-transform ${isPremium ? 'translate-x-5' : 'translate-x-0.5'}`} />
+            </button>
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-1 font-body">Toggle to test premium features without payment</p>
+        </motion.div>
 
         {/* Customize Reactions */}
         <motion.div
