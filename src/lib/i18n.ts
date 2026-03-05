@@ -852,6 +852,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.advice': '조언',
     'result.tap_why': '탭하여 이유 보기',
     'result.wins': '이(가) 이겼습니다.',
+    'result.you_tied': '무승부입니다.',
     'result.show_them': '보여줘.',
     'result.the_take': '분석',
     'result.story_label': '의 이야기',
