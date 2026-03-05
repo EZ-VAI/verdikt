@@ -1,9 +1,9 @@
-import judgeClassic from '@/assets/judges/judge-classic.png';
-import judgeWitch from '@/assets/judges/judge-witch.png';
-import judgeNoir from '@/assets/judges/judge-noir.png';
-import judgeRoyal from '@/assets/judges/judge-royal.png';
-import judgeOfficer from '@/assets/judges/judge-officer.png';
-import judgeCatNew from '@/assets/judge-cat-new.png';
+import judgeClassic from '@/assets/judges-clean/judge-classic.png';
+import judgeWitch from '@/assets/judges-clean/judge-witch.png';
+import judgeNoir from '@/assets/judges-clean/judge-noir.png';
+import judgeRoyal from '@/assets/judges-clean/judge-royal.png';
+import judgeOfficer from '@/assets/judges-clean/judge-officer.png';
+import judgeCatNew from '@/assets/judges-clean/judge-default.png';
 
 export interface JudgeAvatar {
   id: string;
