@@ -149,7 +149,7 @@ const JudgmentResult = () => {
     );
   }
 
-  const isJudged = caseData?.status === 'judged';
+  const isJudged = caseData?.status === 'judged' && revealDone;
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
 
