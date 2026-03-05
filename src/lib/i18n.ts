@@ -720,6 +720,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.advice': 'アドバイス',
     'result.tap_why': 'タップで理由を見る',
     'result.wins': 'が勝ちました。',
+    'result.you_tied': '引き分けです。',
     'result.show_them': '見せてあげよう。',
     'result.the_take': '分析',
     'result.story_label': 'の話',
