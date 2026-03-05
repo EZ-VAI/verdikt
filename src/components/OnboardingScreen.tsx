@@ -33,6 +33,15 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
         </>
       )}
 
+      <motion.div
+        className="absolute top-12 right-4"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+      >
+        <LanguagePicker />
+      </motion.div>
+
       <motion.img
         src={judgeCatNew}
         alt="Mubabawu the Judge Cat"
