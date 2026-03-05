@@ -88,7 +88,8 @@ const Index = () => {
           <motion.div
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-[220px] h-[220px] overflow-hidden"
+            className="w-[260px] h-[260px] overflow-hidden"
+            style={{ WebkitMaskImage: 'radial-gradient(ellipse 80% 85% at 50% 55%, black 60%, transparent 100%)' }}
           >
             <motion.video
               src={mubabawuIdle}
@@ -96,7 +97,8 @@ const Index = () => {
               loop
               muted
               playsInline
-              className="w-[110%] h-[110%] object-cover mix-blend-multiply -ml-[5%] -mt-[5%]"
+              className="w-full h-full object-cover scale-125"
+              style={{ mixBlendMode: 'multiply' }}
               animate={gavelControls}
             />
           </motion.div>
