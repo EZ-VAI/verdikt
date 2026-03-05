@@ -198,6 +198,12 @@ const WritePerspective = () => {
 
   const handleSubmitPartnerStory = async (partnerStory: string) => {
     if (!partnerStory.trim() || !caseData) return;
+
+    if (detectUnsafeContent(story, partnerStory)) {
+      setShowSafetyScreen(true);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const otherSide = isA ? 'b' : 'a';
