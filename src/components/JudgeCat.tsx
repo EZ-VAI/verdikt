@@ -47,8 +47,8 @@ const JudgeCat = ({ size = 'md', animate = true, verdictMood = null }: JudgeCatP
     <motion.div
       className={`${sizeClasses[size]} ${size === 'sm' ? 'rounded-xl overflow-hidden' : ''} ${size !== 'sm' && isSamoyed ? 'rounded-full overflow-hidden' : ''}`}
       style={{ backgroundColor: '#EDDCC8' }}
-      animate={animate ? {} : {}}
-      transition={}
+      animate={{}}
+      transition={{}}
     >
       <img src={img} alt="Judge" className="w-full h-full object-contain" />
     </motion.div>
