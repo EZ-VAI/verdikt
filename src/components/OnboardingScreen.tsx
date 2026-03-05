@@ -39,7 +39,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
 
           <motion.div
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px] mb-8"
-            style={{ background: '#FFFBF5' }}
+            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
             initial={{ opacity: 0, scale: 0.5, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
@@ -50,6 +50,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
               loop
               muted
               playsInline
+              webkit-playsinline=""
               className="w-full h-full object-cover"
               style={{ mixBlendMode: 'multiply' }}
             />
@@ -134,7 +135,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           {/* Cat scales up and fades */}
           <motion.div
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
-            style={{ background: '#FFFBF5' }}
+            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
             initial={{ scale: 1, opacity: 1 }}
             animate={{ scale: 1.15, opacity: 0 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
@@ -145,6 +146,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
               loop
               muted
               playsInline
+              webkit-playsinline=""
               className="w-full h-full object-cover"
               style={{ mixBlendMode: 'multiply' }}
             />

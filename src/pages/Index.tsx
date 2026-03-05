@@ -78,17 +78,17 @@ const Index = () => {
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
-            style={{ background: '#FFFBF5' }}
+            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
-            <motion.video
+            <video
               src={mubabawuIdle}
               autoPlay
               loop
               muted
               playsInline
+              webkit-playsinline=""
               className="w-full h-full object-cover"
               style={{ mixBlendMode: 'multiply' }}
-              
             />
           </motion.div>
         </motion.div>

@@ -47,7 +47,7 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
           {/* Mubabawu video avatar */}
           <motion.div
             className="w-[140px] h-[140px] overflow-hidden rounded-[32px] mb-8"
-            style={{ background: '#FFFBF5' }}
+            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
@@ -58,6 +58,7 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
               loop
               muted
               playsInline
+              webkit-playsinline=""
               className="w-full h-full object-cover"
               style={{ mixBlendMode: 'multiply' }}
             />
