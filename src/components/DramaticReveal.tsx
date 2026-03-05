@@ -53,13 +53,14 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
             transition={{ duration: 0.3, ease: 'easeOut' }}
           >
             <video
+              ref={(el) => { if (el) el.play().catch(() => {}); }}
               src={mubabawuThinking}
               autoPlay
               loop
               muted
               playsInline
-              webkit-playsinline=""
-              className="w-full h-full object-cover"
+              controls={false}
+              className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
