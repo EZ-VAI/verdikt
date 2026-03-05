@@ -104,6 +104,7 @@ const AutoPlayVideo = ({
         muted
         playsInline
         preload="auto"
+        poster={posterSrc}
         controls={false}
         disablePictureInPicture
         controlsList="nodownload nofullscreen noremoteplayback"
