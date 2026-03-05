@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
+import AutoPlayVideo from '@/components/AutoPlayVideo';
 import LanguagePicker from '@/components/LanguagePicker';
-
 interface OnboardingScreenProps {
   onDismiss: () => void;
 }
@@ -44,20 +44,9 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
           >
-            <video
+            <AutoPlayVideo
               src={mubabawuIdle}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              controlsList="nodownload nofullscreen noremoteplayback"
-              controls={false}
-              onLoadedData={(e) => {
-                void e.currentTarget.play().catch(() => {});
-              }}
-              className="autoplay-video w-full h-full object-cover pointer-events-none"
+              className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
@@ -146,20 +135,9 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             animate={{ scale: 1.15, opacity: 0 }}
             transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
           >
-            <video
+            <AutoPlayVideo
               src={mubabawuIdle}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              controlsList="nodownload nofullscreen noremoteplayback"
-              controls={false}
-              onLoadedData={(e) => {
-                void e.currentTarget.play().catch(() => {});
-              }}
-              className="autoplay-video w-full h-full object-cover pointer-events-none"
+              className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
