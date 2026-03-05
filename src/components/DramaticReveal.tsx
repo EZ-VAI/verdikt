@@ -48,16 +48,32 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
           {/* Judge cat — switches to thinking expression during thinking phase */}
           <AnimatePresence mode="wait">
             {phase === 'silence' || phase === 'thinking' ? (
-              <motion.img
-                key={phase === 'thinking' ? 'thinking' : 'normal'}
-                src={phase === 'thinking' ? catThinking : judgeAvatar.src}
-                alt="Judge"
-                className="w-28 h-28 object-contain mb-8 rounded-full"
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-              />
+              {phase === 'thinking' ? (
+                <motion.video
+                  key="thinking"
+                  src={mubabawuThinking}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-28 h-28 object-contain mb-8 rounded-full"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                />
+              ) : (
+                <motion.img
+                  key="normal"
+                  src={judgeAvatar.src}
+                  alt="Judge"
+                  className="w-28 h-28 object-contain mb-8 rounded-full"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                />
+              )
             ) : (
               <motion.img
                 key="reveal"

@@ -89,9 +89,12 @@ const Index = () => {
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <motion.img
-              src={judgeCatNew}
-              alt="Verdikt Judge Cat"
+            <motion.video
+              src={mubabawuIdle}
+              autoPlay
+              loop
+              muted
+              playsInline
               className="w-[220px] h-[220px] object-contain"
               animate={gavelControls}
             />
