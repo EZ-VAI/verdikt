@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguagePicker from '@/components/LanguagePicker';
 
