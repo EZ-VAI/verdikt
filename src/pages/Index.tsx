@@ -7,7 +7,7 @@ import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
 import { createCase } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import judgeCatNew from '@/assets/judge-cat-new.png';
+import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
