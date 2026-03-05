@@ -301,7 +301,15 @@ const WritePerspective = () => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-secondary border-2 border-border btn-3d">
+          <button onClick={() => {
+            if (step === 'avatar') navigate(-1);
+            else if (step === 'topic') navigate(-1);
+            else if (step === 'write') setStep('avatar');
+            else if (step === 'intent') setStep('write');
+            else if (step === 'review') setStep(isQuick ? 'write' : 'intent');
+            else if (step === 'partner') setStep(isQuick ? 'write' : 'review');
+            else navigate(-1);
+          }} className="p-2 rounded-xl bg-secondary border-2 border-border btn-3d">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1">

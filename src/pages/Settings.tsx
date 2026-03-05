@@ -114,7 +114,7 @@ const Settings = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate(-1)}
             className="p-2 rounded-xl bg-card border border-border"
             style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
           >
