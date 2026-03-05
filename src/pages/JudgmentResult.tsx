@@ -141,6 +141,7 @@ const JudgmentResult = () => {
 
   const handleShare = () => {
     setShowShareCard(true);
+    setShowStamp(true);
   };
 
   if (loading) {
