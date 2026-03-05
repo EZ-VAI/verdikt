@@ -81,13 +81,14 @@ const Index = () => {
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
             <video
+              ref={(el) => { if (el) el.play().catch(() => {}); }}
               src={mubabawuIdle}
               autoPlay
               loop
               muted
               playsInline
-              webkit-playsinline=""
-              className="w-full h-full object-cover"
+              controls={false}
+              className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
