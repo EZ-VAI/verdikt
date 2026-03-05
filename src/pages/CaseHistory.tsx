@@ -12,12 +12,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 
 const MILESTONE_COUNTS = [1, 10, 30, 50];
-const MILESTONE_TEXTS: Record<number, string> = {
+const getMilestoneTexts = (t: (key: string) => string): Record<number, string> => ({
   1: "1st verdict. The journey begins. 🐱",
-  10: "10 verdicts in. Still together. Respect. 💪",
+  10: t('history.milestone_10'),
   30: "30 verdicts. At this point the cat knows you. 🧠",
   50: "50 verdicts. Legendary couple. 👑",
-};
+});
 
 const FREE_HISTORY_LIMIT = 10;
 
