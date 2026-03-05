@@ -43,7 +43,7 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
               <img
                 src={judge.src}
                 alt={judge.name}
-                className={`w-full h-full object-cover ${locked ? 'opacity-40 blur-[1px]' : ''}`}
+                className={`w-full h-full object-contain ${locked ? 'opacity-40 blur-[1px]' : ''}`}
               />
               {locked && (
                 <div className="absolute inset-0 flex items-center justify-center bg-background/30">
