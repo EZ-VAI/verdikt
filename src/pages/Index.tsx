@@ -7,7 +7,7 @@ import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
 import { createCase } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import judgeCatNew from '@/assets/judge-cat-new.png';
+import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -89,9 +89,12 @@ const Index = () => {
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <motion.img
-              src={judgeCatNew}
-              alt="Verdikt Judge Cat"
+            <motion.video
+              src={mubabawuIdle}
+              autoPlay
+              loop
+              muted
+              playsInline
               className="w-[220px] h-[220px] object-contain"
               animate={gavelControls}
             />

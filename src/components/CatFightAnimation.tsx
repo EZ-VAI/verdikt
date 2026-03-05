@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { getAvatar } from '@/lib/catAvatars';
 import { Loader2 } from 'lucide-react';
+import mubabawuThinking from '@/assets/mubabawu_thinking.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface CatFightAnimationProps {
@@ -39,13 +40,21 @@ const CatFightAnimation = ({ sideAAvatar, sideBAvatar, sideAName, sideBName }: C
     >
       {/* Fight arena */}
       <div className="relative w-72 h-44 flex items-center justify-center">
-        {/* Dust cloud / impact ring */}
+        {/* Thinking judge cat video */}
         <motion.div
-          className="absolute inset-0 flex items-center justify-center"
-          animate={{ rotate: [0, 360] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+          className="absolute inset-0 flex items-center justify-center z-0"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 0.3, scale: 1 }}
+          transition={{ duration: 0.5 }}
         >
-          <div className="w-32 h-32 rounded-full border-4 border-dashed border-primary/20" />
+          <video
+            src={mubabawuThinking}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-24 h-24 object-contain rounded-full"
+          />
         </motion.div>
 
         {/* Cat A - attacking from left */}
