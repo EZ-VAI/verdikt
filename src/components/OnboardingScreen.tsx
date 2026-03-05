@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import LanguagePicker from '@/components/LanguagePicker';
