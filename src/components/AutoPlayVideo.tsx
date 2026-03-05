@@ -1,9 +1,21 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-type AutoPlayVideoProps = React.VideoHTMLAttributes<HTMLVideoElement>;
+interface AutoPlayVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
+  fallbackSrc?: string;
+  fallbackAlt?: string;
+}
 
-const AutoPlayVideo = ({ className = '', onCanPlay, onLoadedData, ...props }: AutoPlayVideoProps) => {
+const AutoPlayVideo = ({
+  className = '',
+  onCanPlay,
+  onLoadedData,
+  fallbackSrc,
+  fallbackAlt = 'Animated mascot',
+  ...props
+}: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
 
   const tryPlay = useCallback(() => {
     const video = videoRef.current;
@@ -17,10 +29,15 @@ const AutoPlayVideo = ({ className = '', onCanPlay, onLoadedData, ...props }: Au
     video.setAttribute('webkit-playsinline', 'true');
 
     const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Autoplay can be blocked by device settings (e.g. Low Power Mode).
-      });
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          setIsPlaying(true);
+          setUseFallback(false);
+        })
+        .catch(() => {
+          setUseFallback(true);
+        });
     }
   }, []);
 
@@ -28,17 +45,14 @@ const AutoPlayVideo = ({ className = '', onCanPlay, onLoadedData, ...props }: Au
     tryPlay();
 
     const unlockPlayback = () => tryPlay();
-    const resumePlayback = () => tryPlay();
 
     window.addEventListener('touchstart', unlockPlayback, { passive: true });
     window.addEventListener('pointerdown', unlockPlayback, { passive: true });
     window.addEventListener('click', unlockPlayback, { passive: true });
-    window.addEventListener('pageshow', resumePlayback);
+    window.addEventListener('pageshow', unlockPlayback);
 
     const onVisibility = () => {
-      if (!document.hidden) {
-        tryPlay();
-      }
+      if (!document.hidden) tryPlay();
     };
 
     document.addEventListener('visibilitychange', onVisibility);
@@ -47,33 +61,46 @@ const AutoPlayVideo = ({ className = '', onCanPlay, onLoadedData, ...props }: Au
       window.removeEventListener('touchstart', unlockPlayback);
       window.removeEventListener('pointerdown', unlockPlayback);
       window.removeEventListener('click', unlockPlayback);
-      window.removeEventListener('pageshow', resumePlayback);
+      window.removeEventListener('pageshow', unlockPlayback);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [tryPlay]);
 
   return (
-    <video
-      ref={videoRef}
-      autoPlay
-      loop
-      muted
-      playsInline
-      preload="auto"
-      controls={false}
-      disablePictureInPicture
-      controlsList="nodownload nofullscreen noremoteplayback"
-      onCanPlay={(event) => {
-        onCanPlay?.(event);
-        tryPlay();
-      }}
-      onLoadedData={(event) => {
-        onLoadedData?.(event);
-        tryPlay();
-      }}
-      className={`autoplay-video ${className}`.trim()}
-      {...props}
-    />
+    <div className="relative w-full h-full">
+      {fallbackSrc && useFallback && (
+        <img
+          src={fallbackSrc}
+          alt={fallbackAlt}
+          className="autoplay-fallback-animation w-full h-full object-cover pointer-events-none"
+          draggable={false}
+          loading="eager"
+        />
+      )}
+
+      <video
+        ref={videoRef}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        controls={false}
+        disablePictureInPicture
+        controlsList="nodownload nofullscreen noremoteplayback"
+        onCanPlay={(event) => {
+          onCanPlay?.(event);
+          tryPlay();
+        }}
+        onLoadedData={(event) => {
+          onLoadedData?.(event);
+          tryPlay();
+        }}
+        className={`autoplay-video ${className}`.trim()}
+        style={{ visibility: useFallback && !isPlaying ? 'hidden' : 'visible' }}
+        {...props}
+      />
+    </div>
   );
 };
 

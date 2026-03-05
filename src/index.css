@@ -218,10 +218,15 @@
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
     animation: shimmer-sweep 4s ease-in-out infinite;
   }
-  @keyframes shimmer-sweep {
-    0%, 100% { left: -100%; }
-    50% { left: 120%; }
+  @keyframes autoplay-fallback-bob {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.02) translateY(-4px); }
   }
+
+  .autoplay-fallback-animation {
+    animation: autoplay-fallback-bob 2.8s ease-in-out infinite;
+  }
+
   video::-webkit-media-controls,
   video::-webkit-media-controls-enclosure,
   video::-webkit-media-controls-panel,

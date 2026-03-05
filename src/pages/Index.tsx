@@ -84,6 +84,8 @@ const Index = () => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
+              fallbackSrc={judgeDefault}
+              fallbackAlt="Mascot idle fallback"
               className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />

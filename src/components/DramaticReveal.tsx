@@ -56,6 +56,8 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
           >
             <AutoPlayVideo
               src={mubabawuThinking}
+              fallbackSrc={judgeDefault}
+              fallbackAlt="Mascot dramatic fallback"
               className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />

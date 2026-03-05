@@ -140,6 +140,8 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
+              fallbackSrc={judgeDefault}
+              fallbackAlt="Mascot exit fallback"
               className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
