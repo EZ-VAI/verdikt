@@ -124,7 +124,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
 
           {/* Cat scales up and fades */}
           <motion.img
-            src={judgeCatNew}
+            src={judgeDefault}
             alt="Mubabawu"
             className="w-[200px] h-[200px] object-contain"
             initial={{ scale: 1, opacity: 1 }}
