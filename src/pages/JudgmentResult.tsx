@@ -173,6 +173,20 @@ const JudgmentResult = () => {
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
 
+      {showReveal && caseData?.status === 'judged' && (
+        <DramaticReveal
+          loserName={sideAWins ? (caseData?.side_b_name || 'Partner B') : (caseData?.side_a_name || 'Partner A')}
+          isTie={(caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0)}
+          tieNameA={caseData?.side_a_name || 'Partner A'}
+          tieNameB={caseData?.side_b_name || 'Partner B'}
+          onComplete={() => {
+            setShowReveal(false);
+            setRevealDone(true);
+            setShowConfetti(true);
+          }}
+        />
+      )}
+
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div
