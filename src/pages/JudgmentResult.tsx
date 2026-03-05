@@ -10,6 +10,7 @@ import CatFightAnimation from '@/components/CatFightAnimation';
 import FeedbackForm from '@/components/FeedbackForm';
 import Confetti from '@/components/Confetti';
 import BottomNav from '@/components/BottomNav';
+import VerdictShareCard from '@/components/VerdictShareCard';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
