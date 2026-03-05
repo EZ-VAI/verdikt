@@ -95,8 +95,8 @@ const Index = () => {
               loop
               muted
               playsInline
-              className="w-[220px] h-[220px] object-contain"
-              style={{ background: '#F5E6C8', border: 'none', borderRadius: '16px', boxShadow: 'none' }}
+              className="w-[220px] h-[220px] object-contain mix-blend-multiply"
+              style={{ border: 'none', borderRadius: 0, boxShadow: 'none' }}
               animate={gavelControls}
             />
           </motion.div>
