@@ -15,6 +15,7 @@ import Auth from "./pages/Auth";
 import MonthlyReport from "./pages/MonthlyReport";
 import Premium from "./pages/Premium";
 import NotFound from "./pages/NotFound";
+import InstallPrompt from "./components/InstallPrompt";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>
+            <InstallPrompt />
           </TooltipProvider>
         </AuthProvider>
       </LanguageProvider>
