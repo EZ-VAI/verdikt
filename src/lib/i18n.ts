@@ -92,6 +92,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.advice': 'Advice',
     'result.tap_why': 'tap for why',
     'result.wins': 'wins this one.',
+    'result.you_tied': 'You Tied.',
     'result.show_them': 'Show them.',
     'result.the_take': 'The Take',
     'result.story_label': "'s Story",
