@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useAnimation, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
@@ -22,17 +22,6 @@ const Index = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
-  const gavelControls = useAnimation();
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      gavelControls.start({
-        rotate: [0, -15, 0],
-        transition: { duration: 0.3, ease: 'easeInOut' },
-      });
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [gavelControls]);
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     // Check usage limits if logged in
@@ -99,7 +88,7 @@ const Index = () => {
               playsInline
               className="w-full h-full object-cover"
               style={{ mixBlendMode: 'multiply' }}
-              animate={gavelControls}
+              
             />
           </motion.div>
         </motion.div>
