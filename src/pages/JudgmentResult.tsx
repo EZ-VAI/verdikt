@@ -116,7 +116,7 @@ const JudgmentResult = () => {
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        setShowConfetti(true);
+        setShowReveal(true);
       }
     });
     return () => { channel.unsubscribe(); };
