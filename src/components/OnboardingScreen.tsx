@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
+import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import LanguagePicker from '@/components/LanguagePicker';
@@ -46,6 +47,8 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
+              fallbackSrc={judgeDefault}
+              fallbackAlt="Mascot onboarding fallback"
               className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
@@ -137,6 +140,8 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
+              fallbackSrc={judgeDefault}
+              fallbackAlt="Mascot exit fallback"
               className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />

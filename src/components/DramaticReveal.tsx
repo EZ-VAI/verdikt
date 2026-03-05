@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import mubabawuThinking from '@/assets/mubabawu_thinking-2.mp4';
+import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
@@ -55,6 +56,8 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
           >
             <AutoPlayVideo
               src={mubabawuThinking}
+              fallbackSrc={judgeDefault}
+              fallbackAlt="Mascot dramatic fallback"
               className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
