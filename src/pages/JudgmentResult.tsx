@@ -134,16 +134,8 @@ const JudgmentResult = () => {
     }
   };
 
-  const handleShare = async () => {
-    const link = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Verdikt', text: `the cat has decided. ${link}`, url: link });
-      } catch { /* cancelled */ }
-    } else {
-      navigator.clipboard.writeText(link);
-      toast({ title: '🔗 Link copied!' });
-    }
+  const handleShare = () => {
+    setShowShareCard(true);
   };
 
   if (loading) {
