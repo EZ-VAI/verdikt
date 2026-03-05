@@ -76,7 +76,7 @@ Rules:
 - No emojis. No dramatic metaphors.
 
 Your job:
-1. Overall percentage split (must total 100) — be decisive, not 50/50
+1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
 3. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
 4. No category scores needed — return empty array`;
