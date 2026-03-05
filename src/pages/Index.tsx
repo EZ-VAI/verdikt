@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useAnimation } from 'framer-motion';
+import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
+import OnboardingScreen from '@/components/OnboardingScreen';
 import { createCase } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
 import judgeCatNew from '@/assets/judge-cat-new.png';
@@ -11,6 +12,8 @@ import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+
+const ONBOARDING_KEY = 'verdikt-onboarding-seen';
 
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
