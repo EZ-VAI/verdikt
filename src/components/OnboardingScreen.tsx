@@ -45,13 +45,14 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
           >
             <video
+              ref={(el) => { if (el) el.play().catch(() => {}); }}
               src={mubabawuIdle}
               autoPlay
               loop
               muted
               playsInline
-              webkit-playsinline=""
-              className="w-full h-full object-cover"
+              controls={false}
+              className="w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
