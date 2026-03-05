@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getJudgeAvatar, getSavedJudgeId } from '@/lib/judgeAvatars';
 import { useLanguage } from '@/contexts/LanguageContext';
-import mubabawuThinking from '@/assets/mubabawu_thinking.mp4';
+import mubabawuThinking from '@/assets/mubabawu_thinking-2.mp4';
 
 interface DramaticRevealProps {
   loserName: string;
@@ -15,7 +14,7 @@ interface DramaticRevealProps {
 const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
   const { lang } = useLanguage();
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
-  const judgeAvatar = getJudgeAvatar(getSavedJudgeId());
+  
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，都给我坐下。' : 'Both of you. Sit down.')
@@ -45,45 +44,24 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6, ease: 'easeInOut' }}
         >
-          {/* Judge cat — switches to thinking expression during thinking phase */}
-          <AnimatePresence mode="wait">
-            {phase === 'thinking' ? (
-              <motion.video
-                key="thinking"
-                src={mubabawuThinking}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-28 h-28 object-contain mb-8 rounded-full"
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-              />
-            ) : phase === 'silence' ? (
-              <motion.img
-                key="normal"
-                src={judgeAvatar.src}
-                alt="Judge"
-                className="w-28 h-28 object-contain mb-8 rounded-full"
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-              />
-            ) : (
-              <motion.img
-                key="reveal"
-                src={judgeAvatar.src}
-                alt="Judge"
-                className="w-28 h-28 object-contain mb-8"
-                initial={{ opacity: 0, scale: 1.1 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, ease: 'easeOut' }}
-              />
-            )}
-          </AnimatePresence>
+          {/* Mubabawu video avatar */}
+          <motion.div
+            className="w-[140px] h-[140px] overflow-hidden rounded-[32px] mb-8"
+            style={{ background: '#FFFBF5' }}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+          >
+            <video
+              src={mubabawuThinking}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{ mixBlendMode: 'multiply' }}
+            />
+          </motion.div>
 
           {/* Loser name */}
           <AnimatePresence>
