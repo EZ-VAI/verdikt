@@ -168,6 +168,7 @@ const JudgmentResult = () => {
   return (
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
+      <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}

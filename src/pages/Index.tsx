@@ -63,8 +63,16 @@ const Index = () => {
     boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
   };
 
+  const handleDismissOnboarding = () => {
+    localStorage.setItem(ONBOARDING_KEY, 'true');
+    setShowOnboarding(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <AnimatePresence>
+        {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
+      </AnimatePresence>
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>
