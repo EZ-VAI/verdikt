@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import judgeCatNew from '@/assets/judge-cat-new.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import Confetti from '@/components/Confetti';
+import LanguagePicker from '@/components/LanguagePicker';
 
 interface OnboardingScreenProps {
   onDismiss: () => void;
