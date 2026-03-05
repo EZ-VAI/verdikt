@@ -219,12 +219,16 @@
     animation: shimmer-sweep 4s ease-in-out infinite;
   }
   @keyframes autoplay-fallback-bob {
-    0%, 100% { transform: scale(1) translateY(0); }
-    50% { transform: scale(1.02) translateY(-4px); }
+    0% { transform: translateY(0) scale(1) rotate(0deg); }
+    25% { transform: translateY(-8px) scale(1.025) rotate(-1deg); }
+    50% { transform: translateY(-3px) scale(1.04) rotate(1deg); }
+    75% { transform: translateY(-9px) scale(1.02) rotate(-0.8deg); }
+    100% { transform: translateY(0) scale(1) rotate(0deg); }
   }
 
   .autoplay-fallback-animation {
-    animation: autoplay-fallback-bob 2.8s ease-in-out infinite;
+    animation: autoplay-fallback-bob 1.8s ease-in-out infinite;
+    will-change: transform;
   }
 
   video::-webkit-media-controls,

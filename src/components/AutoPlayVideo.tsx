@@ -17,7 +17,7 @@ const AutoPlayVideo = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [useFallback, setUseFallback] = useState(false);
 
-  const tryPlay = useCallback(() => {
+  const forcePlay = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
 
@@ -42,9 +42,9 @@ const AutoPlayVideo = ({
   }, []);
 
   useEffect(() => {
-    tryPlay();
+    forcePlay();
 
-    const unlockPlayback = () => tryPlay();
+    const unlockPlayback = () => forcePlay();
 
     window.addEventListener('touchstart', unlockPlayback, { passive: true });
     window.addEventListener('pointerdown', unlockPlayback, { passive: true });
@@ -52,7 +52,7 @@ const AutoPlayVideo = ({
     window.addEventListener('pageshow', unlockPlayback);
 
     const onVisibility = () => {
-      if (!document.hidden) tryPlay();
+      if (!document.hidden) forcePlay();
     };
 
     document.addEventListener('visibilitychange', onVisibility);
@@ -64,7 +64,24 @@ const AutoPlayVideo = ({
       window.removeEventListener('pageshow', unlockPlayback);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [tryPlay]);
+  }, [forcePlay]);
+
+  useEffect(() => {
+    if (isPlaying) return;
+
+    const retryInterval = window.setInterval(() => {
+      if (!document.hidden) forcePlay();
+    }, 700);
+
+    const stopRetries = window.setTimeout(() => {
+      window.clearInterval(retryInterval);
+    }, 15000);
+
+    return () => {
+      window.clearInterval(retryInterval);
+      window.clearTimeout(stopRetries);
+    };
+  }, [isPlaying, forcePlay]);
 
   return (
     <div className="relative w-full h-full">
@@ -90,11 +107,11 @@ const AutoPlayVideo = ({
         controlsList="nodownload nofullscreen noremoteplayback"
         onCanPlay={(event) => {
           onCanPlay?.(event);
-          tryPlay();
+          forcePlay();
         }}
         onLoadedData={(event) => {
           onLoadedData?.(event);
-          tryPlay();
+          forcePlay();
         }}
         className={`autoplay-video ${className}`.trim()}
         style={{ visibility: useFallback && !isPlaying ? 'hidden' : 'visible' }}
