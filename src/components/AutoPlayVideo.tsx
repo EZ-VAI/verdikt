@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 interface AutoPlayVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
   fallbackSrc?: string;
   fallbackAlt?: string;
+  posterSrc?: string;
 }
 
 const AutoPlayVideo = ({
