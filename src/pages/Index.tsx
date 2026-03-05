@@ -88,7 +88,7 @@ const Index = () => {
           <motion.div
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-[220px] h-[220px] overflow-hidden"
+            className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
             style={{ background: '#FFFBF5' }}
           >
             <motion.video
