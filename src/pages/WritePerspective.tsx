@@ -119,6 +119,11 @@ const WritePerspective = () => {
     if (!story.trim() || !caseData) return;
     if (story.trim().length < minChars) return;
 
+    if (detectUnsafeContent(story)) {
+      setShowSafetyScreen(true);
+      return;
+    }
+
     // For Real Talk mode, show the "what I really want" step first
     if (!isQuick && step === 'write') {
       setStep('intent');
