@@ -222,4 +222,14 @@
     0%, 100% { left: -100%; }
     50% { left: 120%; }
   }
+  .autoplay-video::-webkit-media-controls,
+  .autoplay-video::-webkit-media-controls-enclosure,
+  .autoplay-video::-webkit-media-controls-panel,
+  .autoplay-video::-webkit-media-controls-start-playback-button,
+  .autoplay-video::-webkit-media-controls-overlay-play-button {
+    display: none !important;
+    -webkit-appearance: none;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
