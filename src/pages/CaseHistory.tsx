@@ -144,7 +144,7 @@ const CaseHistory = () => {
                     caseData={{}}
                     index={i}
                     isMilestone
-                    milestoneText={MILESTONE_TEXTS[item.milestoneNum!]}
+                    milestoneText={getMilestoneTexts(t)[item.milestoneNum!]}
                     onTap={() => {}}
                   />
                 );
