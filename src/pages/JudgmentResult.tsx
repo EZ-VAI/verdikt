@@ -327,7 +327,7 @@ const JudgmentResult = () => {
               transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
             >
               <h2 style={{ fontSize: '36px', fontWeight: 900, color: 'transparent', background: 'linear-gradient(135deg, #FF416C, #FF6B35)', WebkitBackgroundClip: 'text', backgroundClip: 'text', fontFamily: 'Nunito, sans-serif' }}>
-                {winnerName} {t('result.wins')}
+                {isTie ? t('result.you_tied') : `${winnerName} ${t('result.wins')}`}
               </h2>
               {(caseData as any)?.topic && (
                 <p className="text-sm mt-2" style={{ color: SIDE_A_COLOR }}>
