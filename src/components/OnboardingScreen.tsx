@@ -37,14 +37,23 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
             <LanguagePicker />
           </motion.div>
 
-          <motion.img
-            src={judgeDefault}
-            alt="Mubabawu the Judge Cat"
-            className="w-[200px] h-[200px] object-contain mb-8"
+          <motion.div
+            className="w-[220px] h-[220px] overflow-hidden rounded-[32px] mb-8"
+            style={{ background: '#FFFBF5' }}
             initial={{ opacity: 0, scale: 0.5, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
-          />
+          >
+            <video
+              src={mubabawuIdle}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+              style={{ mixBlendMode: 'multiply' }}
+            />
+          </motion.div>
 
           <motion.h1
             className="text-center mb-3"
