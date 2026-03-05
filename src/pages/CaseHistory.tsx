@@ -70,7 +70,7 @@ const CaseHistory = () => {
       <div className="min-h-screen pb-20 bg-background">
         <div className="max-w-md mx-auto px-4 pt-6 pb-8">
           <motion.div className="flex items-center gap-3 mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-card border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
+             <button onClick={() => navigate(-1)} className="p-2 rounded-xl bg-card border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
               <ArrowLeft className="w-5 h-5 text-foreground" />
             </button>
             <div>
@@ -102,7 +102,7 @@ const CaseHistory = () => {
         {/* Header */}
         <motion.div className="flex items-center justify-between mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/')} className="p-2 rounded-xl bg-card border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
+            <button onClick={() => navigate(-1)} className="p-2 rounded-xl bg-card border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
               <ArrowLeft className="w-5 h-5 text-foreground" />
             </button>
             <div>
