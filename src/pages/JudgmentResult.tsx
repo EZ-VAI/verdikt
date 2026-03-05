@@ -95,6 +95,8 @@ const JudgmentResult = () => {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showPartnerFeelings, setShowPartnerFeelings] = useState(false);
   const [showShareCard, setShowShareCard] = useState(false);
+  const [showReveal, setShowReveal] = useState(false);
+  const [revealDone, setRevealDone] = useState(false);
 
   useEffect(() => {
     if (!token) return;
