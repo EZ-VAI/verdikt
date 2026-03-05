@@ -103,7 +103,7 @@ const JudgmentResult = () => {
     getCaseByToken(token).then((data) => {
       setCaseData(data);
       setLoading(false);
-      if (data.status === 'judged') setShowConfetti(true);
+      if (data.status === 'judged') { setRevealDone(true); setShowConfetti(true); }
     }).catch(() => {
       toast({ title: t('error.case_not_found'), variant: 'destructive' });
       navigate('/');
