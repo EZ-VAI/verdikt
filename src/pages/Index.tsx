@@ -81,14 +81,19 @@ const Index = () => {
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
             <video
-              ref={(el) => { if (el) el.play().catch(() => {}); }}
               src={mubabawuIdle}
               autoPlay
               loop
               muted
               playsInline
+              preload="auto"
+              disablePictureInPicture
+              controlsList="nodownload nofullscreen noremoteplayback"
               controls={false}
-              className="w-full h-full object-cover pointer-events-none"
+              onLoadedData={(e) => {
+                void e.currentTarget.play().catch(() => {});
+              }}
+              className="autoplay-video w-full h-full object-cover pointer-events-none"
               style={{ mixBlendMode: 'multiply' }}
             />
           </motion.div>
