@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getJudgeAvatar, getSavedJudgeId } from '@/lib/judgeAvatars';
 import { useLanguage } from '@/contexts/LanguageContext';
-import catThinking from '@/assets/cat-thinking.jpg';
+import mubabawuThinking from '@/assets/mubabawu_thinking.mp4';
 
 interface DramaticRevealProps {
   loserName: string;
