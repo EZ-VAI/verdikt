@@ -15,6 +15,7 @@ import Auth from "./pages/Auth";
 import MonthlyReport from "./pages/MonthlyReport";
 import Premium from "./pages/Premium";
 import NotFound from "./pages/NotFound";
+import InstallPrompt from "./components/InstallPrompt";
 
 const queryClient = new QueryClient();
 
