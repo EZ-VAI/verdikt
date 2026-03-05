@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import judgeCatNew from '@/assets/judge-cat-new.png';
 import { useLanguage } from '@/contexts/LanguageContext';
+import Confetti from '@/components/Confetti';
 
 interface OnboardingScreenProps {
   onDismiss: () => void;
@@ -8,6 +10,12 @@ interface OnboardingScreenProps {
 
 const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
   const { t } = useLanguage();
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  const handleClick = () => {
+    setShowConfetti(true);
+    setTimeout(() => onDismiss(), 800);
+  };
 
   return (
     <motion.div
@@ -17,6 +25,14 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
+      {showConfetti && (
+        <>
+          <Confetti color="#FF416C" count={25} duration={1.5} />
+          <Confetti color="#FF6B35" count={20} duration={1.5} />
+          <Confetti color="#FFD700" count={15} duration={1.5} />
+        </>
+      )}
+
       <motion.img
         src={judgeCatNew}
         alt="Mubabawu the Judge Cat"
@@ -64,7 +80,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
         transition={{ delay: 0.5 }}
       >
         <button
-          onClick={onDismiss}
+          onClick={handleClick}
           className="w-full font-bold text-white"
           style={{
             background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
