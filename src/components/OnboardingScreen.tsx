@@ -1,0 +1,86 @@
+import { motion } from 'framer-motion';
+import judgeCatNew from '@/assets/judge-cat-new.png';
+
+interface OnboardingScreenProps {
+  onDismiss: () => void;
+}
+
+const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6"
+      style={{ background: '#FFFBF5' }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <motion.img
+        src={judgeCatNew}
+        alt="Mubabawu the Judge Cat"
+        className="w-[200px] h-[200px] object-contain mb-8"
+        initial={{ opacity: 0, scale: 0.5, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
+      />
+
+      <motion.h1
+        className="text-center mb-3"
+        style={{
+          fontSize: '28px',
+          fontWeight: 700,
+          color: '#1A1A1A',
+          fontFamily: 'Nunito, sans-serif',
+        }}
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+      >
+        Finally. An objective opinion.
+      </motion.h1>
+
+      <motion.p
+        className="text-center mb-10"
+        style={{
+          fontSize: '16px',
+          fontWeight: 400,
+          color: '#999999',
+          fontFamily: 'Nunito, sans-serif',
+          maxWidth: '320px',
+        }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.35 }}
+      >
+        Tell your side. They tell theirs. The cat decides.
+      </motion.p>
+
+      <motion.div
+        className="w-full max-w-sm"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+      >
+        <button
+          onClick={onDismiss}
+          className="w-full font-bold text-white"
+          style={{
+            background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+            height: '56px',
+            borderRadius: '999px',
+            fontSize: '17px',
+          }}
+        >
+          Let's go
+        </button>
+        <p
+          className="text-center mt-4"
+          style={{ fontSize: '12px', color: '#999999' }}
+        >
+          No sign up needed.
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+export default OnboardingScreen;
