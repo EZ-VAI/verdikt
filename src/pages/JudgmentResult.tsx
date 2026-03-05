@@ -285,48 +285,102 @@ const JudgmentResult = () => {
           <div className="flex flex-col" style={{ gap: '16px' }}>
 
             {/* === Avatars === */}
-            <motion.div
-              className="flex justify-center items-end gap-4 pt-4"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4 }}
-            >
-              {!sideAWins && (
-                <div className="text-center mb-2">
-                  <div className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden" style={{ filter: 'grayscale(100%)' }}>
-                    <img src={CAT_AVATARS[caseData?.side_a_avatar || 0]?.src} alt={caseData?.side_a_name} className="w-full h-full object-cover" />
-                  </div>
-                  <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_a_name}</p>
-                </div>
-              )}
+            {isTie ? (
+              /* ---- TIE: Both avatars equal, with see-saw balance animation ---- */
               <motion.div
-                className="text-center"
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="flex flex-col items-center pt-4"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5 }}
               >
-                <div className="w-20 h-20 mx-auto rounded-full overflow-hidden" style={{ boxShadow: '0 0 24px rgba(255,200,0,0.5)' }}>
-                  <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
-                </div>
-                <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
-              </motion.div>
-              {sideAWins && (
-                <div className="text-center mb-2">
-                  <div className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden" style={{ filter: 'grayscale(100%)' }}>
-                    <img src={CAT_AVATARS[caseData?.side_b_avatar || 0]?.src} alt={caseData?.side_b_name} className="w-full h-full object-cover" />
-                  </div>
-                  <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_b_name}</p>
-                </div>
-              )}
-            </motion.div>
+                <div className="flex items-center gap-6">
+                  <motion.div
+                    className="text-center"
+                    animate={{ y: [0, -8, 0, 8, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <div className="w-[68px] h-[68px] mx-auto rounded-full overflow-hidden" style={{ boxShadow: `0 0 20px ${SIDE_A_COLOR}40` }}>
+                      <img src={CAT_AVATARS[caseData?.side_a_avatar || 0]?.src} alt={caseData?.side_a_name} className="w-full h-full object-cover" />
+                    </div>
+                    <p className="text-xs font-semibold mt-1" style={{ color: SIDE_A_COLOR }}>{caseData?.side_a_name}</p>
+                  </motion.div>
 
-            {/* === Winner title === */}
+                  {/* Scales of justice icon */}
+                  <motion.div
+                    animate={{ rotate: [0, -8, 0, 8, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="flex flex-col items-center"
+                  >
+                    <span style={{ fontSize: '32px' }}>⚖️</span>
+                  </motion.div>
+
+                  <motion.div
+                    className="text-center"
+                    animate={{ y: [0, 8, 0, -8, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <div className="w-[68px] h-[68px] mx-auto rounded-full overflow-hidden" style={{ boxShadow: `0 0 20px ${SIDE_B_COLOR}40` }}>
+                      <img src={CAT_AVATARS[caseData?.side_b_avatar || 0]?.src} alt={caseData?.side_b_name} className="w-full h-full object-cover" />
+                    </div>
+                    <p className="text-xs font-semibold mt-1" style={{ color: SIDE_B_COLOR }}>{caseData?.side_b_name}</p>
+                  </motion.div>
+                </div>
+              </motion.div>
+            ) : (
+              /* ---- NORMAL: Winner big, loser small grayscale ---- */
+              <motion.div
+                className="flex justify-center items-end gap-4 pt-4"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4 }}
+              >
+                {!sideAWins && (
+                  <div className="text-center mb-2">
+                    <div className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden" style={{ filter: 'grayscale(100%)' }}>
+                      <img src={CAT_AVATARS[caseData?.side_a_avatar || 0]?.src} alt={caseData?.side_a_name} className="w-full h-full object-cover" />
+                    </div>
+                    <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_a_name}</p>
+                  </div>
+                )}
+                <motion.div
+                  className="text-center"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <div className="w-20 h-20 mx-auto rounded-full overflow-hidden" style={{ boxShadow: '0 0 24px rgba(255,200,0,0.5)' }}>
+                    <img src={CAT_AVATARS[winnerAvatar]?.src} alt={winnerName} className="w-full h-full object-cover" />
+                  </div>
+                  <p className="text-xs font-semibold mt-1" style={{ color: TEXT_COLOR }}>{winnerName}</p>
+                </motion.div>
+                {sideAWins && (
+                  <div className="text-center mb-2">
+                    <div className="w-[52px] h-[52px] mx-auto rounded-full overflow-hidden" style={{ filter: 'grayscale(100%)' }}>
+                      <img src={CAT_AVATARS[caseData?.side_b_avatar || 0]?.src} alt={caseData?.side_b_name} className="w-full h-full object-cover" />
+                    </div>
+                    <p className="text-xs mt-1" style={{ color: '#999999' }}>{caseData?.side_b_name}</p>
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* === Winner/Tie title === */}
             <motion.div
               className="text-center"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, type: 'spring', bounce: 0.5 }}
             >
-              <h2 style={{ fontSize: '36px', fontWeight: 900, color: 'transparent', background: 'linear-gradient(135deg, #FF416C, #FF6B35)', WebkitBackgroundClip: 'text', backgroundClip: 'text', fontFamily: 'Nunito, sans-serif' }}>
+              <h2 style={{
+                fontSize: '36px',
+                fontWeight: 900,
+                color: 'transparent',
+                background: isTie
+                  ? 'linear-gradient(135deg, #FF416C, #9B7FE8)'
+                  : 'linear-gradient(135deg, #FF416C, #FF6B35)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                fontFamily: 'Nunito, sans-serif',
+              }}>
                 {isTie ? t('result.you_tied') : `${winnerName} ${t('result.wins')}`}
               </h2>
               {(caseData as any)?.topic && (
