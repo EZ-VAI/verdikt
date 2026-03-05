@@ -275,6 +275,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.advice': '本咪的建议',
     'result.tap_why': '点击看原因',
     'result.wins': '赢了',
+    'result.you_tied': '平局了',
     'result.show_them': '拿去怼TA',
     'result.the_take': '重点来了',
     'result.story_label': '的故事',
