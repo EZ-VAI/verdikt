@@ -222,6 +222,11 @@
     0%, 100% { left: -100%; }
     50% { left: 120%; }
   }
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-enclosure,
+  video::-webkit-media-controls-panel,
+  video::-webkit-media-controls-start-playback-button,
+  video::-webkit-media-controls-overlay-play-button,
   .autoplay-video::-webkit-media-controls,
   .autoplay-video::-webkit-media-controls-enclosure,
   .autoplay-video::-webkit-media-controls-panel,
@@ -233,3 +238,4 @@
     pointer-events: none;
   }
 }
+
