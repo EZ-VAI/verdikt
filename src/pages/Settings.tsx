@@ -27,20 +27,33 @@ const Settings = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
   const { user } = useAuth();
-  const [isPremium, setIsPremium] = useState(false);
+  const [isPremium, setIsPremium] = useState(() => getPremiumTestOverride() ?? false);
   const [lockedJudge, setLockedJudge] = useState<JudgeAvatar | null>(null);
 
   useEffect(() => {
+    const override = getPremiumTestOverride();
+    if (override !== null) {
+      setIsPremium(override);
+      return;
+    }
     if (user) checkPremiumStatus(user.id).then(setIsPremium);
   }, [user]);
 
   const togglePremium = async () => {
-    if (!user) return;
     const newVal = !isPremium;
+    setPremiumTestOverride(newVal);
+
+    if (!user) {
+      setIsPremium(newVal);
+      toast({ title: newVal ? '🎉 Premium test mode activated!' : 'Premium test mode deactivated' });
+      return;
+    }
+
     const { error } = await supabase
       .from('profiles')
       .update({ is_premium: newVal, premium_until: newVal ? '2099-12-31' : null })
       .eq('id', user.id);
+
     if (!error) {
       setIsPremium(newVal);
       toast({ title: newVal ? '🎉 Premium activated!' : 'Premium deactivated' });
