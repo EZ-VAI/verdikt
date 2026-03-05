@@ -8,6 +8,7 @@ import OnboardingScreen from '@/components/OnboardingScreen';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import { createCase } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
+import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
