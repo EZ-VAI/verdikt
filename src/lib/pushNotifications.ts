@@ -1,33 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
-const VAPID_PUBLIC_KEY_STORAGE = 'verdikt-vapid-public-key';
-
-export async function getVapidPublicKey(): Promise<string | null> {
-  // Check localStorage cache first
-  const cached = localStorage.getItem(VAPID_PUBLIC_KEY_STORAGE);
-  if (cached) return cached;
-
-  try {
-    const resp = await fetch(
-      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-vapid-keys`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-      }
-    );
-    if (!resp.ok) return null;
-    const { publicKey } = await resp.json();
-    if (publicKey) {
-      localStorage.setItem(VAPID_PUBLIC_KEY_STORAGE, publicKey);
-    }
-    return publicKey;
-  } catch {
-    return null;
-  }
-}
+// This is the PUBLIC VAPID key - safe to embed in client code
+const VAPID_PUBLIC_KEY = 'BAS7baHdCsG6Inewtv8x84wi-OQUIt4BQclvtcdkXkITZ4go2vvSHrxj4tKzKzUqk7x0aaIEIGWq56z3tcnw5tQ';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
