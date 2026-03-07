@@ -61,7 +61,7 @@ const InstallPrompt = () => {
       window.removeEventListener('beforeinstallprompt', handler);
       window.removeEventListener('show-install-guide', showGuideHandler);
     };
-  }, [platform]);
+  }, []); // remove platform dep so listener is always registered on mount
 
   const handleInstall = useCallback(async () => {
     if (deferredPrompt) {
