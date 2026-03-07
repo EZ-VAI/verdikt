@@ -19,6 +19,7 @@ import {
   updateCaseAvatar, updateCaseTopic, updateCaseTrueIntent,
   generateInviteSummary, updateCaseInviteSummary,
 } from '@/lib/api';
+import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
