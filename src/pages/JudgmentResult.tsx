@@ -101,7 +101,14 @@ const JudgmentResult = () => {
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
+  const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
 
+  // Detect which side the current viewer is based on localStorage marker
+  const viewerSide = (() => {
+    const stored = localStorage.getItem(`verdikt-side-${token}`);
+    if (stored === 'a' || stored === 'b') return stored;
+    return null;
+  })();
   useEffect(() => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
