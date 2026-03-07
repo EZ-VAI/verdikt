@@ -158,6 +158,10 @@ const WritePerspective = () => {
       setCaseData(updated);
 
       if (updated.status === 'ready') {
+        // Partner B just submitted — notify Partner A
+        if (!isA && caseData?.id) {
+          sendPushNotification(caseData.id, 'Verdikt 🐱⚖️', 'Your partner submitted their side! The verdict is in.').catch(() => {});
+        }
         navigate(`/case/${token}/result`);
         return;
       }
