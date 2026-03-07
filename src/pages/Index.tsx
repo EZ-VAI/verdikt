@@ -27,6 +27,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
+  const { isInstalled, triggerInstall } = useInstallPrompt();
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     // Check usage limits if logged in
