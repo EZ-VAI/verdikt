@@ -80,6 +80,8 @@ const WritePerspective = () => {
       setTopic((data as any)?.topic || '');
       setInviteSummary((data as any)?.invite_summary || '');
       setLoading(false);
+      // Store which side this user is viewing for dramatic reveal logic
+      if (side) localStorage.setItem(`verdikt-side-${token}`, side);
     }).catch(() => {
       toast({ title: t('error.case_not_found'), variant: 'destructive' });
       navigate('/');
