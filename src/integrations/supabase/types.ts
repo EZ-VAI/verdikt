@@ -231,6 +231,44 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          case_id: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          side: string
+        }
+        Insert: {
+          auth: string
+          case_id: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          side?: string
+        }
+        Update: {
+          auth?: string
+          case_id?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          side?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reaction_images: {
         Row: {
           created_at: string
