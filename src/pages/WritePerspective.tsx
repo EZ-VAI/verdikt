@@ -19,6 +19,7 @@ import {
   updateCaseAvatar, updateCaseTopic, updateCaseTrueIntent,
   generateInviteSummary, updateCaseInviteSummary,
 } from '@/lib/api';
+import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -157,11 +158,20 @@ const WritePerspective = () => {
       setCaseData(updated);
 
       if (updated.status === 'ready') {
+        // Partner B just submitted — notify Partner A
+        if (!isA && caseData?.id) {
+          sendPushNotification(caseData.id, 'Verdikt 🐱⚖️', 'Your partner submitted their side! The verdict is in.').catch(() => {});
+        }
         navigate(`/case/${token}/result`);
         return;
       }
 
       toast({ title: t('write.submitted') });
+
+      // Subscribe Partner A to push notifications
+      if (isA && caseData?.id) {
+        subscribeToPush(caseData.id, 'a').catch(() => { /* non-critical */ });
+      }
 
       // Generate invite summary in background
       if (isA && story.trim().length >= 20) {
