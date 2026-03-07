@@ -149,8 +149,18 @@ const JudgmentResult = () => {
     try {
       const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
       const result = await requestJudgment(caseData.id, savedJudgeId);
-      setCaseData({ ...caseData, ...result, status: 'judged' });
-      setShowReveal(true);
+      const merged = { ...caseData, ...result, status: 'judged' };
+      setCaseData(merged);
+      // Loser-only reveal
+      const aWins = (merged.side_a_percentage || 0) >= (merged.side_b_percentage || 0);
+      const isTieResult = (merged.side_a_percentage || 0) === (merged.side_b_percentage || 0);
+      const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
+      if (viewerIsLoser || isTieResult || !viewerSide) {
+        setShowReveal(true);
+      } else {
+        setRevealDone(true);
+        setShowConfetti(true);
+      }
     } catch {
       toast({ title: t('error.something_wrong'), variant: 'destructive' });
     } finally {
