@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Plus, X, Crown, FlaskConical } from 'lucide-react';
+import { ArrowLeft, Plus, X, Crown, FlaskConical, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { checkPremiumStatus, getPremiumTestOverride, setPremiumTestOverride } from '@/lib/premium';
 import { JudgeAvatar } from '@/lib/judgeAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
@@ -30,6 +31,7 @@ const Settings = () => {
   const { user } = useAuth();
   const [isPremium, setIsPremium] = useState(() => getPremiumTestOverride() ?? false);
   const [lockedJudge, setLockedJudge] = useState<JudgeAvatar | null>(null);
+  const { canInstall, isInstalled, triggerInstall } = useInstallPrompt();
 
   useEffect(() => {
     const override = getPremiumTestOverride();
@@ -167,6 +169,30 @@ const Settings = () => {
             </button>
           )}
         </motion.div>
+
+        {/* Install App */}
+        {!isInstalled && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12 }}
+            className="mb-8"
+          >
+            <button
+              onClick={triggerInstall}
+              className="w-full flex items-center gap-3 p-4 rounded-2xl bg-card border border-border hover:bg-muted/50 transition-colors"
+              style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Download className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="font-display text-sm font-extrabold text-foreground">Install Verdikt</p>
+                <p className="text-[11px] text-muted-foreground font-body">Add to your home screen for the full experience</p>
+              </div>
+            </button>
+          </motion.div>
+        )}
 
         {/* Dev: Premium Toggle */}
         <motion.div
