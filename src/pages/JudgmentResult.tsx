@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { Loader2, Gavel, ArrowLeft, Lock, Eye } from 'lucide-react';
