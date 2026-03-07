@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Lightbulb, Loader2, ArrowLeft, Heart } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import BottomNav from '@/components/BottomNav';
