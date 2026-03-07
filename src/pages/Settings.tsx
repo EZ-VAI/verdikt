@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { checkPremiumStatus, getPremiumTestOverride, setPremiumTestOverride } from '@/lib/premium';
 import { JudgeAvatar } from '@/lib/judgeAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
