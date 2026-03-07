@@ -41,16 +41,26 @@ const InstallPrompt = () => {
 
     window.addEventListener('beforeinstallprompt', handler);
 
+    const showGuideHandler = () => {
+      setShow(true);
+      setShowGuide(true);
+    };
+    window.addEventListener('show-install-guide', showGuideHandler);
+
     // iOS / fallback — show manual guide prompt
     if (platform === 'ios') {
       const timer = setTimeout(() => setShow(true), 2000);
       return () => {
         clearTimeout(timer);
         window.removeEventListener('beforeinstallprompt', handler);
+        window.removeEventListener('show-install-guide', showGuideHandler);
       };
     }
 
-    return () => window.removeEventListener('beforeinstallprompt', handler);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('show-install-guide', showGuideHandler);
+    };
   }, [platform]);
 
   const handleInstall = useCallback(async () => {
