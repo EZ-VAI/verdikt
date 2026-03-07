@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Download } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
@@ -15,6 +16,7 @@ import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 const ONBOARDING_KEY = 'verdikt-onboarding-seen';
 
@@ -25,6 +27,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useAuth();
+  const { isInstalled, triggerInstall } = useInstallPrompt();
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     // Check usage limits if logged in
@@ -163,6 +166,27 @@ const Index = () => {
               </p>
             </div>
           </motion.button>
+
+          {/* Install App prompt */}
+          {!isInstalled && (
+            <motion.button
+              onClick={triggerInstall}
+              className="w-full flex items-center gap-3 p-4 text-left transition-all duration-150"
+              style={cardStyle}
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' }}
+              whileTap={{ scale: 1.02 }}
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 pointer-events-none">
+                <Download className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 pointer-events-none">
+                <p className="font-semibold text-sm text-foreground">📱 Install Verdikt</p>
+                <p className="text-xs text-muted-foreground">Add to home screen for the best experience</p>
+              </div>
+            </motion.button>
+          )}
         </div>
       </div>
 
