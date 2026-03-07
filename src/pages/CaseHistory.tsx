@@ -10,6 +10,7 @@ import { getAllCases } from '@/lib/api';
 import { checkPremiumStatus } from '@/lib/premium';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import LanguagePicker from '@/components/LanguagePicker';
 
 const MILESTONE_COUNTS = [1, 10, 30, 50];
 const getMilestoneTexts = (t: (key: string) => string): Record<number, string> => ({
