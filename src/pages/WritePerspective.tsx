@@ -89,13 +89,16 @@ const WritePerspective = () => {
     });
   }, [token]);
 
+  const [verdictReady, setVerdictReady] = useState(false);
+
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
       setCaseData(updated);
       if (updated.status === 'judged') {
-        navigate(`/case/${token}/result`);
+        // Don't hard-redirect — show a banner so user isn't interrupted
+        setVerdictReady(true);
       }
     });
     return () => { channel.unsubscribe(); };

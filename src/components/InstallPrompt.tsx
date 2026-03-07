@@ -25,7 +25,12 @@ const InstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const platform = detectPlatform();
 
+  // Suppress install prompt on Partner B's writing page — they should participate frictionlessly
+  const isPartnerBRoute = /\/case\/[^/]+\/side\/b/.test(window.location.pathname);
+
   useEffect(() => {
+    if (isPartnerBRoute) return; // Never auto-show for Partner B
+
     const visits = parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10) + 1;
     localStorage.setItem(VISIT_COUNT_KEY, String(visits));
 
