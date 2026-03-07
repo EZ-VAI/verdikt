@@ -17,6 +17,8 @@ import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/a
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
+import LanguagePicker from '@/components/LanguagePicker';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
