@@ -113,15 +113,18 @@ const CaseHistory = () => {
               <p className="text-xs text-muted-foreground font-body">{t('history.subtitle')}</p>
             </div>
           </div>
-          {isPremium && (
-            <button
-              onClick={() => navigate('/report')}
-              className="p-2 rounded-xl bg-card border border-border"
-              style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
-            >
-              <Crown className="w-5 h-5 text-accent" />
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <LanguagePicker />
+            {isPremium && (
+              <button
+                onClick={() => navigate('/report')}
+                className="p-2 rounded-xl bg-card border border-border"
+                style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
+              >
+                <Crown className="w-5 h-5 text-accent" />
+              </button>
+            )}
+          </div>
         </motion.div>
 
         {loading || authLoading ? (

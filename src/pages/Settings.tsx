@@ -138,6 +138,7 @@ const Settings = () => {
             <h1 className="font-display text-xl font-extrabold text-foreground">{t('settings.title')}</h1>
             <p className="text-xs text-muted-foreground font-body">{t('settings.subtitle')}</p>
           </div>
+          <LanguagePicker />
           <JudgeCat size="sm" />
         </motion.div>
 
