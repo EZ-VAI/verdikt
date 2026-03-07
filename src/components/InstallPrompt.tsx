@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Share, MoreVertical, PlusSquare, X } from 'lucide-react';
+import { Share, MoreVertical, PlusSquare, X, ArrowUp, Smartphone, ChevronRight } from 'lucide-react';
 
 const VISIT_COUNT_KEY = 'verdikt-pwa-visit-count';
 const DISMISS_COUNT_KEY = 'verdikt-pwa-dismiss-count';
@@ -25,48 +25,56 @@ const InstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const platform = detectPlatform();
 
-  // Suppress install prompt on Partner B's writing page — they should participate frictionlessly
   const isPartnerBRoute = /\/case\/[^/]+\/side\/b/.test(window.location.pathname);
 
   useEffect(() => {
-    if (isPartnerBRoute) return; // Never auto-show for Partner B
-
-    const visits = parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10) + 1;
-    localStorage.setItem(VISIT_COUNT_KEY, String(visits));
-
-    const dismissCount = parseInt(localStorage.getItem(DISMISS_COUNT_KEY) || '0', 10);
-    if (dismissCount >= 2 || visits < 2) return;
-    if (window.matchMedia('(display-mode: standalone)').matches) return;
-
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setShow(true);
-    };
-
-    window.addEventListener('beforeinstallprompt', handler);
-
+    // Always register the show-install-guide listener so explicit user clicks work immediately
     const showGuideHandler = () => {
-      setShow(true);
       setShowGuide(true);
     };
     window.addEventListener('show-install-guide', showGuideHandler);
 
-    // iOS / fallback — show manual guide prompt
-    if (platform === 'ios') {
-      const timer = setTimeout(() => setShow(true), 2000);
-      return () => {
-        clearTimeout(timer);
-        window.removeEventListener('beforeinstallprompt', handler);
-        window.removeEventListener('show-install-guide', showGuideHandler);
-      };
+    // Always register beforeinstallprompt so we capture it regardless of visit count
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+
+    // Auto-show banner logic (gated by visits/dismisses)
+    if (!isPartnerBRoute) {
+      const visits = parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10) + 1;
+      localStorage.setItem(VISIT_COUNT_KEY, String(visits));
+      const dismissCount = parseInt(localStorage.getItem(DISMISS_COUNT_KEY) || '0', 10);
+
+      if (dismissCount < 2 && visits >= 2 && !window.matchMedia('(display-mode: standalone)').matches) {
+        if (platform === 'ios') {
+          const timer = setTimeout(() => setShow(true), 2000);
+          return () => {
+            clearTimeout(timer);
+            window.removeEventListener('beforeinstallprompt', handler);
+            window.removeEventListener('show-install-guide', showGuideHandler);
+          };
+        }
+        // For Android/desktop, the beforeinstallprompt handler above will set deferredPrompt,
+        // and we show the banner when it fires
+        const autoShowHandler = (e: Event) => {
+          setShow(true);
+        };
+        window.addEventListener('beforeinstallprompt', autoShowHandler);
+        return () => {
+          window.removeEventListener('beforeinstallprompt', handler);
+          window.removeEventListener('beforeinstallprompt', autoShowHandler);
+          window.removeEventListener('show-install-guide', showGuideHandler);
+        };
+      }
     }
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
       window.removeEventListener('show-install-guide', showGuideHandler);
     };
-  }, []); // remove platform dep so listener is always registered on mount
+  }, []);
 
   const handleInstall = useCallback(async () => {
     if (deferredPrompt) {
@@ -75,7 +83,6 @@ const InstallPrompt = () => {
       if (outcome === 'accepted') setShow(false);
       setDeferredPrompt(null);
     } else {
-      // No native prompt — show step-by-step guide
       setShowGuide(true);
     }
   }, [deferredPrompt]);
@@ -89,7 +96,6 @@ const InstallPrompt = () => {
 
   return (
     <AnimatePresence>
-      {/* Step-by-step guide overlay */}
       {showGuide && (
         <motion.div
           className="fixed inset-0 z-[100] flex items-end justify-center"
@@ -97,10 +103,10 @@ const InstallPrompt = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-black/50" onClick={handleDismiss} />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleDismiss} />
           <motion.div
-            className="relative w-full max-w-sm mx-4 mb-6 p-6 rounded-2xl bg-card border border-border"
-            style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.15)' }}
+            className="relative w-full max-w-sm mx-4 mb-6 p-6 rounded-2xl bg-card border border-border overflow-hidden"
+            style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.2)' }}
             initial={{ y: 200, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 200, opacity: 0 }}
@@ -108,52 +114,103 @@ const InstallPrompt = () => {
           >
             <button
               onClick={handleDismiss}
-              className="absolute top-3 right-3 p-1.5 rounded-full bg-muted"
+              className="absolute top-3 right-3 p-1.5 rounded-full bg-muted hover:bg-muted/80 transition-colors"
             >
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
 
-            <p className="font-display text-lg font-extrabold text-foreground text-center mb-1">
-              Install Verdikt
-            </p>
-            <p className="text-xs text-muted-foreground font-body text-center mb-5">
-              Get the full app experience
-            </p>
+            {/* Header */}
+            <div className="flex flex-col items-center mb-6">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-3">
+                <Smartphone className="w-7 h-7 text-primary" />
+              </div>
+              <p className="font-display text-lg font-extrabold text-foreground text-center">
+                Install Verdikt
+              </p>
+              <p className="text-xs text-muted-foreground font-body text-center mt-1">
+                Add to your home screen in 3 easy steps
+              </p>
+            </div>
 
             {platform === 'ios' ? (
-              <div className="space-y-4">
-                <Step
+              <div className="space-y-3">
+                <GuideStep
                   number={1}
-                  icon={<Share className="w-5 h-5 text-primary" />}
-                  text={<>Tap the <strong>Share</strong> button in Safari's toolbar</>}
+                  visual={
+                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <Share className="w-5 h-5 text-[#007AFF]" />
+                      <span className="text-sm font-bold text-foreground">Share</span>
+                    </div>
+                  }
+                  instruction="Tap the Share button at the bottom of Safari"
+                  hint={
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                      <ArrowUp className="w-3 h-3" /> It's the square with an arrow pointing up
+                    </span>
+                  }
                 />
-                <Step
+                <GuideStep
                   number={2}
-                  icon={<PlusSquare className="w-5 h-5 text-primary" />}
-                  text={<>Scroll down and tap <strong>"Add to Home Screen"</strong></>}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <PlusSquare className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">Add to Home Screen</span>
+                    </div>
+                  }
+                  instruction="Scroll down in the menu and tap"
+                  hint={
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                      <ChevronRight className="w-3 h-3" /> You may need to scroll down to find it
+                    </span>
+                  }
                 />
-                <Step
+                <GuideStep
                   number={3}
-                  icon={<span className="text-lg">✅</span>}
-                  text={<>Tap <strong>"Add"</strong> — done!</>}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                      <span className="text-base">✅</span>
+                      <span className="text-sm font-bold text-primary">Add</span>
+                    </div>
+                  }
+                  instruction='Tap "Add" in the top-right corner — done!'
                 />
               </div>
             ) : (
-              <div className="space-y-4">
-                <Step
+              <div className="space-y-3">
+                <GuideStep
                   number={1}
-                  icon={<MoreVertical className="w-5 h-5 text-primary" />}
-                  text={<>Tap the <strong>⋮ menu</strong> in your browser</>}
+                  visual={
+                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <MoreVertical className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">⋮ Menu</span>
+                    </div>
+                  }
+                  instruction="Tap the 3-dot menu in your browser's top-right corner"
                 />
-                <Step
+                <GuideStep
                   number={2}
-                  icon={<PlusSquare className="w-5 h-5 text-primary" />}
-                  text={<>Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong></>}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <PlusSquare className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">Install app</span>
+                    </div>
+                  }
+                  instruction='Look for "Install app" or "Add to Home screen"'
+                  hint={
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                      <ChevronRight className="w-3 h-3" /> The wording varies by browser
+                    </span>
+                  }
                 />
-                <Step
+                <GuideStep
                   number={3}
-                  icon={<span className="text-lg">✅</span>}
-                  text={<>Confirm — done!</>}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                      <span className="text-base">✅</span>
+                      <span className="text-sm font-bold text-primary">Install</span>
+                    </div>
+                  }
+                  instruction="Tap Install to confirm — that's it!"
                 />
               </div>
             )}
@@ -169,7 +226,7 @@ const InstallPrompt = () => {
         </motion.div>
       )}
 
-      {/* Initial banner */}
+      {/* Auto-show banner */}
       {show && !showGuide && (
         <motion.div
           className="fixed bottom-0 left-0 right-0 z-[90] px-4 pb-4"
@@ -188,7 +245,6 @@ const InstallPrompt = () => {
             <p className="font-display text-base font-extrabold text-foreground text-center">
               📱 Add Verdikt to your home screen
             </p>
-
             <div className="flex gap-3">
               <button
                 onClick={handleDismiss}
@@ -211,16 +267,27 @@ const InstallPrompt = () => {
   );
 };
 
-const Step = ({ number, icon, text }: { number: number; icon: React.ReactNode; text: React.ReactNode }) => (
+const GuideStep = ({
+  number,
+  visual,
+  instruction,
+  hint,
+}: {
+  number: number;
+  visual: React.ReactNode;
+  instruction: string;
+  hint?: React.ReactNode;
+}) => (
   <div className="flex items-start gap-3">
-    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-      {icon}
+    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary flex items-center justify-center mt-1">
+      <span className="text-xs font-display font-extrabold text-primary-foreground">{number}</span>
     </div>
-    <div className="flex-1 pt-1">
-      <p className="text-sm font-body text-foreground leading-snug">
-        <span className="font-display font-extrabold text-primary mr-1">{number}.</span>
-        {text}
+    <div className="flex-1">
+      <p className="text-sm font-body font-semibold text-foreground leading-snug mb-1.5">
+        {instruction}
       </p>
+      {visual}
+      {hint}
     </div>
   </div>
 );
