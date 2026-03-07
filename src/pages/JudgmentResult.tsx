@@ -159,6 +159,10 @@ const JudgmentResult = () => {
   };
 
   const handleShare = () => {
+    if (isWeChatBrowser()) {
+      setShowWeChatOverlay(true);
+      return;
+    }
     setShowShareCard(true);
     setShowStamp(true);
   };
