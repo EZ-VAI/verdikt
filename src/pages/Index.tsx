@@ -166,29 +166,23 @@ const Index = () => {
               </p>
             </div>
           </motion.button>
-
-          {/* Install App prompt */}
-          {!isInstalled && (
-            <motion.button
-              onClick={triggerInstall}
-              className="w-full flex items-center gap-3 p-4 text-left transition-all duration-150"
-              style={cardStyle}
-              initial={{ opacity: 0, x: -40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' }}
-              whileTap={{ scale: 1.02 }}
-            >
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 pointer-events-none">
-                <Download className="w-5 h-5 text-primary" />
-              </div>
-              <div className="flex-1 pointer-events-none">
-                <p className="font-semibold text-sm text-foreground">📱 Install Verdikt</p>
-                <p className="text-xs text-muted-foreground">Add to home screen for the best experience</p>
-              </div>
-            </motion.button>
-          )}
         </div>
       </div>
+
+      {/* Floating install pop-out */}
+      {!isInstalled && (
+        <motion.button
+          onClick={triggerInstall}
+          className="fixed bottom-24 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg cursor-pointer"
+          initial={{ opacity: 0, x: 80 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 1.2, type: 'spring', damping: 20, stiffness: 200 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Download className="w-4 h-4 pointer-events-none" />
+          <span className="text-sm font-display font-bold pointer-events-none">Install App</span>
+        </motion.button>
+      )}
 
       <UsageLimitModal
         open={limitModal.open}
