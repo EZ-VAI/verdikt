@@ -517,6 +517,34 @@ const WritePerspective = () => {
           />
         )}
       </div>
+
+      {/* Verdict ready banner — shown via realtime when partner submits & judge finishes */}
+      <AnimatePresence>
+        {verdictReady && (
+          <motion.div
+            className="fixed bottom-20 left-0 right-0 z-[80] px-4"
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            transition={{ type: 'spring', damping: 22, stiffness: 260 }}
+          >
+            <div className="max-w-sm mx-auto p-4 rounded-2xl bg-card border border-border"
+              style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.12)' }}>
+              <p className="text-sm font-display font-bold text-foreground text-center mb-1">
+                🐱⚖️ Your partner has submitted. The cat has decided.
+              </p>
+              <button
+                onClick={() => navigate(`/case/${token}/result`)}
+                className="w-full mt-3 h-11 rounded-full font-display font-bold text-sm text-primary-foreground"
+                style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
+              >
+                See verdict
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <BottomNav />
     </div>
   );
