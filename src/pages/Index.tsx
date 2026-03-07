@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Download } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
@@ -15,6 +16,7 @@ import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 const ONBOARDING_KEY = 'verdikt-onboarding-seen';
 
