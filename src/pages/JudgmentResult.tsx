@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { Loader2, Gavel, ArrowLeft, Lock, Eye } from 'lucide-react';
@@ -19,6 +19,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
@@ -102,13 +103,22 @@ const JudgmentResult = () => {
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
   const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
-
+  const [showPostInstall, setShowPostInstall] = useState(false);
+  const { isInstalled, triggerInstall } = useInstallPrompt();
   // Detect which side the current viewer is based on localStorage marker
   const viewerSide = (() => {
     const stored = localStorage.getItem(`verdikt-side-${token}`);
     if (stored === 'a' || stored === 'b') return stored;
     return null;
   })();
+  // Show post-submission install banner for Partner B after a short delay
+  useEffect(() => {
+    if (viewerSide === 'b' && !isInstalled && !window.matchMedia('(display-mode: standalone)').matches) {
+      const timer = setTimeout(() => setShowPostInstall(true), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [viewerSide, isInstalled]);
+
   useEffect(() => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
@@ -592,6 +602,39 @@ const JudgmentResult = () => {
           </div>
         )}
       </div>
+
+      {/* Post-submission install banner for Partner B */}
+      {showPostInstall && (
+        <motion.div
+          className="fixed bottom-20 left-0 right-0 z-[80] px-4"
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ type: 'spring', damping: 22, stiffness: 260 }}
+        >
+          <div className="max-w-sm mx-auto p-4 rounded-2xl bg-card border border-border"
+            style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.12)' }}>
+            <p className="text-sm font-display font-bold text-foreground text-center mb-1">
+              📱 Add Verdikt to your home screen for next time
+            </p>
+            <div className="flex gap-3 mt-3">
+              <button
+                onClick={() => setShowPostInstall(false)}
+                className="flex-1 h-11 rounded-full text-sm font-display font-semibold text-muted-foreground bg-muted"
+              >
+                Skip
+              </button>
+              <button
+                onClick={() => { triggerInstall(); setShowPostInstall(false); }}
+                className="flex-1 h-11 rounded-full text-sm font-display font-bold text-primary-foreground"
+                style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
+              >
+                Install
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
       <BottomNav />
     </div>
   );
