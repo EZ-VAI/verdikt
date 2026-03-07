@@ -158,7 +158,7 @@ const Index = () => {
               <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <p className="font-semibold text-[17px] text-foreground">
+              <p className="font-bold text-xl text-foreground">
                 {loading === 'real' ? t('home.opening') : t('home.real_talk')}
               </p>
               <p className="text-sm mt-0.5 text-muted-foreground">
