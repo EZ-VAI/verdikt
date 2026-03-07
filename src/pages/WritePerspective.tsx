@@ -164,6 +164,11 @@ const WritePerspective = () => {
 
       toast({ title: t('write.submitted') });
 
+      // Subscribe Partner A to push notifications
+      if (isA && caseData?.id) {
+        subscribeToPush(caseData.id, 'a').catch(() => { /* non-critical */ });
+      }
+
       // Generate invite summary in background
       if (isA && story.trim().length >= 20) {
         generateInviteSummary(story).then(async (data) => {
