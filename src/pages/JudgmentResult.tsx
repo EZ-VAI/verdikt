@@ -127,7 +127,17 @@ const JudgmentResult = () => {
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        setShowReveal(true);
+        // Only show dramatic reveal to the losing side (or if we don't know the side)
+        const aWins = (payload.new.side_a_percentage || 0) >= (payload.new.side_b_percentage || 0);
+        const isTieResult = (payload.new.side_a_percentage || 0) === (payload.new.side_b_percentage || 0);
+        const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
+        if (viewerIsLoser || isTieResult || !viewerSide) {
+          setShowReveal(true);
+        } else {
+          // Winner skips dramatic reveal, goes straight to confetti
+          setRevealDone(true);
+          setShowConfetti(true);
+        }
       }
     });
     return () => { channel.unsubscribe(); };
