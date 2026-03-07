@@ -103,7 +103,8 @@ const JudgmentResult = () => {
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
   const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
-
+  const [showPostInstall, setShowPostInstall] = useState(false);
+  const { isInstalled, triggerInstall } = useInstallPrompt();
   // Detect which side the current viewer is based on localStorage marker
   const viewerSide = (() => {
     const stored = localStorage.getItem(`verdikt-side-${token}`);
