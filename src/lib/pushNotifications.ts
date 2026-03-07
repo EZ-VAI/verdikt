@@ -24,16 +24,13 @@ export async function subscribeToPush(caseId: string, side: string): Promise<boo
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return false;
 
-    const vapidKey = await getVapidPublicKey();
-    if (!vapidKey) return false;
-
     const registration = await navigator.serviceWorker.ready;
     
     let subscription = await registration.pushManager.getSubscription();
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey).buffer as ArrayBuffer,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY).buffer as ArrayBuffer,
       });
     }
 
