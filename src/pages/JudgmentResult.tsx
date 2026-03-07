@@ -111,6 +111,14 @@ const JudgmentResult = () => {
     if (stored === 'a' || stored === 'b') return stored;
     return null;
   })();
+  // Show post-submission install banner for Partner B after a short delay
+  useEffect(() => {
+    if (viewerSide === 'b' && !isInstalled && !window.matchMedia('(display-mode: standalone)').matches) {
+      const timer = setTimeout(() => setShowPostInstall(true), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [viewerSide, isInstalled]);
+
   useEffect(() => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
