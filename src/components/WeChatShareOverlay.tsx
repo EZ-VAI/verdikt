@@ -1,0 +1,83 @@
+import { motion, AnimatePresence } from 'framer-motion';
+import { X } from 'lucide-react';
+
+interface WeChatShareOverlayProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function isWeChatBrowser(): boolean {
+  const ua = navigator.userAgent.toLowerCase();
+  return /micromessenger/i.test(ua);
+}
+
+const WeChatShareOverlay = ({ open, onClose }: WeChatShareOverlayProps) => {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[9999] flex flex-col"
+          style={{ background: 'rgba(0,0,0,0.85)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          {/* Arrow pointing to top right */}
+          <motion.div
+            className="self-end mr-6 mt-4"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <svg width="60" height="80" viewBox="0 0 60 80" fill="none">
+              <path
+                d="M30 80 L30 20 L10 40"
+                stroke="white"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <path
+                d="M30 20 L50 40"
+                stroke="white"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </svg>
+          </motion.div>
+
+          <motion.div
+            className="self-end mr-4 mt-2"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <p className="text-white text-center font-bold text-lg" style={{ fontFamily: 'Nunito, sans-serif' }}>
+              Tap <span className="text-2xl tracking-wider">···</span> then select
+            </p>
+            <p className="text-white text-center font-bold text-lg" style={{ fontFamily: 'Nunito, sans-serif' }}>
+              "Share to friend"
+            </p>
+          </motion.div>
+
+          {/* Close button */}
+          <motion.button
+            className="absolute bottom-12 left-1/2 -translate-x-1/2 p-3 rounded-full bg-white/20"
+            onClick={onClose}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+          >
+            <X className="w-6 h-6 text-white" />
+          </motion.button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default WeChatShareOverlay;

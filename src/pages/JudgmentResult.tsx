@@ -17,6 +17,8 @@ import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/a
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
+import LanguagePicker from '@/components/LanguagePicker';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
@@ -99,7 +101,14 @@ const JudgmentResult = () => {
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
+  const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
 
+  // Detect which side the current viewer is based on localStorage marker
+  const viewerSide = (() => {
+    const stored = localStorage.getItem(`verdikt-side-${token}`);
+    if (stored === 'a' || stored === 'b') return stored;
+    return null;
+  })();
   useEffect(() => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
@@ -118,7 +127,17 @@ const JudgmentResult = () => {
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        setShowReveal(true);
+        // Only show dramatic reveal to the losing side (or if we don't know the side)
+        const aWins = (payload.new.side_a_percentage || 0) >= (payload.new.side_b_percentage || 0);
+        const isTieResult = (payload.new.side_a_percentage || 0) === (payload.new.side_b_percentage || 0);
+        const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
+        if (viewerIsLoser || isTieResult || !viewerSide) {
+          setShowReveal(true);
+        } else {
+          // Winner skips dramatic reveal, goes straight to confetti
+          setRevealDone(true);
+          setShowConfetti(true);
+        }
       }
     });
     return () => { channel.unsubscribe(); };
@@ -130,8 +149,18 @@ const JudgmentResult = () => {
     try {
       const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
       const result = await requestJudgment(caseData.id, savedJudgeId);
-      setCaseData({ ...caseData, ...result, status: 'judged' });
-      setShowReveal(true);
+      const merged = { ...caseData, ...result, status: 'judged' };
+      setCaseData(merged);
+      // Loser-only reveal
+      const aWins = (merged.side_a_percentage || 0) >= (merged.side_b_percentage || 0);
+      const isTieResult = (merged.side_a_percentage || 0) === (merged.side_b_percentage || 0);
+      const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
+      if (viewerIsLoser || isTieResult || !viewerSide) {
+        setShowReveal(true);
+      } else {
+        setRevealDone(true);
+        setShowConfetti(true);
+      }
     } catch {
       toast({ title: t('error.something_wrong'), variant: 'destructive' });
     } finally {
@@ -140,6 +169,10 @@ const JudgmentResult = () => {
   };
 
   const handleShare = () => {
+    if (isWeChatBrowser()) {
+      setShowWeChatOverlay(true);
+      return;
+    }
     setShowShareCard(true);
     setShowStamp(true);
   };
@@ -184,6 +217,10 @@ const JudgmentResult = () => {
 
   return (
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
+      <div className="absolute top-4 right-4 z-50">
+        <LanguagePicker />
+      </div>
+      <WeChatShareOverlay open={showWeChatOverlay} onClose={() => setShowWeChatOverlay(false)} />
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
       <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />

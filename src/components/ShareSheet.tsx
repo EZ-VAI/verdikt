@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Copy, Check, Share2 } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 
 interface ShareSheetProps {
   shareLink: string;
@@ -12,6 +13,7 @@ interface ShareSheetProps {
 
 const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
   const [copied, setCopied] = useState(false);
+  const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -35,22 +37,46 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
     }
   };
 
+  const handleWeChat = () => {
+    if (isWeChatBrowser()) {
+      setShowWeChatOverlay(true);
+    } else {
+      // Outside WeChat, copy link and hint
+      navigator.clipboard.writeText(shareLink);
+      toast({ title: '🔗 Link copied! Paste in WeChat' });
+    }
+  };
+
   const encodedUrl = encodeURIComponent(shareLink);
   const encodedText = encodeURIComponent(resolvedText);
-  const encodedTitle = encodeURIComponent(resolvedTitle);
 
-  const socials = [
-    { label: 'WhatsApp', emoji: '💬', href: `https://wa.me/?text=${encodedText}%20${encodedUrl}` },
-    { label: 'iMessage', emoji: '💌', href: `sms:?&body=${encodedText}%20${encodedUrl}` },
-    { label: 'X', emoji: '𝕏', href: `https://x.com/intent/tweet?text=${encodedText}&url=${encodedUrl}` },
-    { label: 'Facebook', emoji: '📘', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
-    { label: 'Telegram', emoji: '✈️', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
-    { label: 'WeChat', emoji: '💚', href: `weixin://dl/moments` },
-    { label: 'Email', emoji: '📧', href: `mailto:?subject=${encodedTitle}&body=${encodedText}%20${encodedUrl}` },
+  const pills = [
+    {
+      label: 'WeChat',
+      bg: '#07C160',
+      onClick: handleWeChat,
+    },
+    {
+      label: 'WhatsApp',
+      bg: '#25D366',
+      href: `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
+    },
+    {
+      label: 'Telegram',
+      bg: '#0088CC',
+      href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+    },
+    {
+      label: 'iMessage',
+      bg: '#34C759',
+      href: `sms:?&body=${encodedText}%20${encodedUrl}`,
+    },
   ];
 
   return (
     <div className="space-y-4">
+      <WeChatShareOverlay open={showWeChatOverlay} onClose={() => setShowWeChatOverlay(false)} />
+
       {/* Copy link row */}
       <div className="flex gap-2">
         <input
@@ -66,35 +92,63 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
         </button>
       </div>
 
-      {/* Social share grid */}
-      <div className="grid grid-cols-3 gap-2">
-        {socials.map((s, i) => (
-          <motion.a
-            key={s.label}
-            href={s.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col items-center gap-1 p-3 rounded-xl bg-secondary border-2 border-border hover:border-primary transition-colors"
+      {/* Text pill buttons */}
+      <div className="flex flex-wrap gap-2">
+        {pills.map((pill, i) => (
+          <motion.div
+            key={pill.label}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
           >
-            <span className="text-2xl">{s.emoji}</span>
-            <span className="text-[11px] font-body font-semibold text-muted-foreground">{s.label}</span>
-          </motion.a>
+            {pill.href ? (
+              <a
+                href={pill.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
+                style={{ background: pill.bg }}
+              >
+                {pill.label}
+              </a>
+            ) : (
+              <button
+                onClick={pill.onClick}
+                className="inline-block px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
+                style={{ background: pill.bg }}
+              >
+                {pill.label}
+              </button>
+            )}
+          </motion.div>
         ))}
-      </div>
 
-      {/* Native share button (mobile) */}
-      {typeof navigator !== 'undefined' && 'share' in navigator && (
-        <button
-          onClick={handleNativeShare}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm btn-3d"
+        {/* Copy Link pill */}
+        <motion.button
+          onClick={handleCopy}
+          className="px-5 py-2.5 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
+          style={{ background: '#999999', color: 'white' }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: pills.length * 0.05 }}
         >
-          <Share2 className="w-4 h-4" />
-          {t('share.via')}
-        </button>
-      )}
+          {copied ? '✓ Copied' : 'Copy Link'}
+        </motion.button>
+
+        {/* More pill (native share) */}
+        {typeof navigator !== 'undefined' && 'share' in navigator && (
+          <motion.button
+            onClick={handleNativeShare}
+            className="px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
+            style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: (pills.length + 1) * 0.05 }}
+          >
+            More…
+          </motion.button>
+        )}
+      </div>
     </div>
   );
 };

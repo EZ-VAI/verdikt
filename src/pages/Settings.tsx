@@ -13,6 +13,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { checkPremiumStatus, getPremiumTestOverride, setPremiumTestOverride } from '@/lib/premium';
 import { JudgeAvatar } from '@/lib/judgeAvatars';
+import LanguagePicker from '@/components/LanguagePicker';
 
 const DEFAULT_LABELS = ['cooked', 'fair', 'red flag', 'dead'];
 
@@ -137,6 +138,7 @@ const Settings = () => {
             <h1 className="font-display text-xl font-extrabold text-foreground">{t('settings.title')}</h1>
             <p className="text-xs text-muted-foreground font-body">{t('settings.subtitle')}</p>
           </div>
+          <LanguagePicker />
           <JudgeCat size="sm" />
         </motion.div>
 
