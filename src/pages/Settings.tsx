@@ -31,6 +31,7 @@ const Settings = () => {
   const { user } = useAuth();
   const [isPremium, setIsPremium] = useState(() => getPremiumTestOverride() ?? false);
   const [lockedJudge, setLockedJudge] = useState<JudgeAvatar | null>(null);
+  const { canInstall, isInstalled, triggerInstall } = useInstallPrompt();
 
   useEffect(() => {
     const override = getPremiumTestOverride();
