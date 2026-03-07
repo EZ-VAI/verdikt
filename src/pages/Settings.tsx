@@ -180,13 +180,13 @@ const Settings = () => {
           >
             <button
               onClick={triggerInstall}
-              className="w-full flex items-center gap-3 p-4 rounded-2xl bg-card border border-border hover:bg-muted/50 transition-colors"
+              className="w-full flex items-center gap-3 p-4 rounded-2xl bg-card border border-border hover:bg-muted/50 transition-colors cursor-pointer"
               style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
             >
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 pointer-events-none">
                 <Download className="w-5 h-5 text-primary" />
               </div>
-              <div className="flex-1 text-left">
+              <div className="flex-1 text-left pointer-events-none">
                 <p className="font-display text-sm font-extrabold text-foreground">Install Verdikt</p>
                 <p className="text-[11px] text-muted-foreground font-body">Add to your home screen for the full experience</p>
               </div>
