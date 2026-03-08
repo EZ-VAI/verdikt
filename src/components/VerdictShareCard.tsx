@@ -335,8 +335,8 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               {/* Format toggle */}
               <div className="flex gap-2 mb-4">
                 {([
-                  { key: 'story' as CardFormat, label: '9:16 Story', icon: '📱' },
-                  { key: 'square' as CardFormat, label: '1:1 Square', icon: '⬜' },
+                  { key: 'story' as CardFormat, label: t('share.story_format'), icon: '📱' },
+                  { key: 'square' as CardFormat, label: t('share.square_format'), icon: '⬜' },
                 ]).map((f) => (
                   <button
                     key={f.key}
