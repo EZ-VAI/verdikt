@@ -411,7 +411,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                       }}
                     >
                       {copied ? <Check className="w-4 h-4" style={{ color: '#07C160' }} /> : <Copy className="w-4 h-4" />}
-                      {copied ? 'Copied!' : 'Copy Link'}
+                      {copied ? t('share.copied') : t('share.copy_link')}
                     </button>
                   </div>
                 </div>
