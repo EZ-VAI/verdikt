@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, Share2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -67,20 +67,21 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
         shareText={resolvedText}
       />
 
-      <div className="flex gap-2">
-        <input
-          readOnly
-          value={shareLink}
-          className="flex-1 p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body truncate focus:outline-none"
-        />
-        <button
-          onClick={handleCopy}
-          className="p-3 rounded-xl bg-primary text-primary-foreground btn-3d"
+      {/* Primary: Share button */}
+      {typeof navigator !== 'undefined' && 'share' in navigator && (
+        <motion.button
+          onClick={handleNativeShare}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
+          style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))' }}
         >
-          {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
-        </button>
-      </div>
+          <Share2 className="w-5 h-5" />
+          {t('share.share_button') || 'Share'}
+        </motion.button>
+      )}
 
+      {/* Platform pills */}
       <div className="flex flex-wrap gap-2">
         {pills.map((pill, i) => (
           <motion.button
@@ -95,30 +96,21 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
             {pill.label}
           </motion.button>
         ))}
+      </div>
 
-        <motion.button
+      {/* Secondary: Copy link */}
+      <div className="flex gap-2">
+        <input
+          readOnly
+          value={shareLink}
+          className="flex-1 p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body truncate focus:outline-none"
+        />
+        <button
           onClick={handleCopy}
-          className="px-5 py-2.5 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
-          style={{ background: '#999999', color: 'white' }}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: pills.length * 0.05 }}
+          className="p-3 rounded-xl bg-muted text-muted-foreground hover:bg-accent transition-colors"
         >
-          {copied ? '✓ Copied' : 'Copy Link'}
-        </motion.button>
-
-        {typeof navigator !== 'undefined' && 'share' in navigator && (
-          <motion.button
-            onClick={handleNativeShare}
-            className="px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
-            style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: (pills.length + 1) * 0.05 }}
-          >
-            More…
-          </motion.button>
-        )}
+          {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}
+        </button>
       </div>
     </div>
   );
