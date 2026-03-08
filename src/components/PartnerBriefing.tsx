@@ -33,7 +33,7 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
   const displayName = partnerAName?.trim() || t('briefing.someone');
   const topicText = topic?.trim() || t('briefing.generic_topic');
 
-  const bubbles = language === 'zh' ? SPEECH_BUBBLES_ZH : SPEECH_BUBBLES_EN;
+  const bubbles = lang === 'zh' ? SPEECH_BUBBLES_ZH : SPEECH_BUBBLES_EN;
   const bubble = bubbles[Math.floor(Math.random() * bubbles.length)];
 
   return (
