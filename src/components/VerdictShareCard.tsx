@@ -65,7 +65,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       }, 'image/png');
     } catch {
       setRendering(false);
-      toast({ title: 'Could not generate image', variant: 'destructive' });
+      toast({ title: t('share.image_failed'), variant: 'destructive' });
     }
   }, [caseData, format]);
 
