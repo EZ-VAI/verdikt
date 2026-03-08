@@ -27,7 +27,7 @@ const SPEECH_BUBBLES_ZH = [
 ];
 
 const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBriefingProps) => {
-  const { t, language } = useLanguage();
+  const { t, lang } = useLanguage();
   const isQuick = mode === 'quick';
 
   const displayName = partnerAName?.trim() || t('briefing.someone');
