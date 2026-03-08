@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
+import ShareHelperSheet from '@/components/ShareHelperSheet';
 
 interface ShareSheetProps {
   shareLink: string;
@@ -11,16 +12,17 @@ interface ShareSheetProps {
   text?: string;
 }
 
+type HelperPlatform = 'wechat' | 'whatsapp' | 'imessage' | 'telegram';
+
 const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
   const [copied, setCopied] = useState(false);
   const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
+  const [helperPlatform, setHelperPlatform] = useState<HelperPlatform | null>(null);
   const { toast } = useToast();
   const { t } = useLanguage();
 
   const resolvedTitle = title || t('share.title');
   const resolvedText = text || t('share.text');
-  const encodedUrl = encodeURIComponent(shareLink);
-  const encodedText = encodeURIComponent(resolvedText);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(shareLink);
@@ -39,86 +41,31 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
     }
   };
 
-  const openWithFallback = (appUrl: string, fallbackUrl?: string) => {
-    let switchedApp = false;
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') switchedApp = true;
-    };
-
-    document.addEventListener('visibilitychange', onVisibilityChange, { once: true });
-    window.location.href = appUrl;
-
-    if (fallbackUrl) {
-      window.setTimeout(() => {
-        document.removeEventListener('visibilitychange', onVisibilityChange);
-        if (!switchedApp && document.visibilityState === 'visible') {
-          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-        }
-      }, 900);
-    }
-  };
-
-  const handleWeChat = async () => {
-    if (isWeChatBrowser()) {
+  const handlePlatformClick = (platform: HelperPlatform) => {
+    if (platform === 'wechat' && isWeChatBrowser()) {
       setShowWeChatOverlay(true);
       return;
     }
-
-    // WeChat doesn't support prefilled web share-to-friend payloads via public URL.
-    // Best effort: open app, else native share, else copy.
-    openWithFallback('weixin://dl/chat');
-    const nativeShared = await handleNativeShare();
-    if (!nativeShared) {
-      await handleCopy();
-      toast({ title: 'Open WeChat and paste the link' });
-    }
-  };
-
-  const handleWhatsApp = () => {
-    openWithFallback(
-      `whatsapp://send?text=${encodedText}%20${encodedUrl}`,
-      `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
-    );
-  };
-
-  const handleTelegram = () => {
-    openWithFallback(
-      `tg://msg_url?url=${encodedUrl}&text=${encodedText}`,
-      `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
-    );
-  };
-
-  const handleIMessage = () => {
-    openWithFallback(`sms:&body=${encodedText}%20${encodedUrl}`);
+    setHelperPlatform(platform);
   };
 
   const pills = [
-    {
-      label: 'WeChat',
-      bg: '#07C160',
-      onClick: handleWeChat,
-    },
-    {
-      label: 'WhatsApp',
-      bg: '#25D366',
-      onClick: handleWhatsApp,
-    },
-    {
-      label: 'Telegram',
-      bg: '#0088CC',
-      onClick: handleTelegram,
-    },
-    {
-      label: 'iMessage',
-      bg: '#34C759',
-      onClick: handleIMessage,
-    },
+    { label: 'WeChat', bg: '#07C160', platform: 'wechat' as HelperPlatform },
+    { label: 'WhatsApp', bg: '#25D366', platform: 'whatsapp' as HelperPlatform },
+    { label: 'Telegram', bg: '#0088CC', platform: 'telegram' as HelperPlatform },
+    { label: 'iMessage', bg: '#34C759', platform: 'imessage' as HelperPlatform },
   ];
 
   return (
     <div className="space-y-4">
       <WeChatShareOverlay open={showWeChatOverlay} onClose={() => setShowWeChatOverlay(false)} />
+      <ShareHelperSheet
+        open={!!helperPlatform}
+        onClose={() => setHelperPlatform(null)}
+        platform={helperPlatform}
+        shareLink={shareLink}
+        shareText={resolvedText}
+      />
 
       <div className="flex gap-2">
         <input
@@ -141,7 +88,7 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
-            onClick={pill.onClick}
+            onClick={() => handlePlatformClick(pill.platform)}
             className="inline-block px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
             style={{ background: pill.bg }}
           >
@@ -178,4 +125,3 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
 };
 
 export default ShareSheet;
-
