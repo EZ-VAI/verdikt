@@ -176,7 +176,7 @@ const PartnerInputStep = ({
             className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-accent text-accent-foreground font-bold text-sm"
           >
             <Check className="w-4 h-4" />
-            {t('partner.link_sent') || "I've sent the link"}
+            {t('partner.link_sent')}
           </button>
           <button
             onClick={() => setCurrentMode('choose')}
