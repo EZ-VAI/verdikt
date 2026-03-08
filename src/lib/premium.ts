@@ -74,17 +74,8 @@ export async function incrementUsage(userId: string, mode: 'quick' | 'real_talk'
   }
 }
 
-export async function canUseMode(userId: string, mode: 'quick' | 'real_talk'): Promise<{ allowed: boolean; reason?: string }> {
-  const isPremium = await checkPremiumStatus(userId);
-  if (isPremium) return { allowed: true };
-
-  const usage = await getUsageThisMonth(userId);
-  if (mode === 'quick' && usage.quickSettleToday >= FREE_QUICK_SETTLE_PER_DAY) {
-    return { allowed: false, reason: 'quick_limit' };
-  }
-  if (mode === 'real_talk' && usage.realTalkThisMonth >= FREE_REAL_TALK_PER_MONTH) {
-    return { allowed: false, reason: 'real_talk_limit' };
-  }
+export async function canUseMode(_userId: string, _mode: 'quick' | 'real_talk'): Promise<{ allowed: boolean; reason?: string }> {
+  // Everything is free during beta testing
   return { allowed: true };
 }
 
