@@ -27,7 +27,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { safeGoBack } from '@/lib/navigation';
 
-type Step = 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
+type Step = 'briefing' | 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
