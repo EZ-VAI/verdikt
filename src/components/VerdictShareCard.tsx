@@ -398,7 +398,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                       }}
                     >
                       <Download className="w-4 h-4" />
-                      Save
+                      {t('share.save_btn')}
                     </button>
                     <button
                       onClick={handleCopyLink}
