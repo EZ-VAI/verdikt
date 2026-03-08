@@ -20,7 +20,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
-import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 const TEXT_COLOR = '#2C1810';
@@ -104,7 +103,6 @@ const JudgmentResult = () => {
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
-  const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
   const [showPostInstall, setShowPostInstall] = useState(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   // Detect which side the current viewer is based on localStorage marker
@@ -181,10 +179,6 @@ const JudgmentResult = () => {
   };
 
   const handleShare = () => {
-    if (isWeChatBrowser()) {
-      setShowWeChatOverlay(true);
-      return;
-    }
     setShowShareCard(true);
     setShowStamp(true);
   };
@@ -232,7 +226,6 @@ const JudgmentResult = () => {
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>
-      <WeChatShareOverlay open={showWeChatOverlay} onClose={() => setShowWeChatOverlay(false)} />
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
       <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />

@@ -47,31 +47,38 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     setRendering(true);
 
     try {
-      // Wait for DOM to be ready
-      await new Promise(r => setTimeout(r, 100));
+      // Give layout/fonts a moment before capture on mobile webviews
+      await new Promise(r => setTimeout(r, 180));
+      if (document.fonts?.ready) {
+        await document.fonts.ready;
+      }
 
+      const rect = cardRef.current.getBoundingClientRect();
       const canvas = await html2canvas(cardRef.current, {
-        scale: 3,
+        scale: Math.min(window.devicePixelRatio || 2, 3),
         backgroundColor: '#FFFBF5',
         useCORS: true,
         allowTaint: true,
         logging: false,
+        windowWidth: Math.ceil(rect.width),
+        windowHeight: Math.ceil(rect.height),
       });
 
-      canvas.toBlob((blob) => {
-        if (blob) {
-          if (imageUrl) URL.revokeObjectURL(imageUrl);
-          setImageBlob(blob);
-          setImageUrl(URL.createObjectURL(blob));
-        }
-        setRendering(false);
-      }, 'image/png');
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob) {
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        setImageBlob(blob);
+        setImageUrl(URL.createObjectURL(blob));
+      } else {
+        throw new Error('Failed to create image blob');
+      }
     } catch (err) {
       console.error('html2canvas error:', err);
-      setRendering(false);
       toast({ title: t('share.image_failed'), variant: 'destructive' });
+    } finally {
+      setRendering(false);
     }
-  }, [caseData, format]);
+  }, [format, imageUrl, t, toast]);
 
   // Generate when opened or format changes
   useEffect(() => {
@@ -162,11 +169,11 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     <>
       {/* Hidden card for html2canvas capture — rendered off-screen but in DOM */}
       <div style={{ 
-        position: 'fixed', 
-        left: '-9999px', 
-        top: 0, 
+        position: 'fixed',
+        left: 0,
+        top: 0,
+        transform: 'translateX(-200vw)',
         pointerEvents: 'none',
-        opacity: open ? 1 : 0,
       }}>
         <div
           ref={cardRef}
