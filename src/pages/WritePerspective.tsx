@@ -364,7 +364,11 @@ const WritePerspective = () => {
         >
           <button onClick={() => {
             if (step === 'topic') safeGoBack(navigate);
-            else if (step === 'avatar') isQuick && caseData?.topic === null ? setStep('topic') : safeGoBack(navigate);
+            else if (step === 'avatar') {
+              if (!isA) setStep('briefing');
+              else if (isQuick && caseData?.topic === null) setStep('topic');
+              else safeGoBack(navigate);
+            }
             else if (step === 'write') setStep('avatar');
             else if (step === 'intent') setStep('write');
             else if (step === 'review') setStep(isQuick ? 'write' : 'intent');
