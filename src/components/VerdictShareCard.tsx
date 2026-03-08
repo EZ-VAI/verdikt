@@ -115,7 +115,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     const link = window.location.href;
     navigator.clipboard.writeText(link);
     setCopied(true);
-    toast({ title: '🔗 Link copied!' });
+    toast({ title: '🔗 ' + t('share.copied') });
     setTimeout(() => setCopied(false), 2000);
   };
 
