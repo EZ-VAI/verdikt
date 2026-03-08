@@ -1237,6 +1237,16 @@ const translations: Record<Lang, Record<string, string>> = {
     'error.review_failed': 'Não foi possível gerar a revisão',
     'error.submit_failed': 'Não foi possível enviar a história',
     'error.perspective_failed': 'Não foi possível carregar a perspectiva',
+    'share.verdict_title': 'Compartilhar Veredito',
+    'share.story_format': '9:16 Story',
+    'share.square_format': '1:1 Quadrado',
+    'share.share_btn': 'Compartilhar Veredito',
+    'share.save_btn': 'Salvar',
+    'share.copy_link': 'Copiar Link',
+    'share.copied': 'Copiado!',
+    'share.confidence': 'confiança',
+    'share.image_saved': '📸 Imagem salva!',
+    'share.image_failed': 'Não foi possível gerar a imagem',
   },
 };
 
