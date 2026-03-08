@@ -265,7 +265,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               }}>
                 <span style={{ fontSize: 14 }}>🔥</span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#333' }}>
-                  {confidence}% confidence
+                  {confidence}% {t('share.confidence')}
                 </span>
               </div>
             )}
