@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft, Lock, Eye } from 'lucide-react';
+import { Loader2, Gavel, ArrowLeft, Lock, Eye, Share2 } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
