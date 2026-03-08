@@ -87,7 +87,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       a.download = `verdikt-${format}.png`;
       a.click();
       URL.revokeObjectURL(url);
-      toast({ title: '📸 Image saved!' });
+      toast({ title: t('share.image_saved') });
     } catch {
       toast({ title: 'Could not save image', variant: 'destructive' });
     }
