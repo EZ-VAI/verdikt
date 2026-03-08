@@ -264,7 +264,7 @@ const PartnerInputStep = ({
               onClick={() => setCurrentMode('avatar')}
               className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
             >
-              {t('partner.type_instead') || 'Type it myself'}
+              {t('partner.type_instead')}
             </button>
           </div>
         </motion.div>
