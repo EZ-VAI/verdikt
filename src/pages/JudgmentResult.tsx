@@ -258,7 +258,7 @@ const JudgmentResult = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => safeGoBack(navigate)}
             className="p-2 rounded-xl"
             style={{ background: '#FFFFFF', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
           >

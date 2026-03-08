@@ -24,6 +24,7 @@ import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { safeGoBack } from '@/lib/navigation';
 
 type Step = 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
 

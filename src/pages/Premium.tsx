@@ -32,7 +32,7 @@ const Premium = () => {
           style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
         >
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => safeGoBack(navigate)}
             className="p-2 rounded-xl bg-primary-foreground/20 backdrop-blur mb-4"
           >
             <ArrowLeft className="w-5 h-5 text-primary-foreground" />
