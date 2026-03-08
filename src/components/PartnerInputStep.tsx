@@ -132,7 +132,7 @@ const PartnerInputStep = ({
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
-          {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') || 'Link sent! Waiting for their side...' : t('partner.how')}
+          {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') : t('partner.how')}
         </p>
       </div>
 
@@ -176,7 +176,7 @@ const PartnerInputStep = ({
             className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-accent text-accent-foreground font-bold text-sm"
           >
             <Check className="w-4 h-4" />
-            {t('partner.link_sent') || "I've sent the link"}
+            {t('partner.link_sent')}
           </button>
           <button
             onClick={() => setCurrentMode('choose')}
@@ -204,10 +204,10 @@ const PartnerInputStep = ({
               <Clock className="w-10 h-10 text-primary" />
             </motion.div>
             <h3 className="font-display text-base font-bold text-foreground">
-              {t('partner.waiting_title') || 'Waiting for your partner...'}
+              {t('partner.waiting_title')}
             </h3>
             <p className="text-xs text-muted-foreground font-body mt-1 text-center max-w-[260px]">
-              {t('partner.waiting_subtitle') || "We'll let you know when they submit their side"}
+              {t('partner.waiting_subtitle')}
             </p>
           </div>
 
@@ -258,13 +258,13 @@ const PartnerInputStep = ({
               onClick={triggerNativeShare}
               className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
             >
-              {t('partner.reshare') || 'Share again'}
+              {t('partner.reshare')}
             </button>
             <button
               onClick={() => setCurrentMode('avatar')}
               className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
             >
-              {t('partner.type_instead') || 'Type it myself'}
+              {t('partner.type_instead')}
             </button>
           </div>
         </motion.div>
