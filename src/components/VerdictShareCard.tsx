@@ -268,9 +268,11 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       const canvas = drawCardToCanvas(format, caseData, t('share.confidence'));
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (blob) {
-        if (imageUrl) URL.revokeObjectURL(imageUrl);
         setImageBlob(blob);
-        setImageUrl(URL.createObjectURL(blob));
+        setImageUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return URL.createObjectURL(blob);
+        });
       } else {
         throw new Error('toBlob failed');
       }
@@ -280,7 +282,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     } finally {
       setRendering(false);
     }
-  }, [format, caseData, t, imageUrl, toast]);
+  }, [format, caseData, t, toast]);
 
   useEffect(() => {
     if (open) {
