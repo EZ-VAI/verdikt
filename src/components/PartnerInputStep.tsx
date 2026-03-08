@@ -150,6 +150,11 @@ const PartnerInputStep = ({
             {t('partner.send_link')}
           </button>
 
+          {/* Privacy reassurance */}
+          <p className="text-xs text-center font-body text-muted-foreground px-4">
+            🔒 {t('briefing.privacy_note')}
+          </p>
+
           {/* Secondary: Type it yourself */}
           <button
             onClick={() => setCurrentMode('avatar')}
