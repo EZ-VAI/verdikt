@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft, Lock, Eye } from 'lucide-react';
+import { Loader2, Gavel, ArrowLeft, Lock, Eye, Share2 } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
@@ -448,19 +448,21 @@ const JudgmentResult = () => {
               />
             </ScrollReveal>
 
-            {/* === Show them. button === */}
+            {/* === Share Verdict button === */}
             <ScrollReveal delay={0.1}>
               <motion.button
                 onClick={handleShare}
-                className="w-full font-bold text-white"
+                className="w-full font-bold text-white flex items-center justify-center gap-2"
                 style={{
                   background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
                   height: '56px',
                   borderRadius: '999px',
                   fontSize: '17px',
+                  fontFamily: 'Nunito, sans-serif',
                 }}
                 whileTap={{ scale: 0.98 }}
               >
+                <Share2 className="w-5 h-5" />
                 {t('result.show_them')}
               </motion.button>
             </ScrollReveal>
