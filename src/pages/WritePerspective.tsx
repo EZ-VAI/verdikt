@@ -7,6 +7,7 @@ import BottomNav from '@/components/BottomNav';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import StoryReviewStep from '@/components/StoryReviewStep';
 import PartnerInputStep from '@/components/PartnerInputStep';
+import PartnerBriefing from '@/components/PartnerBriefing';
 import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
