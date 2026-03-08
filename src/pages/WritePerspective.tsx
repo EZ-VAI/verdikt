@@ -292,6 +292,7 @@ const WritePerspective = () => {
   return (
     <div className="min-h-screen pb-20 bg-background">
       <OpenInAppBanner />
+      <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Language picker */}
         <div className="flex justify-end mb-2">
           <LanguagePicker />
