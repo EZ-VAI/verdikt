@@ -5,6 +5,7 @@ import ShareSheet from '@/components/ShareSheet';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
 import AvatarPicker from '@/components/AvatarPicker';
+import WaitingRoomGame from '@/components/WaitingRoomGame';
 import { reviewStory } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
