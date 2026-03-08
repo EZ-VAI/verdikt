@@ -300,6 +300,18 @@ const WritePerspective = () => {
     return <ContentSafetyScreen />;
   }
 
+  // Briefing step — full-screen takeover for Partner B
+  if (step === 'briefing') {
+    return (
+      <PartnerBriefing
+        partnerAName={caseData?.side_a_name || ''}
+        topic={caseData?.topic || null}
+        mode={mode}
+        onContinue={() => setStep('avatar')}
+      />
+    );
+  }
+
   const allSteps: Step[] = isQuick
     ? ['topic', 'avatar', 'write', 'partner']
     : ['avatar', 'write', 'intent', 'review', 'partner'];
