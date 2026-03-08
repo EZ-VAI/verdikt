@@ -325,7 +325,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <h3 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 18, color: '#1A1A1A' }}>
-                  Share Verdict
+                  {t('share.verdict_title')}
                 </h3>
                 <button onClick={handleClose} className="p-1">
                   <X className="w-5 h-5" style={{ color: '#999' }} />
