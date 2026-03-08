@@ -7,6 +7,7 @@ import BottomNav from '@/components/BottomNav';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import StoryReviewStep from '@/components/StoryReviewStep';
 import PartnerInputStep from '@/components/PartnerInputStep';
+import PartnerBriefing from '@/components/PartnerBriefing';
 import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
@@ -26,7 +27,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { safeGoBack } from '@/lib/navigation';
 
-type Step = 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
+type Step = 'briefing' | 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
@@ -65,10 +66,27 @@ const WritePerspective = () => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
       setCaseData(data);
+
+      // Edge case: verdict already exists — skip to result
+      if (data.status === 'judged') {
+        navigate(`/case/${token}/result`);
+        return;
+      }
+
       const existingStory = isA ? data.side_a_story : data.side_b_story;
       if (existingStory) {
+        if (!isA) {
+          // Partner B already submitted — show waiting state or go to result
+          if (data.status === 'ready') {
+            navigate(`/case/${token}/result`);
+            return;
+          }
+        }
         setStory(existingStory);
         setStep('partner');
+      } else if (!isA) {
+        // Partner B hasn't submitted yet — show briefing first
+        setStep('briefing');
       } else {
         const caseMode = (data as any).mode;
         if (caseMode === 'quick' && !(data as any).topic) {
@@ -282,6 +300,18 @@ const WritePerspective = () => {
     return <ContentSafetyScreen />;
   }
 
+  // Briefing step — full-screen takeover for Partner B
+  if (step === 'briefing') {
+    return (
+      <PartnerBriefing
+        partnerAName={caseData?.side_a_name || ''}
+        topic={caseData?.topic || null}
+        mode={mode}
+        onContinue={() => setStep('avatar')}
+      />
+    );
+  }
+
   const allSteps: Step[] = isQuick
     ? ['topic', 'avatar', 'write', 'partner']
     : ['avatar', 'write', 'intent', 'review', 'partner'];
@@ -334,7 +364,11 @@ const WritePerspective = () => {
         >
           <button onClick={() => {
             if (step === 'topic') safeGoBack(navigate);
-            else if (step === 'avatar') isQuick && caseData?.topic === null ? setStep('topic') : safeGoBack(navigate);
+            else if (step === 'avatar') {
+              if (!isA) setStep('briefing');
+              else if (isQuick && caseData?.topic === null) setStep('topic');
+              else safeGoBack(navigate);
+            }
             else if (step === 'write') setStep('avatar');
             else if (step === 'intent') setStep('write');
             else if (step === 'review') setStep(isQuick ? 'write' : 'intent');
