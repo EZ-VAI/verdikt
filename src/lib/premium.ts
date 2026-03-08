@@ -14,18 +14,8 @@ export function setPremiumTestOverride(enabled: boolean) {
   localStorage.setItem(PREMIUM_TEST_OVERRIDE_KEY, String(enabled));
 }
 
-export async function checkPremiumStatus(userId: string): Promise<boolean> {
-  const override = getPremiumTestOverride();
-  if (override !== null) return override;
-
-  const { data } = await supabase
-    .from('profiles')
-    .select('is_premium, premium_until')
-    .eq('id', userId)
-    .single();
-  if (!data) return false;
-  if (!(data as any).is_premium) return false;
-  if ((data as any).premium_until && new Date((data as any).premium_until) < new Date()) return false;
+export async function checkPremiumStatus(_userId: string): Promise<boolean> {
+  // Everything is free during beta testing
   return true;
 }
 
