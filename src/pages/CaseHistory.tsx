@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { safeGoBack } from '@/lib/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft, LogIn, Loader2, BookHeart, Crown } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';

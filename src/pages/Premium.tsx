@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { safeGoBack } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
 import BottomNav from '@/components/BottomNav';
 import { getJudgeAvatar } from '@/lib/judgeAvatars';
