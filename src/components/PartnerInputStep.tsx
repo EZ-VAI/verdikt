@@ -204,7 +204,7 @@ const PartnerInputStep = ({
               <Clock className="w-10 h-10 text-primary" />
             </motion.div>
             <h3 className="font-display text-base font-bold text-foreground">
-              {t('partner.waiting_title') || 'Waiting for your partner...'}
+              {t('partner.waiting_title')}
             </h3>
             <p className="text-xs text-muted-foreground font-body mt-1 text-center max-w-[260px]">
               {t('partner.waiting_subtitle') || "We'll let you know when they submit their side"}
