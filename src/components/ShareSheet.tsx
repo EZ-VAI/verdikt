@@ -19,36 +19,79 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
 
   const resolvedTitle = title || t('share.title');
   const resolvedText = text || t('share.text');
+  const encodedUrl = encodeURIComponent(shareLink);
+  const encodedText = encodeURIComponent(resolvedText);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(shareLink);
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(shareLink);
     setCopied(true);
     toast({ title: '🔗 Link copied!' });
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleNativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: resolvedTitle, text: resolvedText, url: shareLink });
-      } catch {
-        // user cancelled
-      }
+    if (!navigator.share) return false;
+    try {
+      await navigator.share({ title: resolvedTitle, text: resolvedText, url: shareLink });
+      return true;
+    } catch {
+      return false;
     }
   };
 
-  const handleWeChat = () => {
+  const openWithFallback = (appUrl: string, fallbackUrl?: string) => {
+    let switchedApp = false;
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') switchedApp = true;
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange, { once: true });
+    window.location.href = appUrl;
+
+    if (fallbackUrl) {
+      window.setTimeout(() => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (!switchedApp && document.visibilityState === 'visible') {
+          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+        }
+      }, 900);
+    }
+  };
+
+  const handleWeChat = async () => {
     if (isWeChatBrowser()) {
       setShowWeChatOverlay(true);
-    } else {
-      // Outside WeChat, copy link and hint
-      navigator.clipboard.writeText(shareLink);
-      toast({ title: '🔗 Link copied! Paste in WeChat' });
+      return;
+    }
+
+    // WeChat doesn't support prefilled web share-to-friend payloads via public URL.
+    // Best effort: open app, else native share, else copy.
+    openWithFallback('weixin://dl/chat');
+    const nativeShared = await handleNativeShare();
+    if (!nativeShared) {
+      await handleCopy();
+      toast({ title: 'Open WeChat and paste the link' });
     }
   };
 
-  const encodedUrl = encodeURIComponent(shareLink);
-  const encodedText = encodeURIComponent(resolvedText);
+  const handleWhatsApp = () => {
+    openWithFallback(
+      `whatsapp://send?text=${encodedText}%20${encodedUrl}`,
+      `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
+    );
+  };
+
+  const handleTelegram = () => {
+    openWithFallback(
+      `tg://msg_url?url=${encodedUrl}&text=${encodedText}`,
+      `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+    );
+  };
+
+  const handleIMessage = () => {
+    openWithFallback(`sms:&body=${encodedText}%20${encodedUrl}`);
+  };
 
   const pills = [
     {
@@ -59,17 +102,17 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
     {
       label: 'WhatsApp',
       bg: '#25D366',
-      href: `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
+      onClick: handleWhatsApp,
     },
     {
       label: 'Telegram',
       bg: '#0088CC',
-      href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+      onClick: handleTelegram,
     },
     {
       label: 'iMessage',
       bg: '#34C759',
-      href: `sms:?&body=${encodedText}%20${encodedUrl}`,
+      onClick: handleIMessage,
     },
   ];
 
@@ -77,7 +120,6 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
     <div className="space-y-4">
       <WeChatShareOverlay open={showWeChatOverlay} onClose={() => setShowWeChatOverlay(false)} />
 
-      {/* Copy link row */}
       <div className="flex gap-2">
         <input
           readOnly
@@ -92,38 +134,21 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
         </button>
       </div>
 
-      {/* Text pill buttons */}
       <div className="flex flex-wrap gap-2">
         {pills.map((pill, i) => (
-          <motion.div
+          <motion.button
             key={pill.label}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
+            onClick={pill.onClick}
+            className="inline-block px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
+            style={{ background: pill.bg }}
           >
-            {pill.href ? (
-              <a
-                href={pill.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
-                style={{ background: pill.bg }}
-              >
-                {pill.label}
-              </a>
-            ) : (
-              <button
-                onClick={pill.onClick}
-                className="inline-block px-5 py-2.5 rounded-full text-white text-sm font-bold transition-opacity hover:opacity-90"
-                style={{ background: pill.bg }}
-              >
-                {pill.label}
-              </button>
-            )}
-          </motion.div>
+            {pill.label}
+          </motion.button>
         ))}
 
-        {/* Copy Link pill */}
         <motion.button
           onClick={handleCopy}
           className="px-5 py-2.5 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
@@ -135,7 +160,6 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
           {copied ? '✓ Copied' : 'Copy Link'}
         </motion.button>
 
-        {/* More pill (native share) */}
         {typeof navigator !== 'undefined' && 'share' in navigator && (
           <motion.button
             onClick={handleNativeShare}
@@ -154,3 +178,4 @@ const ShareSheet = ({ shareLink, title, text }: ShareSheetProps) => {
 };
 
 export default ShareSheet;
+

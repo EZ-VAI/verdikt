@@ -169,11 +169,11 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     <>
       {/* Hidden card for html2canvas capture — rendered off-screen but in DOM */}
       <div style={{ 
-        position: 'fixed', 
-        left: '-9999px', 
-        top: 0, 
+        position: 'fixed',
+        left: 0,
+        top: 0,
+        transform: 'translateX(-200vw)',
         pointerEvents: 'none',
-        opacity: open ? 1 : 0,
       }}>
         <div
           ref={cardRef}
