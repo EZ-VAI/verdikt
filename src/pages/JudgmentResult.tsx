@@ -12,6 +12,7 @@ import FeedbackForm from '@/components/FeedbackForm';
 import Confetti from '@/components/Confetti';
 import DramaticReveal from '@/components/DramaticReveal';
 import BottomNav from '@/components/BottomNav';
+import OpenInAppBanner from '@/components/OpenInAppBanner';
 import VerdictShareCard from '@/components/VerdictShareCard';
 import CaseClosedStamp from '@/components/CaseClosedStamp';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
