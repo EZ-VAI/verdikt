@@ -207,7 +207,7 @@ const PartnerInputStep = ({
               {t('partner.waiting_title')}
             </h3>
             <p className="text-xs text-muted-foreground font-body mt-1 text-center max-w-[260px]">
-              {t('partner.waiting_subtitle') || "We'll let you know when they submit their side"}
+              {t('partner.waiting_subtitle')}
             </p>
           </div>
 
