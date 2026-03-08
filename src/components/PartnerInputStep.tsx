@@ -258,7 +258,7 @@ const PartnerInputStep = ({
               onClick={triggerNativeShare}
               className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
             >
-              {t('partner.reshare') || 'Share again'}
+              {t('partner.reshare')}
             </button>
             <button
               onClick={() => setCurrentMode('avatar')}
