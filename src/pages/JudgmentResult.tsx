@@ -639,6 +639,7 @@ const JudgmentResult = () => {
         </motion.div>
       )}
 
+      <OpenInAppBanner />
       <BottomNav />
     </div>
   );
