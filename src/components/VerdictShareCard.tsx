@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas';
 import judgeCatNew from '@/assets/judge-cat-new.png';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const SIDE_A_COLOR = '#FF416C';
 const SIDE_B_COLOR = '#9B7FE8';
