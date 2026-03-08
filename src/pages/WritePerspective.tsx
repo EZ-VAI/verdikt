@@ -66,10 +66,27 @@ const WritePerspective = () => {
     if (!token) return;
     getCaseByToken(token).then((data) => {
       setCaseData(data);
+
+      // Edge case: verdict already exists — skip to result
+      if (data.status === 'judged') {
+        navigate(`/case/${token}/result`);
+        return;
+      }
+
       const existingStory = isA ? data.side_a_story : data.side_b_story;
       if (existingStory) {
+        if (!isA) {
+          // Partner B already submitted — show waiting state or go to result
+          if (data.status === 'ready') {
+            navigate(`/case/${token}/result`);
+            return;
+          }
+        }
         setStory(existingStory);
         setStep('partner');
+      } else if (!isA) {
+        // Partner B hasn't submitted yet — show briefing first
+        setStep('briefing');
       } else {
         const caseMode = (data as any).mode;
         if (caseMode === 'quick' && !(data as any).topic) {
