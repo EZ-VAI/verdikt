@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Plus, X, Crown, FlaskConical, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { safeGoBack } from '@/lib/navigation';
 import BottomNav from '@/components/BottomNav';
 import JudgeCat from '@/components/JudgeCat';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
@@ -130,7 +131,7 @@ const Settings = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => safeGoBack(navigate)}
             className="p-2 rounded-xl bg-card border border-border"
             style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}
           >

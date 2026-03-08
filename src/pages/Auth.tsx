@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { safeGoBack } from '@/lib/navigation';
 import { motion } from 'framer-motion';
 import { Mail, Loader2, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -60,7 +61,7 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: '#FFFBF5' }}>
       <div className="max-w-md mx-auto w-full px-6 pt-8">
-        <button onClick={() => navigate(-1)} className="p-2 rounded-xl bg-white border border-border mb-6" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
+        <button onClick={() => safeGoBack(navigate)} className="p-2 rounded-xl bg-white border border-border mb-6" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
           <ArrowLeft className="w-5 h-5" style={{ color: '#2C1810' }} />
         </button>
 

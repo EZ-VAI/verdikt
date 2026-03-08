@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { safeGoBack } from '@/lib/navigation';
 import { Button } from '@/components/ui/button';
 import BottomNav from '@/components/BottomNav';
 import { getJudgeAvatar } from '@/lib/judgeAvatars';
@@ -32,7 +33,7 @@ const Premium = () => {
           style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)' }}
         >
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => safeGoBack(navigate)}
             className="p-2 rounded-xl bg-primary-foreground/20 backdrop-blur mb-4"
           >
             <ArrowLeft className="w-5 h-5 text-primary-foreground" />

@@ -24,6 +24,7 @@ import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { safeGoBack } from '@/lib/navigation';
 
 type Step = 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
 
@@ -328,13 +329,13 @@ const WritePerspective = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button onClick={() => {
-            if (step === 'avatar') navigate(-1);
-            else if (step === 'topic') navigate(-1);
+            if (step === 'topic') safeGoBack(navigate);
+            else if (step === 'avatar') isQuick && caseData?.topic === null ? setStep('topic') : safeGoBack(navigate);
             else if (step === 'write') setStep('avatar');
             else if (step === 'intent') setStep('write');
             else if (step === 'review') setStep(isQuick ? 'write' : 'intent');
             else if (step === 'partner') setStep(isQuick ? 'write' : 'review');
-            else navigate(-1);
+            else safeGoBack(navigate);
           }} className="p-2 rounded-xl bg-secondary border-2 border-border btn-3d">
             <ArrowLeft className="w-5 h-5" />
           </button>

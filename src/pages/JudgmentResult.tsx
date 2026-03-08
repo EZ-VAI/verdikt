@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { safeGoBack } from '@/lib/navigation';
 import { motion, useInView } from 'framer-motion';
 import { Loader2, Gavel, ArrowLeft, Lock, Eye, Share2 } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
@@ -257,7 +258,7 @@ const JudgmentResult = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => safeGoBack(navigate)}
             className="p-2 rounded-xl"
             style={{ background: '#FFFFFF', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
           >
