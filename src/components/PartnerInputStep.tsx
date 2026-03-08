@@ -132,7 +132,7 @@ const PartnerInputStep = ({
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
-          {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') || 'Link sent! Waiting for their side...' : t('partner.how')}
+          {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') : t('partner.how')}
         </p>
       </div>
 
