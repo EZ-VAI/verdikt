@@ -243,6 +243,9 @@ const PartnerInputStep = ({
             ))}
           </div>
 
+          {/* Mini-game */}
+          <WaitingRoomGame />
+
           {/* Copy link fallback */}
           <div className="flex gap-2">
             <input
