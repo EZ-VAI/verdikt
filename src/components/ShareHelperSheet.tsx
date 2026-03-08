@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Copy, Check, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
@@ -81,34 +81,52 @@ const ShareHelperSheet = ({ open, onClose, platform, shareLink, shareText }: Sha
 
   const config = platform ? platformConfig[platform] : null;
 
-  // Attempt deep link on open
+  // Attempt deep link on open — use a hidden iframe to avoid navigating away
   useEffect(() => {
     if (!open || !config || !platform) return;
     setStatus('trying');
     setCopied(false);
 
+    const deepUrl = config.deepLink(shareText, shareLink);
+
+    // Use an invisible iframe to attempt the deep link without leaving the page
+    let iframe: HTMLIFrameElement | null = document.createElement('iframe');
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
     let switchedApp = false;
     const onVisChange = () => {
       if (document.visibilityState === 'hidden') switchedApp = true;
     };
-    document.addEventListener('visibilitychange', onVisChange, { once: true });
+    document.addEventListener('visibilitychange', onVisChange);
 
-    // Try deep link
-    const deepUrl = config.deepLink(shareText, shareLink);
-    window.location.href = deepUrl;
+    // For sms: and some schemes, iframe doesn't work — use window.open instead
+    const usesWindowOpen = deepUrl.startsWith('sms:');
+    if (usesWindowOpen) {
+      window.open(deepUrl, '_self');
+    } else {
+      iframe.src = deepUrl;
+    }
 
     const timer = setTimeout(() => {
       document.removeEventListener('visibilitychange', onVisChange);
+      if (iframe) {
+        document.body.removeChild(iframe);
+        iframe = null;
+      }
       if (!switchedApp && document.visibilityState === 'visible') {
         setStatus('fallback');
       }
-    }, 1200);
+    }, 1500);
 
     return () => {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisChange);
+      if (iframe && iframe.parentNode) {
+        document.body.removeChild(iframe);
+      }
     };
-  }, [open, platform]);
+  }, [open, platform, shareLink, shareText, config]);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(shareLink);
@@ -163,6 +181,9 @@ const ShareHelperSheet = ({ open, onClose, platform, shareLink, shareText }: Sha
             </span>
             Share via {config.name}
           </SheetTitle>
+          <SheetDescription className="sr-only">
+            Instructions for sharing your verdict link via {config.name}
+          </SheetDescription>
         </SheetHeader>
 
         {/* Steps */}
