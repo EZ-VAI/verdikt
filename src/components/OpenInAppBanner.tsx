@@ -3,9 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Smartphone } from 'lucide-react';
 
 /**
- * Shows a banner prompting users who have the PWA installed
- * to open the current link directly in the app.
- * Only shows on partner sharing routes (/case/:token/side/:side).
+ * Shows a banner prompting users to open the current link in the PWA.
+ * Only shows on partner sharing routes (/case/:token/side/:side) or verdict routes.
  */
 const OpenInAppBanner = () => {
   const [show, setShow] = useState(false);
@@ -17,35 +16,25 @@ const OpenInAppBanner = () => {
 
     if (isStandalone) return; // Already in the app
 
-    // Check if the path is a partner sharing link
-    const isPartnerLink = /^\/case\/[^/]+\/side\/[ab]$/.test(window.location.pathname);
-    if (!isPartnerLink) return;
+    // Check if the path is a partner link or verdict link
+    const isRelevantPath = /^\/case\/[^/]+\/(side\/[ab]|result)$/.test(window.location.pathname);
+    if (!isRelevantPath) return;
 
-    // Check if user has previously dismissed this banner
+    // Check if user has previously dismissed this banner in this session
     const dismissed = sessionStorage.getItem('verdikt-open-in-app-dismissed');
     if (dismissed) return;
 
-    // Heuristic: if the user has visited before (localStorage marker from PWA), show prompt
-    const hasVisitedBefore = localStorage.getItem('verdikt-visit-count');
-    if (hasVisitedBefore && parseInt(hasVisitedBefore, 10) > 1) {
-      setShow(true);
-    }
+    // Show after a short delay for any user visiting via browser
+    // The PWA may not be installed but this provides awareness
+    const timer = setTimeout(() => setShow(true), 1500);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleOpenInApp = () => {
-    // Use the same URL — PWAs registered with scope '/' will intercept
-    // On Android, this may open the installed PWA
-    const url = window.location.href;
-
-    // Try intent URL for Android
-    const isAndroid = /android/i.test(navigator.userAgent);
-    if (isAndroid) {
-      // Android intent to open in standalone PWA
-      window.location.href = url;
-    } else {
-      // iOS doesn't support deep linking to PWA easily, so just inform
-      window.location.href = url;
-    }
+    // Try to trigger PWA by navigating to the same URL
+    // On Android, if PWA is installed with matching scope, it may intercept
+    // On iOS, PWAs don't support URL interception, so we just inform
+    window.location.href = window.location.href;
     setShow(false);
   };
 

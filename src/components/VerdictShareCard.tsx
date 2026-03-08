@@ -1,8 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Share2, X, Copy, Check, ImageIcon } from 'lucide-react';
+import { Download, Share2, X, Copy, Check } from 'lucide-react';
 import html2canvas from 'html2canvas';
-import judgeCatNew from '@/assets/judge-cat-new.png';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -48,10 +47,14 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     setRendering(true);
 
     try {
+      // Wait for DOM to be ready
+      await new Promise(r => setTimeout(r, 100));
+
       const canvas = await html2canvas(cardRef.current, {
         scale: 3,
-        backgroundColor: null,
+        backgroundColor: '#FFFBF5',
         useCORS: true,
+        allowTaint: true,
         logging: false,
       });
 
@@ -63,7 +66,8 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
         }
         setRendering(false);
       }, 'image/png');
-    } catch {
+    } catch (err) {
+      console.error('html2canvas error:', err);
       setRendering(false);
       toast({ title: t('share.image_failed'), variant: 'destructive' });
     }
@@ -72,8 +76,11 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
   // Generate when opened or format changes
   useEffect(() => {
     if (open) {
-      // Small delay to let the hidden card render
-      const timer = setTimeout(generateCard, 200);
+      // Reset previous image
+      setImageBlob(null);
+      setImageUrl(null);
+      // Delay to let the hidden card render in DOM
+      const timer = setTimeout(generateCard, 300);
       return () => clearTimeout(timer);
     }
   }, [open, format, generateCard]);
@@ -85,7 +92,9 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       const a = document.createElement('a');
       a.href = url;
       a.download = `verdikt-${format}.png`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       toast({ title: t('share.image_saved') });
     } catch {
@@ -95,19 +104,40 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
   const handleShareImage = async () => {
     if (!imageBlob) return;
+    const shareUrl = window.location.href;
+    
     try {
       const file = new File([imageBlob], `verdikt-${format}.png`, { type: 'image/png' });
+      
+      // Try sharing with file (image + text + url)
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: 'Verdikt',
-          text: 'the cat has decided. 🐱⚖️',
+          title: 'Verdikt — the cat has decided 🐱⚖️',
+          text: isTie 
+            ? `It's a tie! Both sides got ${caseData?.side_a_percentage}%. Settle YOUR argument → verdikt.app`
+            : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
+          url: shareUrl,
           files: [file],
         });
-      } else {
-        handleSaveImage();
+        return;
       }
+      
+      // Fallback: share without file (just text + url)
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Verdikt — the cat has decided 🐱⚖️',
+          text: isTie 
+            ? `It's a tie! Both sides got ${caseData?.side_a_percentage}%. Settle YOUR argument → verdikt.app`
+            : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
+          url: shareUrl,
+        });
+        return;
+      }
+      
+      // Final fallback: save image
+      handleSaveImage();
     } catch {
-      /* cancelled */
+      /* user cancelled share dialog */
     }
   };
 
@@ -130,12 +160,18 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
   return (
     <>
-      {/* Hidden card for html2canvas capture */}
-      <div style={{ position: 'fixed', left: '-9999px', top: 0 }}>
+      {/* Hidden card for html2canvas capture — rendered off-screen but in DOM */}
+      <div style={{ 
+        position: 'fixed', 
+        left: '-9999px', 
+        top: 0, 
+        pointerEvents: 'none',
+        opacity: open ? 1 : 0,
+      }}>
         <div
           ref={cardRef}
           style={{
-            width: isStory ? 360 : 360,
+            width: 360,
             height: isStory ? 640 : 360,
             background: 'linear-gradient(170deg, #FFFBF5 0%, #FFF0E0 50%, #FFE8D6 100%)',
             borderRadius: 32,
@@ -160,14 +196,20 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
             background: `${SIDE_B_COLOR}12`,
           }} />
 
-          {/* Top: Logo + mascot */}
+          {/* Top: Logo */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, position: 'relative', zIndex: 1 }}>
-            <img
-              src={judgeCatNew}
-              alt="Verdikt"
-              style={{ width: isStory ? 48 : 40, height: isStory ? 48 : 40, borderRadius: 12 }}
-              crossOrigin="anonymous"
-            />
+            <div style={{
+              width: isStory ? 48 : 40, 
+              height: isStory ? 48 : 40, 
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: isStory ? 28 : 24,
+            }}>
+              🐱
+            </div>
             <div>
               <div style={{ fontSize: isStory ? 24 : 20, fontWeight: 900, color: SIDE_A_COLOR }}>
                 Verdikt
@@ -180,7 +222,6 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
           {/* Middle: Verdict content */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: isStory ? 20 : 12, position: 'relative', zIndex: 1 }}>
-            {/* Topic */}
             {topic && (
               <div style={{
                 fontSize: 13,
@@ -193,7 +234,6 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               </div>
             )}
 
-            {/* Winner announcement */}
             <div style={{
               fontSize: isStory ? 36 : 28,
               fontWeight: 900,
@@ -210,7 +250,6 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
             {/* Score pills */}
             <div style={{ display: 'flex', gap: 12 }}>
-              {/* Side A */}
               <div style={{ textAlign: 'center' }}>
                 <div style={{
                   background: SIDE_A_COLOR,
@@ -231,7 +270,6 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
               <div style={{ display: 'flex', alignItems: 'center', fontSize: 20 }}>⚡</div>
 
-              {/* Side B */}
               <div style={{ textAlign: 'center' }}>
                 <div style={{
                   background: SIDE_B_COLOR,
@@ -354,7 +392,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               </div>
 
               {/* Preview */}
-              {rendering && (
+              {rendering && !imageUrl && (
                 <div className="flex items-center justify-center py-12">
                   <div className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: '#FF416C', borderTopColor: 'transparent' }} />
                 </div>
@@ -370,52 +408,52 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               )}
 
               {/* Action buttons */}
-              {imageUrl && (
-                <div className="space-y-3">
-                  {/* Primary: Share */}
+              <div className="space-y-3">
+                {/* Primary: Share */}
+                <button
+                  onClick={handleShareImage}
+                  disabled={!imageBlob}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm text-white disabled:opacity-50"
+                  style={{
+                    background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+                    fontFamily: 'Nunito, sans-serif',
+                  }}
+                >
+                  <Share2 className="w-4 h-4" />
+                  {t('share.share_btn')}
+                </button>
+
+                {/* Secondary row */}
+                <div className="flex gap-3">
                   <button
-                    onClick={handleShareImage}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm text-white"
+                    onClick={handleSaveImage}
+                    disabled={!imageBlob}
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm disabled:opacity-50"
                     style={{
-                      background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+                      background: '#FFFFFF',
+                      border: '2px solid #E5E5E5',
+                      color: '#1A1A1A',
                       fontFamily: 'Nunito, sans-serif',
                     }}
                   >
-                    <Share2 className="w-4 h-4" />
-                    {t('share.share_btn')}
+                    <Download className="w-4 h-4" />
+                    {t('share.save_btn')}
                   </button>
-
-                  {/* Secondary row */}
-                  <div className="flex gap-3">
-                    <button
-                      onClick={handleSaveImage}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm"
-                      style={{
-                        background: '#FFFFFF',
-                        border: '2px solid #E5E5E5',
-                        color: '#1A1A1A',
-                        fontFamily: 'Nunito, sans-serif',
-                      }}
-                    >
-                      <Download className="w-4 h-4" />
-                      {t('share.save_btn')}
-                    </button>
-                    <button
-                      onClick={handleCopyLink}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm"
-                      style={{
-                        background: '#FFFFFF',
-                        border: '2px solid #E5E5E5',
-                        color: '#1A1A1A',
-                        fontFamily: 'Nunito, sans-serif',
-                      }}
-                    >
-                      {copied ? <Check className="w-4 h-4" style={{ color: '#07C160' }} /> : <Copy className="w-4 h-4" />}
-                      {copied ? t('share.copied') : t('share.copy_link')}
-                    </button>
-                  </div>
+                  <button
+                    onClick={handleCopyLink}
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm"
+                    style={{
+                      background: '#FFFFFF',
+                      border: '2px solid #E5E5E5',
+                      color: '#1A1A1A',
+                      fontFamily: 'Nunito, sans-serif',
+                    }}
+                  >
+                    {copied ? <Check className="w-4 h-4" style={{ color: '#07C160' }} /> : <Copy className="w-4 h-4" />}
+                    {copied ? t('share.copied') : t('share.copy_link')}
+                  </button>
                 </div>
-              )}
+              </div>
             </motion.div>
           </motion.div>
         )}
