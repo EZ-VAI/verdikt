@@ -33,6 +33,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
   const [copied, setCopied] = useState(false);
   const [format, setFormat] = useState<CardFormat>('story');
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
   const isTie = (caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0);
