@@ -10,13 +10,31 @@ interface PartnerBriefingProps {
   onContinue: () => void;
 }
 
+const SPEECH_BUBBLES_EN = [
+  "Hmm... I've heard one side. Now convince me. 🐱",
+  "Order in the court! Your turn to speak. ⚖️",
+  "The evidence is piling up... what's YOUR story?",
+  "I've got my gavel ready. Don't disappoint me.",
+  "*adjusts tiny glasses* ...Proceed.",
+];
+
+const SPEECH_BUBBLES_ZH = [
+  "嗯...我已经听了一方的说法。现在轮到你了 🐱",
+  "肃静！该你发言了 ⚖️",
+  "证据越来越多了...你的故事是什么？",
+  "我的小锤子已经准备好了，别让我失望。",
+  "*推了推小眼镜* ...请继续。",
+];
+
 const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBriefingProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const isQuick = mode === 'quick';
 
   const displayName = partnerAName?.trim() || t('briefing.someone');
-  const contextLine = t('briefing.context').replace('{name}', displayName);
   const topicText = topic?.trim() || t('briefing.generic_topic');
+
+  const bubbles = lang === 'zh' ? SPEECH_BUBBLES_ZH : SPEECH_BUBBLES_EN;
+  const bubble = bubbles[Math.floor(Math.random() * bubbles.length)];
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8" style={{ backgroundColor: 'hsl(var(--background))' }}>
@@ -26,14 +44,31 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
       >
-        {/* Judge cat */}
+        {/* Judge cat with speech bubble */}
         <motion.div
-          className="flex justify-center"
+          className="flex flex-col items-center"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.3 }}
         >
           <JudgeCat size="md" />
+
+          {/* Speech bubble */}
+          <motion.div
+            className="relative mt-3 px-4 py-3 rounded-2xl bg-card border-2 border-border max-w-[280px]"
+            style={{ boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
+            initial={{ opacity: 0, scale: 0.8, y: 5 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.35, type: 'spring', damping: 15 }}
+          >
+            {/* Bubble tail pointing up to cat */}
+            <div
+              className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-card border-l-2 border-t-2 border-border rotate-45"
+            />
+            <p className="text-sm font-body text-foreground text-center relative z-10 italic">
+              {bubble}
+            </p>
+          </motion.div>
         </motion.div>
 
         {/* Context line */}
