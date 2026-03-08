@@ -89,7 +89,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       URL.revokeObjectURL(url);
       toast({ title: t('share.image_saved') });
     } catch {
-      toast({ title: 'Could not save image', variant: 'destructive' });
+      toast({ title: t('share.image_failed'), variant: 'destructive' });
     }
   };
 
