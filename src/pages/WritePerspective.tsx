@@ -92,6 +92,7 @@ const WritePerspective = () => {
   }, [token]);
 
   const [verdictReady, setVerdictReady] = useState(false);
+  const [partnerSubmitted, setPartnerSubmitted] = useState(false);
 
   useEffect(() => {
     if (!caseData?.id) return;
@@ -99,8 +100,11 @@ const WritePerspective = () => {
       const updated = payload.new;
       setCaseData(updated);
       if (updated.status === 'judged') {
-        // Don't hard-redirect — show a banner so user isn't interrupted
         setVerdictReady(true);
+        setPartnerSubmitted(false);
+      } else if (updated.status === 'ready') {
+        // Both sides submitted — partner just finished
+        setPartnerSubmitted(true);
       }
     });
     return () => { channel.unsubscribe(); };
