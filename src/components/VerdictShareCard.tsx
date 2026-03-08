@@ -382,7 +382,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                     }}
                   >
                     <Share2 className="w-4 h-4" />
-                    Share Verdict
+                    {t('share.share_btn')}
                   </button>
 
                   {/* Secondary row */}
