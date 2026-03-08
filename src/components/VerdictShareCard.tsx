@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas';
 import judgeCatNew from '@/assets/judge-cat-new.png';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const SIDE_A_COLOR = '#FF416C';
 const SIDE_B_COLOR = '#9B7FE8';
@@ -32,6 +33,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
   const [copied, setCopied] = useState(false);
   const [format, setFormat] = useState<CardFormat>('story');
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
   const isTie = (caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0);
@@ -63,7 +65,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       }, 'image/png');
     } catch {
       setRendering(false);
-      toast({ title: 'Could not generate image', variant: 'destructive' });
+      toast({ title: t('share.image_failed'), variant: 'destructive' });
     }
   }, [caseData, format]);
 
@@ -85,9 +87,9 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       a.download = `verdikt-${format}.png`;
       a.click();
       URL.revokeObjectURL(url);
-      toast({ title: '📸 Image saved!' });
+      toast({ title: t('share.image_saved') });
     } catch {
-      toast({ title: 'Could not save image', variant: 'destructive' });
+      toast({ title: t('share.image_failed'), variant: 'destructive' });
     }
   };
 
@@ -113,7 +115,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
     const link = window.location.href;
     navigator.clipboard.writeText(link);
     setCopied(true);
-    toast({ title: '🔗 Link copied!' });
+    toast({ title: '🔗 ' + t('share.copied') });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -263,7 +265,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               }}>
                 <span style={{ fontSize: 14 }}>🔥</span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#333' }}>
-                  {confidence}% confidence
+                  {confidence}% {t('share.confidence')}
                 </span>
               </div>
             )}
@@ -323,7 +325,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <h3 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 18, color: '#1A1A1A' }}>
-                  Share Verdict
+                  {t('share.verdict_title')}
                 </h3>
                 <button onClick={handleClose} className="p-1">
                   <X className="w-5 h-5" style={{ color: '#999' }} />
@@ -333,8 +335,8 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               {/* Format toggle */}
               <div className="flex gap-2 mb-4">
                 {([
-                  { key: 'story' as CardFormat, label: '9:16 Story', icon: '📱' },
-                  { key: 'square' as CardFormat, label: '1:1 Square', icon: '⬜' },
+                  { key: 'story' as CardFormat, label: t('share.story_format'), icon: '📱' },
+                  { key: 'square' as CardFormat, label: t('share.square_format'), icon: '⬜' },
                 ]).map((f) => (
                   <button
                     key={f.key}
@@ -380,7 +382,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                     }}
                   >
                     <Share2 className="w-4 h-4" />
-                    Share Verdict
+                    {t('share.share_btn')}
                   </button>
 
                   {/* Secondary row */}
@@ -396,7 +398,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                       }}
                     >
                       <Download className="w-4 h-4" />
-                      Save
+                      {t('share.save_btn')}
                     </button>
                     <button
                       onClick={handleCopyLink}
@@ -409,7 +411,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                       }}
                     >
                       {copied ? <Check className="w-4 h-4" style={{ color: '#07C160' }} /> : <Copy className="w-4 h-4" />}
-                      {copied ? 'Copied!' : 'Copy Link'}
+                      {copied ? t('share.copied') : t('share.copy_link')}
                     </button>
                   </div>
                 </div>
