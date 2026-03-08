@@ -15,7 +15,7 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
   const { toast } = useToast();
   const { lang } = useLanguage();
 
-  const toggle = useCallback(() => {
+  const toggle = useCallback(async () => {
     if (listening) {
       recognitionRef.current?.stop();
       setListening(false);
@@ -24,7 +24,24 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ title: 'Voice input not supported in this browser', variant: 'destructive' });
+      toast({ title: 'Voice input not supported in this browser. Try Chrome or Safari.', variant: 'destructive' });
+      return;
+    }
+
+    // Request microphone permission explicitly first
+    // This is critical for partner B users who open via shared link
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Stop the stream immediately — we just needed the permission grant
+      stream.getTracks().forEach(track => track.stop());
+    } catch (err: any) {
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        toast({ title: 'Microphone access denied. Please allow mic access in your browser settings.', variant: 'destructive' });
+      } else if (err.name === 'NotFoundError') {
+        toast({ title: 'No microphone found on this device.', variant: 'destructive' });
+      } else {
+        toast({ title: 'Could not access microphone. Try opening this link in Chrome or Safari.', variant: 'destructive' });
+      }
       return;
     }
 
@@ -50,15 +67,22 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
       console.error('Speech recognition error:', event.error);
       setListening(false);
       if (event.error === 'not-allowed') {
-        toast({ title: 'Microphone access denied', variant: 'destructive' });
+        toast({ title: 'Microphone access denied. Check browser settings.', variant: 'destructive' });
+      } else if (event.error === 'network') {
+        toast({ title: 'Network error during speech recognition. Check your connection.', variant: 'destructive' });
       }
     };
 
     recognition.onend = () => setListening(false);
 
     recognitionRef.current = recognition;
-    recognition.start();
-    setListening(true);
+    try {
+      recognition.start();
+      setListening(true);
+    } catch (e) {
+      console.error('Failed to start speech recognition:', e);
+      toast({ title: 'Could not start voice input. Try again.', variant: 'destructive' });
+    }
   }, [listening, onTranscript, toast, lang]);
 
   return (
