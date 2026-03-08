@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Send, Share2, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock } from 'lucide-react';
 import ShareSheet from '@/components/ShareSheet';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
@@ -27,6 +27,17 @@ interface PartnerInputStepProps {
   shareText?: string;
 }
 
+const WAITING_TIPS = [
+  "💡 Did you know? Most couples argue about the same 5 topics over and over.",
+  "🐱 The judge cat is stretching and preparing for your case...",
+  "💬 Tip: The more detail you gave, the better the verdict!",
+  "⚖️ Fun fact: 68% of relationship conflicts are perpetual and never fully resolved.",
+  "🎯 Remember: It's not about winning — it's about understanding.",
+  "🐱 Judge Mubabawu has reviewed over 10,000 cases... in cat years.",
+  "💝 Couples who argue constructively are 31% more likely to stay together.",
+  "✨ Your partner's perspective might surprise you!",
+];
+
 const PartnerInputStep = ({
   shareLink,
   partnerName,
@@ -38,10 +49,12 @@ const PartnerInputStep = ({
   mode = 'real_talk',
   shareText,
 }: PartnerInputStepProps) => {
-  const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'avatar' | 'type' | 'review'>('choose');
+  const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [tipIndex, setTipIndex] = useState(0);
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -49,6 +62,45 @@ const PartnerInputStep = ({
   const minChars = isQuick ? 1 : 80;
 
   const resolvedShareText = shareText || (isQuick ? t('partner.share_text_quick') : t('partner.share_text'));
+
+  // Rotate tips in waiting room
+  useEffect(() => {
+    if (currentMode !== 'waiting') return;
+    const interval = setInterval(() => {
+      setTipIndex((prev) => (prev + 1) % WAITING_TIPS.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [currentMode]);
+
+  const triggerNativeShare = useCallback(async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t('share.title'),
+          text: resolvedShareText,
+          url: shareLink,
+        });
+        // User completed the share — go to waiting room
+        setCurrentMode('waiting');
+        return;
+      } catch {
+        // User cancelled or share failed — show fallback share UI
+      }
+    }
+    // No native share or cancelled — show manual share options
+    setCurrentMode('share');
+  }, [shareLink, resolvedShareText, t]);
+
+  const handleSendToPartner = useCallback(() => {
+    triggerNativeShare();
+  }, [triggerNativeShare]);
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(shareLink);
+    setCopied(true);
+    toast({ title: '🔗 Link copied!' });
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleReviewStory = async () => {
     if (!partnerStory.trim()) return;
@@ -80,23 +132,25 @@ const PartnerInputStep = ({
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
-          {currentMode === 'review' ? t('partner.reviewed') : t('partner.how')}
+          {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') || 'Link sent! Waiting for their side...' : t('partner.how')}
         </p>
       </div>
 
       {currentMode === 'choose' && (
         <div className="space-y-3">
+          {/* Primary: Send to partner via native share */}
           <button
-            onClick={() => setCurrentMode('share')}
-            className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
+            onClick={handleSendToPartner}
+            className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
+            style={{
+              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+            }}
           >
-            <Share2 className="w-5 h-5 text-primary shrink-0" />
-            <div>
-              <p className="text-sm font-bold">{t('partner.send_link')}</p>
-              <p className="text-xs text-muted-foreground">{t('partner.send_desc')}</p>
-            </div>
+            <Share2 className="w-5 h-5" />
+            {t('partner.send_link')}
           </button>
 
+          {/* Secondary: Type it yourself */}
           <button
             onClick={() => setCurrentMode('avatar')}
             className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
@@ -110,6 +164,7 @@ const PartnerInputStep = ({
         </div>
       )}
 
+      {/* Fallback share UI (when native share unavailable or cancelled) */}
       {currentMode === 'share' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
@@ -117,11 +172,101 @@ const PartnerInputStep = ({
             <ShareSheet shareLink={shareLink} text={resolvedShareText} />
           </div>
           <button
+            onClick={() => setCurrentMode('waiting')}
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-accent text-accent-foreground font-bold text-sm"
+          >
+            <Check className="w-4 h-4" />
+            {t('partner.link_sent') || "I've sent the link"}
+          </button>
+          <button
             onClick={() => setCurrentMode('choose')}
-            className="text-xs text-muted-foreground underline"
+            className="text-xs text-muted-foreground underline block mx-auto"
           >
             {t('partner.back')}
           </button>
+        </motion.div>
+      )}
+
+      {/* Waiting room */}
+      {currentMode === 'waiting' && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="space-y-6"
+        >
+          {/* Animated waiting indicator */}
+          <div className="flex flex-col items-center py-6">
+            <motion.div
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4"
+            >
+              <Clock className="w-10 h-10 text-primary" />
+            </motion.div>
+            <h3 className="font-display text-base font-bold text-foreground">
+              {t('partner.waiting_title') || 'Waiting for your partner...'}
+            </h3>
+            <p className="text-xs text-muted-foreground font-body mt-1 text-center max-w-[260px]">
+              {t('partner.waiting_subtitle') || "We'll let you know when they submit their side"}
+            </p>
+          </div>
+
+          {/* Rotating tips */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tipIndex}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="p-4 rounded-2xl bg-secondary border-2 border-border text-center"
+            >
+              <p className="text-sm font-body text-foreground">{WAITING_TIPS[tipIndex]}</p>
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Progress dots */}
+          <div className="flex justify-center gap-1.5">
+            {WAITING_TIPS.map((_, i) => (
+              <div
+                key={i}
+                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
+                  i === tipIndex ? 'bg-primary' : 'bg-border'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Copy link fallback */}
+          <div className="flex gap-2">
+            <input
+              readOnly
+              value={shareLink}
+              className="flex-1 p-3 rounded-xl bg-muted border border-border text-xs font-body truncate focus:outline-none"
+            />
+            <button
+              onClick={handleCopy}
+              className="p-3 rounded-xl bg-muted text-muted-foreground hover:bg-accent transition-colors"
+            >
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* Re-share or type it yourself */}
+          <div className="flex gap-2">
+            <button
+              onClick={triggerNativeShare}
+              className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
+            >
+              {t('partner.reshare') || 'Share again'}
+            </button>
+            <button
+              onClick={() => setCurrentMode('avatar')}
+              className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
+            >
+              {t('partner.type_instead') || 'Type it myself'}
+            </button>
+          </div>
         </motion.div>
       )}
 
