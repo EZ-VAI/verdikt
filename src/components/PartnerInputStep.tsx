@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock } from 'lucide-react';
 import ShareSheet from '@/components/ShareSheet';
+import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
 import AvatarPicker from '@/components/AvatarPicker';
@@ -56,6 +57,7 @@ const PartnerInputStep = ({
   const [reviewLoading, setReviewLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
+  const [inviteCardOpen, setInviteCardOpen] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -129,6 +131,13 @@ const PartnerInputStep = ({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-5"
     >
+      <InviteShareCard
+        open={inviteCardOpen}
+        onClose={() => setInviteCardOpen(false)}
+        shareLink={shareLink}
+        shareText={resolvedShareText}
+      />
+
       <div className="text-center">
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
@@ -175,7 +184,7 @@ const PartnerInputStep = ({
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
             <p className="text-sm font-bold mb-3">{t('partner.send_to')}</p>
-            <ShareSheet shareLink={shareLink} text={resolvedShareText} />
+            <ShareSheet shareLink={shareLink} text={resolvedShareText} onMore={() => setInviteCardOpen(true)} />
           </div>
           <button
             onClick={() => setCurrentMode('waiting')}
