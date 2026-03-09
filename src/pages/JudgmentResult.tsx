@@ -517,6 +517,9 @@ const JudgmentResult = () => {
               />
             </ScrollReveal>
 
+            {/* === Lopsided verdict cat reaction === */}
+            <CatLopsidedReaction winnerPercent={winnerPercent} show={isJudged && !isTie} />
+
             {/* === Share Verdict button === */}
             <ScrollReveal delay={0.1}>
               <motion.button
