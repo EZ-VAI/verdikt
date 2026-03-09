@@ -224,6 +224,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confidence',
     'share.image_saved': '📸 Image saved!',
     'share.image_failed': 'Could not generate image',
+    'share.more': 'More…',
+    'share.more_ways': 'More ways to share',
+    'share.more_desc': 'Generate a shareable card and send it anywhere.',
+    'share.share_button': 'Share',
   },
   zh: {
     'home.tagline': '哈基米大判官',
@@ -437,6 +441,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': '置信度',
     'share.image_saved': '📸 图片已保存！',
     'share.image_failed': '无法生成图片',
+    'share.more': '更多…',
+    'share.more_ways': '更多分享方式',
+    'share.more_desc': '生成分享卡片，发送到任何地方。',
+    'share.share_button': '分享',
   },
   es: {
     'home.tagline': 'deja que el gato decida.',
@@ -600,6 +608,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confianza',
     'share.image_saved': '📸 ¡Imagen guardada!',
     'share.image_failed': 'No se pudo generar la imagen',
+    'share.more': 'Más…',
+    'share.more_ways': 'Más formas de compartir',
+    'share.more_desc': 'Genera una tarjeta para compartir y envíala donde quieras.',
+    'share.share_button': 'Compartir',
   },
   fr: {
     'home.tagline': 'laisse le chat décider.',
@@ -763,6 +775,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confiance',
     'share.image_saved': '📸 Image enregistrée !',
     'share.image_failed': "Impossible de générer l'image",
+    'share.more': 'Plus…',
+    'share.more_ways': 'Plus de façons de partager',
+    'share.more_desc': "Générez une carte à partager et envoyez-la n'importe où.",
+    'share.share_button': 'Partager',
   },
   ja: {
     'home.tagline': '猫に決めてもらおう。',
@@ -926,6 +942,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': '確信度',
     'share.image_saved': '📸 画像を保存しました！',
     'share.image_failed': '画像を生成できませんでした',
+    'share.more': 'もっと…',
+    'share.more_ways': 'その他の共有方法',
+    'share.more_desc': '共有カードを作成してどこにでも送信。',
+    'share.share_button': '共有',
   },
   ko: {
     'home.tagline': '고양이에게 맡겨.',
@@ -1089,6 +1109,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': '확신도',
     'share.image_saved': '📸 이미지 저장됨!',
     'share.image_failed': '이미지를 생성할 수 없습니다',
+    'share.more': '더보기…',
+    'share.more_ways': '더 많은 공유 방법',
+    'share.more_desc': '공유 카드를 만들어 어디든 보내세요.',
+    'share.share_button': '공유',
   },
   de: {
     'home.tagline': 'lass die Katze entscheiden.',
@@ -1252,6 +1276,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'Sicherheit',
     'share.image_saved': '📸 Bild gespeichert!',
     'share.image_failed': 'Bild konnte nicht erstellt werden',
+    'share.more': 'Mehr…',
+    'share.more_ways': 'Weitere Möglichkeiten zum Teilen',
+    'share.more_desc': 'Erstelle eine teilbare Karte und sende sie überallhin.',
+    'share.share_button': 'Teilen',
   },
   pt: {
     'home.tagline': 'deixe o gato decidir.',
@@ -1415,6 +1443,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confiança',
     'share.image_saved': '📸 Imagem salva!',
     'share.image_failed': 'Não foi possível gerar a imagem',
+    'share.more': 'Mais…',
+    'share.more_ways': 'Mais formas de compartilhar',
+    'share.more_desc': 'Gere um cartão compartilhável e envie para qualquer lugar.',
+    'share.share_button': 'Compartilhar',
   },
 };
 
