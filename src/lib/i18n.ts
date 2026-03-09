@@ -880,7 +880,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.waiting_both': '両方の提出を待っています...',
     'result.get_verdict': '判決を見る！',
     'result.deliberating': '審議中...',
-    'result.take_moment': '少々お待ちください ⚖️',
+    'result.take_moment': '少々お待ちください',
     'result.partner_thinking': 'パートナーが考えていること',
     'result.explanation': '説明',
     'result.advice': 'アドバイス',
