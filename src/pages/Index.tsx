@@ -7,7 +7,8 @@ import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
-import { createCase } from '@/lib/api';
+import PeaceStreakPill from '@/components/PeaceStreakPill';
+import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
 import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
 import judgeDefault from '@/assets/judges-clean/judge-default.png';
@@ -17,17 +18,95 @@ import realTalkIcon from '@/assets/real-talk-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const ONBOARDING_KEY = 'verdikt-onboarding-seen';
+const MILESTONES = [3, 7, 14, 30];
 
 const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const [limitModal, setLimitModal] = useState<{ open: boolean; reason: 'quick_limit' | 'real_talk_limit' }>({ open: false, reason: 'quick_limit' });
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
+  const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user } = useAuth();
   const { isInstalled, triggerInstall } = useInstallPrompt();
+  const { toast } = useToast();
+
+  // Calculate peace streak and check milestones
+  useEffect(() => {
+    const calculateStreak = async () => {
+      if (!user) {
+        setPeaceStreak(null);
+        return;
+      }
+
+      try {
+        // Get the most recent case
+        const cases = await getAllCases(user.id);
+        
+        if (!cases || cases.length === 0) {
+          setPeaceStreak(null);
+          return;
+        }
+
+        // Find the most recent case timestamp
+        const mostRecent = new Date(cases[0].created_at);
+        const today = new Date();
+        
+        // Calculate days difference
+        const diffTime = today.getTime() - mostRecent.getTime();
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        
+        setPeaceStreak(diffDays);
+
+        // Check for milestone toasts
+        if (MILESTONES.includes(diffDays)) {
+          // Get shown milestones from profile
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('shown_peace_milestones')
+            .eq('id', user.id)
+            .single();
+
+          const shownMilestones = profile?.shown_peace_milestones || [];
+
+          if (!shownMilestones.includes(diffDays)) {
+            // Show toast
+            const milestoneMessages: Record<number, { en: string; zh: string }> = {
+              3: { en: "3 days. Not bad.", zh: "3天了，不错嘛" },
+              7: { en: "A whole week. The cat is proud.", zh: "一整周。猫猫骄傲了" },
+              14: { en: "2 weeks. You two are getting good at this.", zh: "两周了，你们越来越厉害了" },
+              30: { en: "30 days. The cat is unemployed.", zh: "30天了。猫猫失业了" },
+            };
+
+            const message = milestoneMessages[diffDays];
+            if (message) {
+              setTimeout(() => {
+                toast({
+                  title: "☮️ Peace Milestone",
+                  description: lang === 'zh' ? message.zh : message.en,
+                });
+              }, 1000);
+            }
+
+            // Update shown milestones
+            await supabase
+              .from('profiles')
+              .update({ shown_peace_milestones: [...shownMilestones, diffDays] })
+              .eq('id', user.id);
+          }
+        }
+      } catch (e) {
+        console.error('Failed to calculate streak:', e);
+        setPeaceStreak(null);
+      }
+    };
+
+    calculateStreak();
+  }, [user, lang, toast]);
 
   const handleStart = async (mode: 'quick' | 'real_talk') => {
     // Check usage limits if logged in
@@ -109,13 +188,20 @@ const Index = () => {
 
         {/* Tagline */}
         <motion.p
-          className="text-base text-center mb-10 text-muted-foreground"
+          className="text-base text-center mb-4 text-muted-foreground"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.4 }}
         >
           {t('home.tagline')}
         </motion.p>
+
+        {/* Peace streak pill */}
+        {peaceStreak !== null && (
+          <div className="mb-6">
+            <PeaceStreakPill days={peaceStreak} />
+          </div>
+        )}
 
         {/* Mode cards */}
         <div className="w-full max-w-sm flex flex-col gap-4">

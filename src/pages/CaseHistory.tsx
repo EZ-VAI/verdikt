@@ -7,11 +7,13 @@ import BottomNav from '@/components/BottomNav';
 import PolaroidCard from '@/components/PolaroidCard';
 import CardReactionPicker from '@/components/CardReactionPicker';
 import SealedCardDialog from '@/components/SealedCardDialog';
+import PatternAnalysisCard from '@/components/PatternAnalysisCard';
 import { getAllCases } from '@/lib/api';
 import { checkPremiumStatus } from '@/lib/premium';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import LanguagePicker from '@/components/LanguagePicker';
+import { supabase } from '@/integrations/supabase/client';
 
 const MILESTONE_COUNTS = [1, 10, 30, 50];
 const getMilestoneTexts = (t: (key: string) => string): Record<number, string> => ({
@@ -23,15 +25,27 @@ const getMilestoneTexts = (t: (key: string) => string): Record<number, string> =
 
 const FREE_HISTORY_LIMIT = 10;
 
+interface PatternData {
+  patterns: string[];
+  triggers: string[];
+  growth: string | null;
+}
+
 const CaseHistory = () => {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const [cases, setCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isPremium, setIsPremium] = useState(false);
   const [sealedDialog, setSealedDialog] = useState<{ open: boolean; topic?: string; daysAgo: number }>({ open: false, daysAgo: 0 });
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  
+  // Pattern analysis state
+  const [patternData, setPatternData] = useState<PatternData | null>(null);
+  const [patternVerdictCount, setPatternVerdictCount] = useState(0);
+  const [patternNeedsMore, setPatternNeedsMore] = useState(5);
+  const [patternLoading, setPatternLoading] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -44,12 +58,33 @@ const CaseHistory = () => {
         getAllCases(user.id),
         checkPremiumStatus(user.id),
       ]);
-      setCases(data.filter((c: any) => c.status === 'judged'));
+      const judgedCases = data.filter((c: any) => c.status === 'judged');
+      setCases(judgedCases);
       setIsPremium(premium);
       setLoading(false);
+
+      // Fetch pattern analysis
+      if (judgedCases.length >= 1) {
+        setPatternLoading(true);
+        try {
+          const { data: patternResult, error } = await supabase.functions.invoke('analyze-patterns', {
+            body: { userId: user.id, lang },
+          });
+          
+          if (!error && patternResult) {
+            setPatternData(patternResult.patterns);
+            setPatternVerdictCount(patternResult.verdictCount || judgedCases.length);
+            setPatternNeedsMore(patternResult.needsMore || 0);
+          }
+        } catch (e) {
+          console.error('Failed to fetch patterns:', e);
+        } finally {
+          setPatternLoading(false);
+        }
+      }
     };
     load();
-  }, [user, authLoading]);
+  }, [user, authLoading, lang]);
 
   const judgedCount = cases.length;
 
@@ -141,6 +176,18 @@ const CaseHistory = () => {
           </motion.div>
         ) : (
           <div className="space-y-5">
+            {/* Pattern Analysis Card - always show (teaser if <5 verdicts) */}
+            {!patternLoading && user && (
+              <PatternAnalysisCard
+                patterns={patternData}
+                verdictCount={patternVerdictCount}
+                needsMore={patternNeedsMore}
+                isPremium={isPremium}
+                userId={user.id}
+                onRefresh={(newPatterns) => setPatternData(newPatterns)}
+              />
+            )}
+
             {displayItems.map((item, i) => {
               if (item.type === 'milestone') {
                 return (

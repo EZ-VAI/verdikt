@@ -136,6 +136,33 @@ export type Database = {
         }
         Relationships: []
       }
+      couple_patterns: {
+        Row: {
+          created_at: string
+          id: string
+          patterns: Json
+          updated_at: string
+          user_id: string
+          verdict_count: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          patterns: Json
+          updated_at?: string
+          user_id: string
+          verdict_count: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          patterns?: Json
+          updated_at?: string
+          user_id?: string
+          verdict_count?: number
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           case_id: string
@@ -212,6 +239,7 @@ export type Database = {
           id: string
           is_premium: boolean
           premium_until: string | null
+          shown_peace_milestones: number[] | null
         }
         Insert: {
           created_at?: string
@@ -220,6 +248,7 @@ export type Database = {
           id: string
           is_premium?: boolean
           premium_until?: string | null
+          shown_peace_milestones?: number[] | null
         }
         Update: {
           created_at?: string
@@ -228,6 +257,7 @@ export type Database = {
           id?: string
           is_premium?: boolean
           premium_until?: string | null
+          shown_peace_milestones?: number[] | null
         }
         Relationships: []
       }

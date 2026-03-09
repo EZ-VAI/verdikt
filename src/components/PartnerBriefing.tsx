@@ -1,7 +1,9 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Zap, MessageCircle } from 'lucide-react';
+import { Zap, MessageCircle, Loader2 } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
 
 interface PartnerBriefingProps {
   partnerAName: string;
@@ -31,10 +33,58 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
   const isQuick = mode === 'quick';
 
   const displayName = partnerAName?.trim() || t('briefing.someone');
-  const topicText = topic?.trim() || t('briefing.generic_topic');
+  
+  const [isRefining, setIsRefining] = useState(false);
+  const [refinedTopic, setRefinedTopic] = useState<{ title?: string; summary?: string; refined?: string } | null>(null);
 
   const bubbles = lang === 'zh' ? SPEECH_BUBBLES_ZH : SPEECH_BUBBLES_EN;
-  const bubble = bubbles[Math.floor(Math.random() * bubbles.length)];
+  const [bubble] = useState(() => bubbles[Math.floor(Math.random() * bubbles.length)]);
+
+  // Refine topic on mount
+  useEffect(() => {
+    const refineTopic = async () => {
+      if (!topic?.trim()) return;
+      
+      setIsRefining(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('refine-topic', {
+          body: { topic: topic.trim(), lang },
+        });
+        
+        if (!error && data) {
+          setRefinedTopic(data);
+        }
+      } catch (e) {
+        console.error('Failed to refine topic:', e);
+      } finally {
+        setIsRefining(false);
+      }
+    };
+
+    refineTopic();
+  }, [topic, lang]);
+
+  // Determine what to display
+  const getTopicDisplay = () => {
+    if (isRefining) {
+      return { title: null, text: topic?.trim() || t('briefing.generic_topic'), isLoading: true };
+    }
+    
+    if (refinedTopic?.title && refinedTopic?.summary) {
+      // Long input - show title and summary
+      return { title: refinedTopic.title, text: refinedTopic.summary, isLoading: false };
+    }
+    
+    if (refinedTopic?.refined) {
+      // Short input - show refined version
+      return { title: null, text: refinedTopic.refined, isLoading: false };
+    }
+    
+    // Fallback to original
+    return { title: null, text: topic?.trim() || t('briefing.generic_topic'), isLoading: false };
+  };
+
+  const topicDisplay = getTopicDisplay();
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8" style={{ backgroundColor: 'hsl(var(--background))' }}>
@@ -93,9 +143,24 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
             {t('briefing.the_argument')}
           </p>
-          <p className="text-xl font-display font-semibold text-foreground">
-            {topicText}
-          </p>
+          
+          {topicDisplay.isLoading ? (
+            <div className="flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+              <p className="text-lg font-display text-muted-foreground">{topicDisplay.text}</p>
+            </div>
+          ) : (
+            <>
+              {topicDisplay.title && (
+                <p className="text-xl font-display font-bold text-foreground mb-1">
+                  {topicDisplay.title}
+                </p>
+              )}
+              <p className={`font-display ${topicDisplay.title ? 'text-base text-muted-foreground' : 'text-xl font-semibold text-foreground'}`}>
+                {topicDisplay.text}
+              </p>
+            </>
+          )}
         </motion.div>
 
         {/* Explainer */}
