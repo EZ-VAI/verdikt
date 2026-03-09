@@ -857,6 +857,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.reshare': 'もう一度共有',
     'partner.type_instead': '自分で入力する',
     'partner.link_sent': 'リンクを送りました',
+    'partner.done_sharing': '共有完了 — 相手の側を入力',
     'briefing.someone': '誰か',
     'briefing.context': '{name}が猫に決めてもらいたいって。',
     'briefing.context_suffix': 'が猫に決めてもらいたいって。',
