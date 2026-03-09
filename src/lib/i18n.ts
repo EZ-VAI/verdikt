@@ -608,6 +608,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confianza',
     'share.image_saved': '📸 ¡Imagen guardada!',
     'share.image_failed': 'No se pudo generar la imagen',
+    'share.more': 'Más…',
+    'share.more_ways': 'Más formas de compartir',
+    'share.more_desc': 'Genera una tarjeta para compartir y envíala donde quieras.',
+    'share.share_button': 'Compartir',
   },
   fr: {
     'home.tagline': 'laisse le chat décider.',
