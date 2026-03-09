@@ -43,6 +43,9 @@ export default defineConfig(({ mode }) => ({
         background_color: "#FFF5E4",
         theme_color: "#FF416C",
         orientation: "portrait",
+        launch_handler: {
+          client_mode: "navigate-existing",
+        } as any,
         icons: [
           {
             src: "/icons/icon-192x192.png",
