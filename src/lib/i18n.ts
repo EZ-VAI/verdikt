@@ -224,6 +224,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confidence',
     'share.image_saved': '📸 Image saved!',
     'share.image_failed': 'Could not generate image',
+    'share.more': 'More…',
+    'share.more_ways': 'More ways to share',
+    'share.more_desc': 'Generate a shareable card and send it anywhere.',
+    'share.share_button': 'Share',
   },
   zh: {
     'home.tagline': '哈基米大判官',
