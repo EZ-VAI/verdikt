@@ -59,6 +59,9 @@ const WritePerspective = () => {
   const [inviteSummary, setInviteSummary] = useState('');
   const [showSafetyScreen, setShowSafetyScreen] = useState(false);
   const [showShortWarning, setShowShortWarning] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [showPartnerJoinedToast, setShowPartnerJoinedToast] = useState(false);
+  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
