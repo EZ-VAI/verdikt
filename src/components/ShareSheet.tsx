@@ -20,7 +20,7 @@ type HelperPlatform = 'wechat' | 'whatsapp' | 'imessage' | 'telegram';
 
 type PillAction = HelperPlatform | 'copy' | 'more';
 
-const ShareSheet = ({ shareLink, title, text, onMore }: ShareSheetProps) => {
+const ShareSheet = ({ shareLink, title, text, onMore, onShareAction }: ShareSheetProps) => {
   const [copied, setCopied] = useState(false);
   const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
   const [helperPlatform, setHelperPlatform] = useState<HelperPlatform | null>(null);
