@@ -1211,7 +1211,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'waiting.game_best': 'Rekord',
     'result.verdict': 'Das Urteil',
     'result.case_room': 'Fallraum',
-    'result.spoken': 'Der Richter hat gesprochen ⚖️',
+    'result.spoken': 'Der Richter hat gesprochen',
     'result.waiting_judgment': 'Warten auf das Urteil...',
     'result.waiting_both': 'Warten auf beide Geschichten...',
     'result.get_verdict': 'Urteil erhalten!',
