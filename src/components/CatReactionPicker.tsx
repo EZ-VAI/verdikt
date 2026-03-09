@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PawPrint } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import { getReactionImages, getReactionCounts, addReaction, ReactionImage } from '@/lib/reactions-api';
+import { DEFAULT_REACTION_SLOTS } from '@/lib/defaultReactions';
 import { supabase } from '@/integrations/supabase/client';
 
 interface CatReactionPickerProps {
