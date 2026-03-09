@@ -554,7 +554,7 @@ const JudgmentResult = () => {
                         background: 'transparent',
                       }}
                     >
-                      {isZh ? '😈 去对面嘚瑟一下' : '😈 Rub it in'}
+                      {isZh ? '去对面嘚瑟一下' : 'Rub it in'}
                     </button>
                   </motion.div>
                 )}
