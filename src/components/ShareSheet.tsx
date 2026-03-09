@@ -119,7 +119,7 @@ const ShareSheet = ({ shareLink, title, text, onMore, onShareAction }: ShareShee
           className="flex-1 p-3 rounded-xl bg-secondary border-2 border-border text-xs font-body truncate focus:outline-none"
         />
         <button
-          onClick={handleCopy}
+          onClick={() => { handleCopy(); onShareAction?.(); }}
           className="p-3 rounded-xl bg-secondary border-2 border-border hover:bg-accent transition-colors"
           aria-label={t('share.copy_link') || 'Copy link'}
         >
