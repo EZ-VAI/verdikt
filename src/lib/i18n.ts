@@ -229,6 +229,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'More ways to share',
     'share.more_desc': 'Generate a shareable card and send it anywhere.',
     'share.share_button': 'Share',
+    'cat.long_text': 'oh this is serious',
+    'cat.partner_joined': "They're here.",
+    'cat.lopsided': 'not even close',
   },
   zh: {
     'home.tagline': '哈基米大判官',
