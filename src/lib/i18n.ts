@@ -188,7 +188,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.full_stories': 'Full Submitted Stories',
     'result.full_stories_desc': 'See exactly what each person wrote — word for word.',
     'result.coming_soon': 'Coming Soon',
-    'partner.invite_with_summary': 'Your partner wants your perspective on {summary} 👀',
+    'partner.invite_with_summary': 'Your partner wants your perspective on {summary}',
     'onboarding.title': 'A Court For Couples',
     'onboarding.subtitle': 'Tell your side. They tell theirs. The cat decides.',
     'onboarding.cta': "Let's go",
