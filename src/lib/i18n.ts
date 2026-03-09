@@ -850,7 +850,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.get_judgment': '裁定を得る',
     'partner.more_needed': 'もっと必要',
     'partner.share_text': '私の話はしました。次はあなたの番！',
-    'partner.share_text_quick': 'AI裁判官にあなたの話が必要です 👀',
+    'partner.share_text_quick': 'AI裁判官にあなたの話が必要です',
     'partner.waiting_title': '相手を待っています...',
     'partner.waiting_subtitle': '相手が提出したらお知らせします',
     'partner.waiting_desc': 'リンク送信済み！相手の回答を待っています...',
