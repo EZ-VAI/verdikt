@@ -1305,6 +1305,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Weitere Möglichkeiten zum Teilen',
     'share.more_desc': 'Erstelle eine teilbare Karte und sende sie überallhin.',
     'share.share_button': 'Teilen',
+    'cat.long_text': 'oh, das ist ernst',
+    'cat.partner_joined': 'Sie sind da.',
+    'cat.lopsided': 'nicht mal knapp',
   },
   pt: {
     'home.tagline': 'deixe o gato decidir.',
