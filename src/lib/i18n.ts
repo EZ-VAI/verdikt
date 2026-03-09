@@ -78,7 +78,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.get_judgment': 'Get Judgment',
     'partner.more_needed': 'more needed',
     'partner.share_text': "I've shared my side. Now it's your turn!",
-    'partner.share_text_quick': 'My AI judge needs your side of the story 👀',
+    'partner.share_text_quick': 'My AI judge needs your side of the story',
     'partner.waiting_title': 'Waiting for your partner...',
     'partner.waiting_subtitle': "We'll let you know when they submit their side",
     'partner.waiting_desc': 'Link sent! Waiting for their side...',
