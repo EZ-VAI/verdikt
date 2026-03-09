@@ -131,6 +131,13 @@ const PartnerInputStep = ({
       animate={{ opacity: 1, y: 0 }}
       className="space-y-5"
     >
+      <InviteShareCard
+        open={inviteCardOpen}
+        onClose={() => setInviteCardOpen(false)}
+        shareLink={shareLink}
+        shareText={resolvedShareText}
+      />
+
       <div className="text-center">
         <JudgeCat size="sm" />
         <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
