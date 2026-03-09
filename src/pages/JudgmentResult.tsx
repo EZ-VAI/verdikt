@@ -95,7 +95,8 @@ const JudgmentResult = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isZh = lang === 'zh';
 
   const [caseData, setCaseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
