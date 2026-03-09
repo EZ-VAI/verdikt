@@ -337,6 +337,7 @@ const WritePerspective = () => {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
+      <CatPartnerJoinedToast show={showPartnerJoinedToast} onDone={() => setShowPartnerJoinedToast(false)} />
       <OpenInAppBanner />
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Language picker */}
