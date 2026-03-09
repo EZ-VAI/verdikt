@@ -50,6 +50,7 @@ const ShareSheet = ({ shareLink, title, text, onMore, onShareAction }: ShareShee
   const handlePillClick = async (action: PillAction) => {
     if (action === 'copy') {
       await handleCopy();
+      onShareAction?.();
       return;
     }
 
@@ -64,10 +65,12 @@ const ShareSheet = ({ shareLink, title, text, onMore, onShareAction }: ShareShee
 
     if (action === 'wechat' && isWeChatBrowser()) {
       setShowWeChatOverlay(true);
+      onShareAction?.();
       return;
     }
 
     setHelperPlatform(action);
+    onShareAction?.();
   };
 
   const pills = useMemo(
