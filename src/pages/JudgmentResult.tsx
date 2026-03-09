@@ -291,6 +291,17 @@ const JudgmentResult = () => {
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
       <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />
+      <TauntSelectionSheet
+        open={showTauntSheet}
+        onClose={() => setShowTauntSheet(false)}
+        onSelect={handleSendTaunt}
+        sending={tauntSending}
+      />
+      <AnimatePresence>
+        {showTauntOverlay && caseData?.taunt_type && (
+          <TauntOverlay tauntType={caseData.taunt_type} onDismiss={handleDismissTaunt} />
+        )}
+      </AnimatePresence>
 
       {showReveal && caseData?.status === 'judged' && (
         <DramaticReveal
