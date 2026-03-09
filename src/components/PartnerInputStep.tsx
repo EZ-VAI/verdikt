@@ -283,6 +283,26 @@ const PartnerInputStep = ({
               {t('partner.type_instead')}
             </button>
           </div>
+
+          {/* Floating "Done sharing" button */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="fixed bottom-24 left-0 right-0 z-40 flex justify-center px-4"
+          >
+            <button
+              onClick={() => setCurrentMode('avatar')}
+              className="flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm text-primary-foreground shadow-lg btn-3d"
+              style={{
+                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
+                boxShadow: '0 8px 24px -4px hsl(var(--primary) / 0.4)',
+              }}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              {t('partner.done_sharing') || 'Done sharing — type their side'}
+            </button>
+          </motion.div>
         </motion.div>
       )}
 
