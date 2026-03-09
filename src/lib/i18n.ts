@@ -942,6 +942,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': '確信度',
     'share.image_saved': '📸 画像を保存しました！',
     'share.image_failed': '画像を生成できませんでした',
+    'share.more': 'もっと…',
+    'share.more_ways': 'その他の共有方法',
+    'share.more_desc': '共有カードを作成してどこにでも送信。',
+    'share.share_button': '共有',
   },
   ko: {
     'home.tagline': '고양이에게 맡겨.',
