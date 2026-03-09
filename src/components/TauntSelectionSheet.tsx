@@ -23,8 +23,8 @@ interface TauntSelectionSheetProps {
 }
 
 const TauntSelectionSheet = ({ open, onClose, onSelect, sending }: TauntSelectionSheetProps) => {
-  const { language } = useLanguage();
-  const isZh = language === 'zh';
+  const { lang } = useLanguage();
+  const isZh = lang === 'zh';
 
   return (
     <AnimatePresence>

@@ -75,8 +75,8 @@ const ANIMATION_MAP: Record<string, React.FC> = {
 };
 
 const TauntOverlay = ({ tauntType, onDismiss }: TauntOverlayProps) => {
-  const { language } = useLanguage();
-  const isZh = language === 'zh';
+  const { lang } = useLanguage();
+  const isZh = lang === 'zh';
   const [animDone, setAnimDone] = useState(false);
   const config = TAUNT_CONFIG[tauntType] || TAUNT_CONFIG.strut;
   const AnimComponent = ANIMATION_MAP[tauntType] || StrutAnimation;
