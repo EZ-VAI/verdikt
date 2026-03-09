@@ -108,6 +108,11 @@ const JudgmentResult = () => {
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
   const [showPostInstall, setShowPostInstall] = useState(false);
+  const [showTauntSheet, setShowTauntSheet] = useState(false);
+  const [tauntSending, setTauntSending] = useState(false);
+  const [tauntDelivered, setTauntDelivered] = useState(false);
+  const [showTauntOverlay, setShowTauntOverlay] = useState(false);
+  const [showRubItIn, setShowRubItIn] = useState(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   // Detect which side the current viewer is based on localStorage marker
   const viewerSide = (() => {
