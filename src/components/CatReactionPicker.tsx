@@ -144,9 +144,9 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
                       borderRadius: '16px',
                     }}
                   >
-                    {img?.image_url ? (
+                    {slot.image_url ? (
                       <img
-                        src={img.image_url}
+                        src={slot.image_url}
                         alt={label}
                         className="w-full h-full object-cover rounded-full"
                       />
