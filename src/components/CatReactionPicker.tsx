@@ -107,10 +107,9 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
         /* Reaction buttons */
         <>
           <div className="flex items-center justify-around">
-            {[0, 1, 2, 3].map((slotIndex) => {
-              const img = images.find((im) => im.slot_index === slotIndex);
+            {mergedSlots.map((slot, slotIndex) => {
               const isSelected = selected === slotIndex;
-              const label = img?.label || defaultLabels[slotIndex];
+              const label = slot.label;
 
               return (
                 <div key={slotIndex} className="flex flex-col items-center gap-1.5 relative">
