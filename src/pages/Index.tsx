@@ -197,13 +197,6 @@ const Index = () => {
           {t('home.tagline')}
         </motion.p>
 
-        {/* Peace streak pill */}
-        {peaceStreak !== null && (
-          <div className="mb-6">
-            <PeaceStreakPill days={peaceStreak} />
-          </div>
-        )}
-
         {/* Mode cards */}
         <div className="w-full max-w-sm flex flex-col gap-4">
           {/* Quick Settle */}
@@ -254,6 +247,13 @@ const Index = () => {
             </div>
           </motion.button>
         </div>
+
+        {/* Peace streak pill - only show if user has case history */}
+        {peaceStreak !== null && (
+          <div className="mt-6">
+            <PeaceStreakPill days={peaceStreak} />
+          </div>
+        )}
       </div>
 
       {/* Floating install pop-out */}
