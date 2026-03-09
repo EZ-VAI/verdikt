@@ -85,6 +85,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.reshare': 'Share again',
     'partner.type_instead': 'Type it myself',
     'partner.link_sent': "I've sent the link",
+    'partner.done_sharing': 'Done sharing — type their side',
     'briefing.someone': 'Someone',
     'briefing.context': '{name} wants the cat to settle something.',
     'briefing.context_suffix': 'wants the cat to settle something.',
