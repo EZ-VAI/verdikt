@@ -441,6 +441,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': '置信度',
     'share.image_saved': '📸 图片已保存！',
     'share.image_failed': '无法生成图片',
+    'share.more': '更多…',
+    'share.more_ways': '更多分享方式',
+    'share.more_desc': '生成分享卡片，发送到任何地方。',
+    'share.share_button': '分享',
   },
   es: {
     'home.tagline': 'deja que el gato decida.',
