@@ -1276,6 +1276,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'Sicherheit',
     'share.image_saved': '📸 Bild gespeichert!',
     'share.image_failed': 'Bild konnte nicht erstellt werden',
+    'share.more': 'Mehr…',
+    'share.more_ways': 'Weitere Möglichkeiten zum Teilen',
+    'share.more_desc': 'Erstelle eine teilbare Karte und sende sie überallhin.',
+    'share.share_button': 'Teilen',
   },
   pt: {
     'home.tagline': 'deixe o gato decidir.',
