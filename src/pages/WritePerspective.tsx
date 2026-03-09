@@ -130,6 +130,11 @@ const WritePerspective = () => {
         // Both sides submitted — partner just finished
         setPartnerSubmitted(true);
       }
+      // Detect partner B joining (side_b_story just appeared)
+      const prev = caseData;
+      if (!prev?.side_b_story && updated.side_b_story && isA) {
+        setShowPartnerJoinedToast(true);
+      }
     });
     return () => { channel.unsubscribe(); };
   }, [caseData?.id]);
