@@ -514,7 +514,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.get_judgment': 'Obtener Juicio',
     'partner.more_needed': 'más necesario',
     'partner.share_text': 'He compartido mi lado. ¡Ahora te toca a ti!',
-    'partner.share_text_quick': 'Mi juez AI necesita tu versión 👀',
+    'partner.share_text_quick': 'Mi juez AI necesita tu versión',
     'partner.waiting_title': 'Esperando a tu pareja...',
     'partner.waiting_subtitle': 'Te avisaremos cuando envíen su versión',
     'partner.waiting_desc': '¡Enlace enviado! Esperando su versión...',
