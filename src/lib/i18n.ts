@@ -450,6 +450,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': '更多分享方式',
     'share.more_desc': '生成分享卡片，发送到任何地方。',
     'share.share_button': '分享',
+    'cat.long_text': '好家伙',
+    'cat.partner_joined': '对方来了',
+    'cat.lopsided': '没有悬念',
   },
   es: {
     'home.tagline': 'deja que el gato decida.',
