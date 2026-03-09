@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.send-push]
 verify_jwt = false
+
+[functions.refine-topic]
+verify_jwt = false
+
+[functions.analyze-patterns]
+verify_jwt = false
