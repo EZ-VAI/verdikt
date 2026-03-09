@@ -775,6 +775,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confiance',
     'share.image_saved': '📸 Image enregistrée !',
     'share.image_failed': "Impossible de générer l'image",
+    'share.more': 'Plus…',
+    'share.more_ways': 'Plus de façons de partager',
+    'share.more_desc': "Générez une carte à partager et envoyez-la n'importe où.",
+    'share.share_button': 'Partager',
   },
   ja: {
     'home.tagline': '猫に決めてもらおう。',
