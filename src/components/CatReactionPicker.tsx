@@ -55,8 +55,12 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
   };
 
   const totalReactions = Object.values(counts).reduce((a, b) => a + b, 0);
-  const hasImages = images.length > 0;
-  const defaultLabels = ['cooked', 'fair', 'red flag', 'dead'];
+  // Always show reactions — merge DB images over built-in defaults
+  const mergedSlots = DEFAULT_REACTION_SLOTS.map((def, i) => {
+    const dbImg = images.find((im) => im.slot_index === i);
+    return dbImg || { slot_index: i, label: def.label, image_url: def.src, id: `default-${i}`, created_at: '' };
+  });
+  const hasImages = true;
 
   if (loading) return null;
 
