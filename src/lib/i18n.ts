@@ -1025,6 +1025,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.reshare': '다시 공유',
     'partner.type_instead': '직접 입력하기',
     'partner.link_sent': '링크를 보냈어요',
+    'partner.done_sharing': '공유 완료 — 상대방 입력하기',
     'briefing.someone': '누군가',
     'briefing.context': '{name}님이 고양이에게 판결을 맡기고 싶대요.',
     'briefing.context_suffix': '님이 고양이에게 판결을 맡기고 싶대요.',
