@@ -184,7 +184,7 @@ const PartnerInputStep = ({
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
           <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
             <p className="text-sm font-bold mb-3">{t('partner.send_to')}</p>
-            <ShareSheet shareLink={shareLink} text={resolvedShareText} />
+            <ShareSheet shareLink={shareLink} text={resolvedShareText} onMore={() => setInviteCardOpen(true)} />
           </div>
           <button
             onClick={() => setCurrentMode('waiting')}
