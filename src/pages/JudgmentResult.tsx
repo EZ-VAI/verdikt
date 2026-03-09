@@ -143,24 +143,77 @@ const JudgmentResult = () => {
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
+      const prev = caseData;
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        // Only show dramatic reveal to the losing side (or if we don't know the side)
         const aWins = (payload.new.side_a_percentage || 0) >= (payload.new.side_b_percentage || 0);
         const isTieResult = (payload.new.side_a_percentage || 0) === (payload.new.side_b_percentage || 0);
         const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
         if (viewerIsLoser || isTieResult || !viewerSide) {
           setShowReveal(true);
         } else {
-          // Winner skips dramatic reveal, goes straight to confetti
           setRevealDone(true);
           setShowConfetti(true);
+        }
+      }
+      // Realtime taunt delivery: if taunt_type just appeared and viewer is loser
+      if (payload.new.taunt_type && !prev?.taunt_type && !payload.new.taunt_seen) {
+        const aWins = (payload.new.side_a_percentage || 0) > (payload.new.side_b_percentage || 0);
+        const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : false;
+        if (viewerIsLoser) {
+          setShowTauntOverlay(true);
         }
       }
     });
     return () => { channel.unsubscribe(); };
   }, [caseData?.id]);
+
+  // Show "Rub it in" button 2s after verdict loads (winner only, non-tie, no prior taunt)
+  useEffect(() => {
+    if (!caseData || caseData.status !== 'judged' || !revealDone) return;
+    const aP = caseData.side_a_percentage || 0;
+    const bP = caseData.side_b_percentage || 0;
+    if (aP === bP) return; // tie
+    if (caseData.taunt_type) { setTauntDelivered(true); return; }
+    const aWins = aP > bP;
+    const viewerIsWinner = (viewerSide === 'a' && aWins) || (viewerSide === 'b' && !aWins);
+    if (!viewerIsWinner) return;
+    const timer = setTimeout(() => setShowRubItIn(true), 2000);
+    return () => clearTimeout(timer);
+  }, [caseData?.status, revealDone, caseData?.taunt_type]);
+
+  // On initial load: if loser and taunt exists but not seen, show overlay
+  useEffect(() => {
+    if (!caseData || caseData.status !== 'judged' || !revealDone) return;
+    if (!caseData.taunt_type || caseData.taunt_seen) return;
+    const aP = caseData.side_a_percentage || 0;
+    const bP = caseData.side_b_percentage || 0;
+    if (aP === bP) return;
+    const aWins = aP > bP;
+    const viewerIsLoser = (viewerSide === 'a' && !aWins) || (viewerSide === 'b' && aWins);
+    if (viewerIsLoser) setShowTauntOverlay(true);
+  }, [caseData?.status, revealDone]);
+
+  const handleSendTaunt = async (tauntType: string) => {
+    if (!caseData?.id) return;
+    setTauntSending(true);
+    try {
+      await supabase.from('cases').update({ taunt_type: tauntType }).eq('id', caseData.id);
+      setCaseData((prev: any) => ({ ...prev, taunt_type: tauntType }));
+      setTauntDelivered(true);
+      setShowTauntSheet(false);
+    } catch { /* ignore */ }
+    setTauntSending(false);
+  };
+
+  const handleDismissTaunt = async () => {
+    setShowTauntOverlay(false);
+    if (caseData?.id) {
+      await supabase.from('cases').update({ taunt_seen: true }).eq('id', caseData.id);
+      setCaseData((prev: any) => ({ ...prev, taunt_seen: true }));
+    }
+  };
 
   const handleJudge = async () => {
     if (!caseData) return;
