@@ -442,7 +442,7 @@ const WritePerspective = () => {
                 </label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
-              <div className="relative">
+              <div className="relative overflow-hidden">
                 <textarea
                   value={story}
                   onChange={(e) => {
