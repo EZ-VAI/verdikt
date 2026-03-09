@@ -16,11 +16,6 @@ type CardFormat = 'story' | 'square';
 
 type Hsl = { h: number; s: number; l: number };
 
-defaultExport();
-
-function defaultExport() {
-  // noop to satisfy isolatedModules edge cases in some builds; actual default export is at bottom
-}
 
 function parseHsl(raw: string): Hsl | null {
   const cleaned = raw
