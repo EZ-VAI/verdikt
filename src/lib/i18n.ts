@@ -1443,6 +1443,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': 'confiança',
     'share.image_saved': '📸 Imagem salva!',
     'share.image_failed': 'Não foi possível gerar a imagem',
+    'share.more': 'Mais…',
+    'share.more_ways': 'Mais formas de compartilhar',
+    'share.more_desc': 'Gere um cartão compartilhável e envie para qualquer lugar.',
+    'share.share_button': 'Compartilhar',
   },
 };
 
