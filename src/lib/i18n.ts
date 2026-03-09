@@ -792,6 +792,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Plus de façons de partager',
     'share.more_desc': "Générez une carte à partager et envoyez-la n'importe où.",
     'share.share_button': 'Partager',
+    'cat.long_text': 'oh c\'est sérieux',
+    'cat.partner_joined': 'Il/elle est là.',
+    'cat.lopsided': 'pas même proche',
   },
   ja: {
     'home.tagline': '猫に決めてもらおう。',
