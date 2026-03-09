@@ -1109,6 +1109,10 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.confidence': '확신도',
     'share.image_saved': '📸 이미지 저장됨!',
     'share.image_failed': '이미지를 생성할 수 없습니다',
+    'share.more': '더보기…',
+    'share.more_ways': '더 많은 공유 방법',
+    'share.more_desc': '공유 카드를 만들어 어디든 보내세요.',
+    'share.share_button': '공유',
   },
   de: {
     'home.tagline': 'lass die Katze entscheiden.',
