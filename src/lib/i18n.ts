@@ -521,6 +521,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.reshare': 'Compartir de nuevo',
     'partner.type_instead': 'Escribirlo yo',
     'partner.link_sent': 'He enviado el enlace',
+    'partner.done_sharing': 'Listo — escribir su versión',
     'briefing.someone': 'Alguien',
     'briefing.context': '{name} quiere que el gato resuelva algo.',
     'briefing.context_suffix': 'quiere que el gato resuelva algo.',
