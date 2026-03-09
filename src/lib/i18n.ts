@@ -304,6 +304,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.reshare': '再分享一次',
     'partner.type_instead': '我自己来写',
     'partner.link_sent': '链接已发送',
+    'partner.done_sharing': '分享完毕 — 帮TA写',
     'briefing.someone': '有人',
     'briefing.context': '{name}让小猫来评理了。',
     'briefing.context_suffix': '让小猫来评理了。',
