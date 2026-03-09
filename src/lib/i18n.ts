@@ -1193,6 +1193,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.reshare': 'Erneut teilen',
     'partner.type_instead': 'Selbst eintippen',
     'partner.link_sent': 'Ich habe den Link gesendet',
+    'partner.done_sharing': 'Fertig — ihre Seite eingeben',
     'briefing.someone': 'Jemand',
     'briefing.context': '{name} möchte, dass die Katze entscheidet.',
     'briefing.context_suffix': 'möchte, dass die Katze entscheidet.',
