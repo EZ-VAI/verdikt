@@ -70,6 +70,8 @@ export type Database = {
           side_b_summary: string | null
           status: string
           story_recap: string | null
+          taunt_seen: boolean | null
+          taunt_type: string | null
           theme: string | null
           topic: string | null
           true_intent: string | null
@@ -99,6 +101,8 @@ export type Database = {
           side_b_summary?: string | null
           status?: string
           story_recap?: string | null
+          taunt_seen?: boolean | null
+          taunt_type?: string | null
           theme?: string | null
           topic?: string | null
           true_intent?: string | null
@@ -128,6 +132,8 @@ export type Database = {
           side_b_summary?: string | null
           status?: string
           story_recap?: string | null
+          taunt_seen?: boolean | null
+          taunt_type?: string | null
           theme?: string | null
           topic?: string | null
           true_intent?: string | null

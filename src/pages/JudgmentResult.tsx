@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { safeGoBack } from '@/lib/navigation';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Loader2, Gavel, ArrowLeft, Lock, Eye, Share2 } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import PercentageBar from '@/components/PercentageBar';
@@ -15,7 +15,10 @@ import BottomNav from '@/components/BottomNav';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import VerdictShareCard from '@/components/VerdictShareCard';
 import CaseClosedStamp from '@/components/CaseClosedStamp';
+import TauntSelectionSheet from '@/components/TauntSelectionSheet';
+import TauntOverlay from '@/components/TauntOverlay';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
@@ -92,7 +95,8 @@ const JudgmentResult = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isZh = lang === 'zh';
 
   const [caseData, setCaseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -104,6 +108,11 @@ const JudgmentResult = () => {
   const [revealDone, setRevealDone] = useState(false);
   const [showStamp, setShowStamp] = useState(false);
   const [showPostInstall, setShowPostInstall] = useState(false);
+  const [showTauntSheet, setShowTauntSheet] = useState(false);
+  const [tauntSending, setTauntSending] = useState(false);
+  const [tauntDelivered, setTauntDelivered] = useState(false);
+  const [showTauntOverlay, setShowTauntOverlay] = useState(false);
+  const [showRubItIn, setShowRubItIn] = useState(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   // Detect which side the current viewer is based on localStorage marker
   const viewerSide = (() => {
@@ -134,24 +143,77 @@ const JudgmentResult = () => {
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
+      const prev = caseData;
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        // Only show dramatic reveal to the losing side (or if we don't know the side)
         const aWins = (payload.new.side_a_percentage || 0) >= (payload.new.side_b_percentage || 0);
         const isTieResult = (payload.new.side_a_percentage || 0) === (payload.new.side_b_percentage || 0);
         const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
         if (viewerIsLoser || isTieResult || !viewerSide) {
           setShowReveal(true);
         } else {
-          // Winner skips dramatic reveal, goes straight to confetti
           setRevealDone(true);
           setShowConfetti(true);
+        }
+      }
+      // Realtime taunt delivery: if taunt_type just appeared and viewer is loser
+      if (payload.new.taunt_type && !prev?.taunt_type && !payload.new.taunt_seen) {
+        const aWins = (payload.new.side_a_percentage || 0) > (payload.new.side_b_percentage || 0);
+        const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : false;
+        if (viewerIsLoser) {
+          setShowTauntOverlay(true);
         }
       }
     });
     return () => { channel.unsubscribe(); };
   }, [caseData?.id]);
+
+  // Show "Rub it in" button 2s after verdict loads (winner only, non-tie, no prior taunt)
+  useEffect(() => {
+    if (!caseData || caseData.status !== 'judged' || !revealDone) return;
+    const aP = caseData.side_a_percentage || 0;
+    const bP = caseData.side_b_percentage || 0;
+    if (aP === bP) return; // tie
+    if (caseData.taunt_type) { setTauntDelivered(true); return; }
+    const aWins = aP > bP;
+    const viewerIsWinner = (viewerSide === 'a' && aWins) || (viewerSide === 'b' && !aWins);
+    if (!viewerIsWinner) return;
+    const timer = setTimeout(() => setShowRubItIn(true), 2000);
+    return () => clearTimeout(timer);
+  }, [caseData?.status, revealDone, caseData?.taunt_type]);
+
+  // On initial load: if loser and taunt exists but not seen, show overlay
+  useEffect(() => {
+    if (!caseData || caseData.status !== 'judged' || !revealDone) return;
+    if (!caseData.taunt_type || caseData.taunt_seen) return;
+    const aP = caseData.side_a_percentage || 0;
+    const bP = caseData.side_b_percentage || 0;
+    if (aP === bP) return;
+    const aWins = aP > bP;
+    const viewerIsLoser = (viewerSide === 'a' && !aWins) || (viewerSide === 'b' && aWins);
+    if (viewerIsLoser) setShowTauntOverlay(true);
+  }, [caseData?.status, revealDone]);
+
+  const handleSendTaunt = async (tauntType: string) => {
+    if (!caseData?.id) return;
+    setTauntSending(true);
+    try {
+      await supabase.from('cases').update({ taunt_type: tauntType }).eq('id', caseData.id);
+      setCaseData((prev: any) => ({ ...prev, taunt_type: tauntType }));
+      setTauntDelivered(true);
+      setShowTauntSheet(false);
+    } catch { /* ignore */ }
+    setTauntSending(false);
+  };
+
+  const handleDismissTaunt = async () => {
+    setShowTauntOverlay(false);
+    if (caseData?.id) {
+      await supabase.from('cases').update({ taunt_seen: true }).eq('id', caseData.id);
+      setCaseData((prev: any) => ({ ...prev, taunt_seen: true }));
+    }
+  };
 
   const handleJudge = async () => {
     if (!caseData) return;
@@ -229,6 +291,17 @@ const JudgmentResult = () => {
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
       <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />
+      <TauntSelectionSheet
+        open={showTauntSheet}
+        onClose={() => setShowTauntSheet(false)}
+        onSelect={handleSendTaunt}
+        sending={tauntSending}
+      />
+      <AnimatePresence>
+        {showTauntOverlay && caseData?.taunt_type && (
+          <TauntOverlay tauntType={caseData.taunt_type} onDismiss={handleDismissTaunt} />
+        )}
+      </AnimatePresence>
 
       {showReveal && caseData?.status === 'judged' && (
         <DramaticReveal
@@ -461,6 +534,42 @@ const JudgmentResult = () => {
                 {t('result.show_them')}
               </motion.button>
             </ScrollReveal>
+
+            {/* === Rub it in button (winner only, non-tie) === */}
+            {!isTie && (
+              <AnimatePresence>
+                {showRubItIn && !tauntDelivered && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                  >
+                    <button
+                      onClick={() => setShowTauntSheet(true)}
+                      className="w-full py-3 rounded-full font-bold text-sm"
+                      style={{
+                        border: '2px solid #F0E8E4',
+                        color: '#2C1810',
+                        fontFamily: 'Nunito, sans-serif',
+                        background: 'transparent',
+                      }}
+                    >
+                      {isZh ? '😈 去对面嘚瑟一下' : '😈 Rub it in'}
+                    </button>
+                  </motion.div>
+                )}
+                {tauntDelivered && (
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-center text-xs font-semibold"
+                    style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}
+                  >
+                    {isZh ? '✅ 已送达' : '✅ Delivered.'}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            )}
 
             {/* === Star rating === */}
             <ScrollReveal delay={0.15}>
