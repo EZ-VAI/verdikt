@@ -1134,6 +1134,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': '더 많은 공유 방법',
     'share.more_desc': '공유 카드를 만들어 어디든 보내세요.',
     'share.share_button': '공유',
+    'cat.long_text': '이건 진심이네',
+    'cat.partner_joined': '상대방이 왔어요.',
+    'cat.lopsided': '압도적',
   },
   de: {
     'home.tagline': 'lass die Katze entscheiden.',
