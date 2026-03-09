@@ -229,6 +229,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'More ways to share',
     'share.more_desc': 'Generate a shareable card and send it anywhere.',
     'share.share_button': 'Share',
+    'cat.long_text': 'oh this is serious',
+    'cat.partner_joined': "They're here.",
+    'cat.lopsided': 'not even close',
   },
   zh: {
     'home.tagline': '哈基米大判官',
@@ -447,6 +450,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': '更多分享方式',
     'share.more_desc': '生成分享卡片，发送到任何地方。',
     'share.share_button': '分享',
+    'cat.long_text': '好家伙',
+    'cat.partner_joined': '对方来了',
+    'cat.lopsided': '没有悬念',
   },
   es: {
     'home.tagline': 'deja que el gato decida.',
@@ -615,6 +621,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Más formas de compartir',
     'share.more_desc': 'Genera una tarjeta para compartir y envíala donde quieras.',
     'share.share_button': 'Compartir',
+    'cat.long_text': 'esto va en serio',
+    'cat.partner_joined': 'Ya llegó.',
+    'cat.lopsided': 'ni de cerca',
   },
   fr: {
     'home.tagline': 'laisse le chat décider.',
@@ -783,6 +792,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Plus de façons de partager',
     'share.more_desc': "Générez une carte à partager et envoyez-la n'importe où.",
     'share.share_button': 'Partager',
+    'cat.long_text': 'oh c\'est sérieux',
+    'cat.partner_joined': 'Il/elle est là.',
+    'cat.lopsided': 'pas même proche',
   },
   ja: {
     'home.tagline': '猫に決めてもらおう。',
@@ -951,6 +963,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'その他の共有方法',
     'share.more_desc': '共有カードを作成してどこにでも送信。',
     'share.share_button': '共有',
+    'cat.long_text': 'おっと本気だ',
+    'cat.partner_joined': '来たよ。',
+    'cat.lopsided': '圧倒的',
   },
   ko: {
     'home.tagline': '고양이에게 맡겨.',
@@ -1119,6 +1134,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': '더 많은 공유 방법',
     'share.more_desc': '공유 카드를 만들어 어디든 보내세요.',
     'share.share_button': '공유',
+    'cat.long_text': '이건 진심이네',
+    'cat.partner_joined': '상대방이 왔어요.',
+    'cat.lopsided': '압도적',
   },
   de: {
     'home.tagline': 'lass die Katze entscheiden.',
@@ -1287,6 +1305,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Weitere Möglichkeiten zum Teilen',
     'share.more_desc': 'Erstelle eine teilbare Karte und sende sie überallhin.',
     'share.share_button': 'Teilen',
+    'cat.long_text': 'oh, das ist ernst',
+    'cat.partner_joined': 'Sie sind da.',
+    'cat.lopsided': 'nicht mal knapp',
   },
   pt: {
     'home.tagline': 'deixe o gato decidir.',
@@ -1455,6 +1476,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Mais formas de compartilhar',
     'share.more_desc': 'Gere um cartão compartilhável e envie para qualquer lugar.',
     'share.share_button': 'Compartilhar',
+    'cat.long_text': 'isso é sério',
+    'cat.partner_joined': 'Chegou.',
+    'cat.lopsided': 'nem foi páreo',
   },
 };
 

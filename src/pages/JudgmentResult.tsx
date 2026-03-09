@@ -17,6 +17,7 @@ import VerdictShareCard from '@/components/VerdictShareCard';
 import CaseClosedStamp from '@/components/CaseClosedStamp';
 import TauntSelectionSheet from '@/components/TauntSelectionSheet';
 import TauntOverlay from '@/components/TauntOverlay';
+import CatLopsidedReaction from '@/components/CatLopsidedReaction';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -515,6 +516,9 @@ const JudgmentResult = () => {
                 highlightWinner
               />
             </ScrollReveal>
+
+            {/* === Lopsided verdict cat reaction === */}
+            <CatLopsidedReaction winnerPercent={winnerPercent} show={isJudged && !isTie} />
 
             {/* === Share Verdict button === */}
             <ScrollReveal delay={0.1}>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Lightbulb, Loader2, ArrowLeft, Heart } from 'lucide-react';
@@ -13,6 +13,9 @@ import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
 import ContentSafetyScreen from '@/components/ContentSafetyScreen';
 import ShortInputWarning from '@/components/ShortInputWarning';
+import CatTypingPeek from '@/components/CatTypingPeek';
+import CatLongTextReaction from '@/components/CatLongTextReaction';
+import CatPartnerJoinedToast from '@/components/CatPartnerJoinedToast';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
@@ -56,6 +59,9 @@ const WritePerspective = () => {
   const [inviteSummary, setInviteSummary] = useState('');
   const [showSafetyScreen, setShowSafetyScreen] = useState(false);
   const [showShortWarning, setShowShortWarning] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
+  const [showPartnerJoinedToast, setShowPartnerJoinedToast] = useState(false);
+  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
@@ -123,6 +129,11 @@ const WritePerspective = () => {
       } else if (updated.status === 'ready') {
         // Both sides submitted — partner just finished
         setPartnerSubmitted(true);
+      }
+      // Detect partner B joining (side_b_story just appeared)
+      const prev = caseData;
+      if (!prev?.side_b_story && updated.side_b_story && isA) {
+        setShowPartnerJoinedToast(true);
       }
     });
     return () => { channel.unsubscribe(); };
@@ -326,6 +337,7 @@ const WritePerspective = () => {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
+      <CatPartnerJoinedToast show={showPartnerJoinedToast} onDone={() => setShowPartnerJoinedToast(false)} />
       <OpenInAppBanner />
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Language picker */}
@@ -430,12 +442,21 @@ const WritePerspective = () => {
                 </label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
-              <textarea
-                value={story}
-                onChange={(e) => setStory(e.target.value)}
-                placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
-                className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
-              />
+              <div className="relative">
+                <textarea
+                  value={story}
+                  onChange={(e) => {
+                    setStory(e.target.value);
+                    setIsTyping(true);
+                    if (typingTimeout.current) clearTimeout(typingTimeout.current);
+                    typingTimeout.current = setTimeout(() => setIsTyping(false), 500);
+                  }}
+                  placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
+                  className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
+                />
+                <CatTypingPeek isTyping={isTyping} />
+                <CatLongTextReaction charCount={story.length} />
+              </div>
               <div className="flex justify-between items-center mt-1">
                 <p className="text-xs text-muted-foreground font-body">{story.length} {t('write.chars')}</p>
                 {!isQuick && story.trim().length > 0 && story.trim().length < minChars && (
