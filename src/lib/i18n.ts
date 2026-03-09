@@ -1048,7 +1048,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.waiting_both': '양쪽 이야기 제출 대기 중...',
     'result.get_verdict': '판결 보기!',
     'result.deliberating': '심의 중...',
-    'result.take_moment': '잠시만 기다려주세요 ⚖️',
+    'result.take_moment': '잠시만 기다려주세요',
     'result.partner_thinking': '파트너가 생각하고 있을 것',
     'result.explanation': '설명',
     'result.advice': '조언',
