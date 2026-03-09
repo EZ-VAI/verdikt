@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock } from 'lucide-react';
 import ShareSheet from '@/components/ShareSheet';
+import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import JudgeCat from '@/components/JudgeCat';
 import AvatarPicker from '@/components/AvatarPicker';
