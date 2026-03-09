@@ -316,7 +316,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.cta': '我来说两句',
     'briefing.footer': 'Verdikt — 哈基米大判官',
     'briefing.privacy_note': '对方只能看到主题，看不到你的论点',
-    'waiting.game_title': '🐱 抓猫猫！',
+    'waiting.game_title': '抓猫猫！',
     'waiting.game_desc': '猫猫出现时点它 — 刷新你的最高分！',
     'waiting.game_start': '开始玩！',
     'waiting.game_best': '最高',
