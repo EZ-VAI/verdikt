@@ -103,7 +103,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'waiting.game_best': 'Best',
     'result.verdict': 'The Verdict',
     'result.case_room': 'Case Room',
-    'result.spoken': 'The judge has spoken ⚖️',
+    'result.spoken': 'The judge has spoken',
     'result.waiting_judgment': 'Waiting for judgment...',
     'result.waiting_both': 'Waiting for both partners to submit their stories...',
     'result.get_verdict': 'Get the Verdict!',
