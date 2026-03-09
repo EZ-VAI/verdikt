@@ -68,7 +68,9 @@ Keep it casual and punchy. No therapy-speak.`;
     // Try to parse as JSON for long inputs
     if (!isShort) {
       try {
-        const parsed = JSON.parse(content);
+        // Strip markdown code fences if present
+        const cleaned = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+        const parsed = JSON.parse(cleaned);
         return new Response(JSON.stringify({
           title: parsed.title,
           summary: parsed.summary,
