@@ -1205,7 +1205,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.cta': 'Meine Seite teilen',
     'briefing.footer': 'Verdikt — lass die Katze entscheiden.',
     'briefing.privacy_note': 'Sie sehen das Thema, aber nicht dein Argument',
-    'waiting.game_title': '🐱 Fang die Katze!',
+    'waiting.game_title': 'Fang die Katze!',
     'waiting.game_desc': 'Tippe auf die Katzen — schlage deinen Rekord!',
     'waiting.game_start': 'Los geht\'s!',
     'waiting.game_best': 'Rekord',
