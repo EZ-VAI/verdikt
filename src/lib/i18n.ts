@@ -411,7 +411,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.full_stories': '完整提交内容',
     'result.full_stories_desc': '逐字查看双方的完整原文。',
     'result.coming_soon': '即将推出',
-    'partner.invite_with_summary': '你的伴侣邀请你聊聊{summary} 👀',
+    'partner.invite_with_summary': '你的伴侣邀请你聊聊{summary}',
     'onboarding.title': '情侣法庭，开庭了',
     'onboarding.subtitle': '情侣吵架，公平裁决',
     'onboarding.cta': '开冲',
