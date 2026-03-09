@@ -1476,6 +1476,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'Mais formas de compartilhar',
     'share.more_desc': 'Gere um cartão compartilhável e envie para qualquer lugar.',
     'share.share_button': 'Compartilhar',
+    'cat.long_text': 'isso é sério',
+    'cat.partner_joined': 'Chegou.',
+    'cat.lopsided': 'nem foi páreo',
   },
 };
 

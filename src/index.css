@@ -231,6 +231,51 @@
     will-change: transform;
   }
 
+  /* Cat micro-animation: reading eyes */
+  @keyframes cat-read-eyes {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-2px); }
+    70% { transform: translateX(2px); }
+  }
+  .cat-typing-peek--visible .cat-reading-eyes {
+    animation: cat-read-eyes 1.2s ease-in-out infinite;
+  }
+
+  /* Cat micro-animation: surprised head tilt */
+  @keyframes cat-surprised {
+    0% { transform: scale(1) rotate(0deg); }
+    30% { transform: scale(1.15) rotate(-5deg); }
+    60% { transform: scale(1.05) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .cat-surprised-head {
+    animation: cat-surprised 0.4s ease-out forwards;
+  }
+
+  /* Cat micro-animation: partner joined bounce */
+  @keyframes cat-bounce-perk {
+    0%, 100% { transform: translateY(0); }
+    20% { transform: translateY(-4px); }
+    40% { transform: translateY(0); }
+    60% { transform: translateY(-4px); }
+    80% { transform: translateY(0); }
+  }
+  .cat-bounce-perk {
+    animation: cat-bounce-perk 0.6s ease-out;
+  }
+
+  /* Cat micro-animation: lopsided head shake */
+  @keyframes cat-head-shake {
+    0%, 100% { transform: rotate(0deg); }
+    12.5% { transform: rotate(-8deg); }
+    37.5% { transform: rotate(8deg); }
+    62.5% { transform: rotate(-8deg); }
+    87.5% { transform: rotate(8deg); }
+  }
+  .cat-head-shake {
+    animation: cat-head-shake 1.6s ease-in-out;
+  }
+
   video::-webkit-media-controls,
   video::-webkit-media-controls-enclosure,
   video::-webkit-media-controls-panel,
