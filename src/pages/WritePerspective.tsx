@@ -441,12 +441,21 @@ const WritePerspective = () => {
                 </label>
                 <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
               </div>
-              <textarea
-                value={story}
-                onChange={(e) => setStory(e.target.value)}
-                placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
-                className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
-              />
+              <div className="relative">
+                <textarea
+                  value={story}
+                  onChange={(e) => {
+                    setStory(e.target.value);
+                    setIsTyping(true);
+                    if (typingTimeout.current) clearTimeout(typingTimeout.current);
+                    typingTimeout.current = setTimeout(() => setIsTyping(false), 500);
+                  }}
+                  placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
+                  className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
+                />
+                <CatTypingPeek isTyping={isTyping} />
+                <CatLongTextReaction charCount={story.length} />
+              </div>
               <div className="flex justify-between items-center mt-1">
                 <p className="text-xs text-muted-foreground font-body">{story.length} {t('write.chars')}</p>
                 {!isQuick && story.trim().length > 0 && story.trim().length < minChars && (
