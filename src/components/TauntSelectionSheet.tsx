@@ -64,7 +64,7 @@ const TauntSelectionSheet = ({ open, onClose, onSelect, sending }: TauntSelectio
                   className="text-center text-xs mb-5"
                   style={{ fontFamily: 'Nunito, sans-serif', color: '#999999' }}
                 >
-                  {isZh ? '对方会在全屏看到这个动画 😈' : 'They\'ll see this fullscreen 😈'}
+                  {isZh ? '对方会在全屏看到这个动画' : 'They\'ll see this fullscreen'}
                 </p>
 
                 <div className="flex gap-3">

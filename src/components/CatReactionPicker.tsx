@@ -101,7 +101,7 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground font-body">reactions coming soon 🐾</p>
+          <p className="text-xs text-muted-foreground font-body">reactions coming soon</p>
         </div>
       ) : (
         /* Reaction buttons */
