@@ -12,13 +12,15 @@ interface ShareSheetProps {
   text?: string;
   /** Optional: open a "More…" experience (e.g. generated share card). */
   onMore?: () => void;
+  /** Called when the user performs any share action (pill click, native share, etc.) */
+  onShareAction?: () => void;
 }
 
 type HelperPlatform = 'wechat' | 'whatsapp' | 'imessage' | 'telegram';
 
 type PillAction = HelperPlatform | 'copy' | 'more';
 
-const ShareSheet = ({ shareLink, title, text, onMore }: ShareSheetProps) => {
+const ShareSheet = ({ shareLink, title, text, onMore, onShareAction }: ShareSheetProps) => {
   const [copied, setCopied] = useState(false);
   const [showWeChatOverlay, setShowWeChatOverlay] = useState(false);
   const [helperPlatform, setHelperPlatform] = useState<HelperPlatform | null>(null);
@@ -48,6 +50,7 @@ const ShareSheet = ({ shareLink, title, text, onMore }: ShareSheetProps) => {
   const handlePillClick = async (action: PillAction) => {
     if (action === 'copy') {
       await handleCopy();
+      onShareAction?.();
       return;
     }
 
@@ -62,10 +65,12 @@ const ShareSheet = ({ shareLink, title, text, onMore }: ShareSheetProps) => {
 
     if (action === 'wechat' && isWeChatBrowser()) {
       setShowWeChatOverlay(true);
+      onShareAction?.();
       return;
     }
 
     setHelperPlatform(action);
+    onShareAction?.();
   };
 
   const pills = useMemo(
