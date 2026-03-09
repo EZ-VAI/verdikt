@@ -287,7 +287,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.review_submit': '审查并提交',
     'partner.quick_submit': '提交并裁决',
     'partner.back': '← 返回选项',
-    'partner.send_to': '📤 发送给你的伴侣',
+    'partner.send_to': '发送给你的伴侣',
     'partner.pick_avatar': '挑个顺眼的猫猫',
     'partner.pick_avatar_desc': '选一只代表你伴侣的猫',
     'partner.write_story': '写他们的故事 →',
