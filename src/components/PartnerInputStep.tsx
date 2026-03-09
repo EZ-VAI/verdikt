@@ -57,6 +57,7 @@ const PartnerInputStep = ({
   const [reviewLoading, setReviewLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
+  const [inviteCardOpen, setInviteCardOpen] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
 
