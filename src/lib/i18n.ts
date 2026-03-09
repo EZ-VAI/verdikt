@@ -963,6 +963,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'share.more_ways': 'その他の共有方法',
     'share.more_desc': '共有カードを作成してどこにでも送信。',
     'share.share_button': '共有',
+    'cat.long_text': 'おっと本気だ',
+    'cat.partner_joined': '来たよ。',
+    'cat.lopsided': '圧倒的',
   },
   ko: {
     'home.tagline': '고양이에게 맡겨.',
