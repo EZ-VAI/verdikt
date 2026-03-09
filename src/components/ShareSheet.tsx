@@ -12,6 +12,8 @@ interface ShareSheetProps {
   text?: string;
   /** Optional: open a "More…" experience (e.g. generated share card). */
   onMore?: () => void;
+  /** Called when the user performs any share action (pill click, native share, etc.) */
+  onShareAction?: () => void;
 }
 
 type HelperPlatform = 'wechat' | 'whatsapp' | 'imessage' | 'telegram';
