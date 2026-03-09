@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PawPrint } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import { getReactionImages, getReactionCounts, addReaction, ReactionImage } from '@/lib/reactions-api';
+import { DEFAULT_REACTION_SLOTS } from '@/lib/defaultReactions';
 import { supabase } from '@/integrations/supabase/client';
 
 interface CatReactionPickerProps {
@@ -54,8 +55,12 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
   };
 
   const totalReactions = Object.values(counts).reduce((a, b) => a + b, 0);
-  const hasImages = images.length > 0;
-  const defaultLabels = ['cooked', 'fair', 'red flag', 'dead'];
+  // Always show reactions — merge DB images over built-in defaults
+  const mergedSlots = DEFAULT_REACTION_SLOTS.map((def, i) => {
+    const dbImg = images.find((im) => im.slot_index === i);
+    return dbImg || { slot_index: i, label: def.label, image_url: def.src, id: `default-${i}`, created_at: '' };
+  });
+  const hasImages = true;
 
   if (loading) return null;
 
@@ -102,10 +107,9 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
         /* Reaction buttons */
         <>
           <div className="flex items-center justify-around">
-            {[0, 1, 2, 3].map((slotIndex) => {
-              const img = images.find((im) => im.slot_index === slotIndex);
+            {mergedSlots.map((slot, slotIndex) => {
               const isSelected = selected === slotIndex;
-              const label = img?.label || defaultLabels[slotIndex];
+              const label = slot.label;
 
               return (
                 <div key={slotIndex} className="flex flex-col items-center gap-1.5 relative">
@@ -140,9 +144,9 @@ const CatReactionPicker = ({ caseId }: CatReactionPickerProps) => {
                       borderRadius: '16px',
                     }}
                   >
-                    {img?.image_url ? (
+                    {slot.image_url ? (
                       <img
-                        src={img.image_url}
+                        src={slot.image_url}
                         alt={label}
                         className="w-full h-full object-cover rounded-full"
                       />
