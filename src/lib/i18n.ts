@@ -712,7 +712,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.waiting_both': 'En attente des deux histoires...',
     'result.get_verdict': 'Obtenir le verdict !',
     'result.deliberating': 'Délibération...',
-    'result.take_moment': 'Cela peut prendre un moment ⚖️',
+    'result.take_moment': 'Cela peut prendre un moment',
     'result.partner_thinking': 'Ce que votre partenaire pourrait penser',
     'result.explanation': "L'Explication",
     'result.advice': 'Conseil',
