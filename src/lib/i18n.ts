@@ -297,7 +297,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.get_judgment': '本咪要判了',
     'partner.more_needed': '还需更多',
     'partner.share_text': '我已经说了我这边。现在轮到你了！',
-    'partner.share_text_quick': '我的AI法官需要你这边的故事 👀',
+    'partner.share_text_quick': '我的AI法官需要你这边的故事',
     'partner.waiting_title': '等TA写完...',
     'partner.waiting_subtitle': 'TA提交了我们会通知你',
     'partner.waiting_desc': '链接已发送！等TA那边...',
