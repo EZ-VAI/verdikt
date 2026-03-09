@@ -74,7 +74,7 @@ const Index = () => {
           const shownMilestones = profile?.shown_peace_milestones || [];
 
           if (!shownMilestones.includes(diffDays)) {
-            // Show toast
+            // Show toast with custom styling
             const milestoneMessages: Record<number, { en: string; zh: string }> = {
               3: { en: "3 days. Not bad.", zh: "3天了，不错嘛" },
               7: { en: "A whole week. The cat is proud.", zh: "一整周。猫猫骄傲了" },
@@ -86,8 +86,9 @@ const Index = () => {
             if (message) {
               setTimeout(() => {
                 toast({
-                  title: "☮️ Peace Milestone",
                   description: lang === 'zh' ? message.zh : message.en,
+                  duration: 3000,
+                  className: "bg-white border-0 shadow-[0_4px_20px_rgba(0,0,0,0.08)] rounded-2xl max-w-[300px] mx-auto",
                 });
               }, 1000);
             }
@@ -196,13 +197,6 @@ const Index = () => {
           {t('home.tagline')}
         </motion.p>
 
-        {/* Peace streak pill */}
-        {peaceStreak !== null && (
-          <div className="mb-6">
-            <PeaceStreakPill days={peaceStreak} />
-          </div>
-        )}
-
         {/* Mode cards */}
         <div className="w-full max-w-sm flex flex-col gap-4">
           {/* Quick Settle */}
@@ -253,6 +247,13 @@ const Index = () => {
             </div>
           </motion.button>
         </div>
+
+        {/* Peace streak pill - only show if user has case history */}
+        {peaceStreak !== null && (
+          <div className="mt-6">
+            <PeaceStreakPill days={peaceStreak} />
+          </div>
+        )}
       </div>
 
       {/* Floating install pop-out */}
