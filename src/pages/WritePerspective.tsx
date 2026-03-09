@@ -13,6 +13,9 @@ import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
 import ContentSafetyScreen from '@/components/ContentSafetyScreen';
 import ShortInputWarning from '@/components/ShortInputWarning';
+import CatTypingPeek from '@/components/CatTypingPeek';
+import CatLongTextReaction from '@/components/CatLongTextReaction';
+import CatPartnerJoinedToast from '@/components/CatPartnerJoinedToast';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
