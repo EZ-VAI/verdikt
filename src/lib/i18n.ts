@@ -1043,7 +1043,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'waiting.game_best': '최고',
     'result.verdict': '판결',
     'result.case_room': '사건실',
-    'result.spoken': '판사가 판결했습니다 ⚖️',
+    'result.spoken': '판사가 판결했습니다',
     'result.waiting_judgment': '판결 대기 중...',
     'result.waiting_both': '양쪽 이야기 제출 대기 중...',
     'result.get_verdict': '판결 보기!',
