@@ -524,6 +524,42 @@ const JudgmentResult = () => {
               </motion.button>
             </ScrollReveal>
 
+            {/* === Rub it in button (winner only, non-tie) === */}
+            {!isTie && (
+              <AnimatePresence>
+                {showRubItIn && !tauntDelivered && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                  >
+                    <button
+                      onClick={() => setShowTauntSheet(true)}
+                      className="w-full py-3 rounded-full font-bold text-sm"
+                      style={{
+                        border: '2px solid #F0E8E4',
+                        color: '#2C1810',
+                        fontFamily: 'Nunito, sans-serif',
+                        background: 'transparent',
+                      }}
+                    >
+                      {isZh ? '😈 去对面嘚瑟一下' : '😈 Rub it in'}
+                    </button>
+                  </motion.div>
+                )}
+                {tauntDelivered && (
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-center text-xs font-semibold"
+                    style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}
+                  >
+                    {isZh ? '✅ 已送达' : '✅ Delivered.'}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            )}
+
             {/* === Star rating === */}
             <ScrollReveal delay={0.15}>
               <FeedbackForm caseId={caseData.id} />
