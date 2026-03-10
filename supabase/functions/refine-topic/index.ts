@@ -31,13 +31,13 @@ serve(async (req) => {
     const systemPrompt = lang === "zh"
       ? `你是一个帮助情侣总结争吵话题的助手。
 ${isShort
-  ? "用户输入很短。用6-10个字重新表述，让它听起来更具体、更有画面感。不要加引号。"
-  : "用户输入很长。生成一个4-5字的标题和1-2句话的摘要。返回JSON格式：{\"title\": \"...\", \"summary\": \"...\"}"}
+  ? "用户输入很短。用6-10个字重新表述，让它更清晰。严格只使用用户提到的内容，不要添加任何用户没说的细节或推断。不要加引号。"
+  : "用户输入很长。生成一个4-5字的标题和1-2句话的摘要。严格基于用户原文，不要添加推断。返回JSON格式：{\"title\": \"...\", \"summary\": \"...\"}"}
 保持口语化、活泼的语气。不要使用正式或治疗性的语言。`
       : `You are helping couples summarize their argument topics.
 ${isShort
-  ? "The input is short. Rephrase it in 6-10 words to sound more specific and vivid. No quotes."
-  : "The input is long. Generate a punchy 4-5 word title and a 1-2 sentence summary. Return JSON: {\"title\": \"...\", \"summary\": \"...\"}"}
+  ? "The input is short. Rephrase it in 6-10 words to sound clearer. STRICT RULE: Only use what the user actually said. Do NOT add details, context, or inferences that weren't in the original input. No quotes."
+  : "The input is long. Generate a punchy 4-5 word title and a 1-2 sentence summary. STRICT RULE: Only use what the user actually said. Do NOT add inferences. Return JSON: {\"title\": \"...\", \"summary\": \"...\"}"}
 Keep it casual and punchy. No therapy-speak.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
