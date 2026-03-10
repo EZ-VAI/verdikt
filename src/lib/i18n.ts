@@ -456,6 +456,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': '好家伙',
     'cat.partner_joined': '对方来了',
     'cat.lopsided': '没有悬念',
+    'verdict.login_cta': '登录看看猫猫为什么这么判',
+    'verdict.login_email': '或使用邮箱登录',
+    'verdict.login_quick': '5秒搞定，判决记录自动保存',
   },
   es: {
     'home.tagline': 'deja que el gato decida.',
