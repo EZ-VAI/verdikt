@@ -175,6 +175,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'auth.no_account': "Don't have an account?",
     'auth.have_account': 'Already have an account?',
     'auth.check_email': 'Check your email to confirm your account',
+    'auth.open_in_browser': 'Google sign-in doesn\'t work in this browser. Link copied — open it in Safari or Chrome!',
     'history.login_required': 'Log in to see your past cases',
     'intent.title': 'One more thing...',
     'intent.subtitle': 'This stays private — only for AI context',
