@@ -20,7 +20,13 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
   const { t } = useLanguage();
   const [googleLoading, setGoogleLoading] = useState(false);
 
+  const inApp = isInAppBrowser();
+
   const handleGoogle = async () => {
+    if (inApp) {
+      openInSystemBrowser();
+      return;
+    }
     setGoogleLoading(true);
     const { error } = await lovable.auth.signInWithOAuth('google', {
       redirect_uri: window.location.href,
