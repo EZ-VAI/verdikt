@@ -405,6 +405,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'auth.no_account': '没有账号？',
     'auth.have_account': '已有账号？',
     'auth.check_email': '请检查邮箱以确认账号',
+    'auth.open_in_browser': 'Google登录在此浏览器中不可用，链接已复制——请在Safari或Chrome中打开！',
     'history.login_required': '登录后可查看过往案件',
     'intent.title': '还有一件事...',
     'intent.subtitle': '仅AI可见，不会展示给对方',
