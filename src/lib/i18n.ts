@@ -399,6 +399,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'auth.signup': '注册',
     'auth.subtitle': '保存案件并查看历史记录',
     'auth.google': '使用Google登录',
+    'auth.open_in_browser': '在浏览器中打开以登录',
     'auth.or': '或',
     'auth.email_placeholder': '邮箱地址',
     'auth.password_placeholder': '密码',
