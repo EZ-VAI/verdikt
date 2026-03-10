@@ -232,6 +232,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'oh this is serious',
     'cat.partner_joined': "They're here.",
     'cat.lopsided': 'not even close',
+    'verdict.login_cta': 'Log in to see why the cat ruled this way',
+    'verdict.login_email': 'Or sign in with email',
+    'verdict.login_quick': 'Takes 5 seconds. Your verdicts will be saved.',
   },
   zh: {
     'home.tagline': '哈基米大判官',
