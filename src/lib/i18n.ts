@@ -232,6 +232,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'oh this is serious',
     'cat.partner_joined': "They're here.",
     'cat.lopsided': 'not even close',
+    'verdict.login_cta': 'Log in to see why the cat ruled this way',
+    'verdict.login_email': 'Or sign in with email',
+    'verdict.login_quick': 'Takes 5 seconds. Your verdicts will be saved.',
   },
   zh: {
     'home.tagline': '哈基米大判官',
@@ -453,6 +456,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': '好家伙',
     'cat.partner_joined': '对方来了',
     'cat.lopsided': '没有悬念',
+    'verdict.login_cta': '登录看看猫猫为什么这么判',
+    'verdict.login_email': '或使用邮箱登录',
+    'verdict.login_quick': '5秒搞定，判决记录自动保存',
   },
   es: {
     'home.tagline': 'deja que el gato decida.',
@@ -624,6 +630,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'esto va en serio',
     'cat.partner_joined': 'Ya llegó.',
     'cat.lopsided': 'ni de cerca',
+    'verdict.login_cta': 'Inicia sesión para ver por qué el gato decidió así',
+    'verdict.login_email': 'O inicia sesión con email',
+    'verdict.login_quick': 'Solo 5 segundos. Tus veredictos se guardarán.',
   },
   fr: {
     'home.tagline': 'laisse le chat décider.',
@@ -795,6 +804,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'oh c\'est sérieux',
     'cat.partner_joined': 'Il/elle est là.',
     'cat.lopsided': 'pas même proche',
+    'verdict.login_cta': 'Connectez-vous pour voir pourquoi le chat a jugé ainsi',
+    'verdict.login_email': 'Ou connectez-vous par email',
+    'verdict.login_quick': '5 secondes. Vos verdicts seront sauvegardés.',
   },
   ja: {
     'home.tagline': '猫に決めてもらおう。',
@@ -966,6 +978,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'おっと本気だ',
     'cat.partner_joined': '来たよ。',
     'cat.lopsided': '圧倒的',
+    'verdict.login_cta': '猫がこう判断した理由を見るにはログイン',
+    'verdict.login_email': 'またはメールでログイン',
+    'verdict.login_quick': '5秒で完了。判決は自動保存されます。',
   },
   ko: {
     'home.tagline': '고양이에게 맡겨.',
@@ -1137,6 +1152,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': '이건 진심이네',
     'cat.partner_joined': '상대방이 왔어요.',
     'cat.lopsided': '압도적',
+    'verdict.login_cta': '고양이가 왜 이렇게 판결했는지 로그인하고 확인하세요',
+    'verdict.login_email': '또는 이메일로 로그인',
+    'verdict.login_quick': '5초면 끝. 판결 기록이 자동 저장됩니다.',
   },
   de: {
     'home.tagline': 'lass die Katze entscheiden.',
@@ -1308,6 +1326,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'oh, das ist ernst',
     'cat.partner_joined': 'Sie sind da.',
     'cat.lopsided': 'nicht mal knapp',
+    'verdict.login_cta': 'Melden Sie sich an, um zu sehen, warum die Katze so geurteilt hat',
+    'verdict.login_email': 'Oder per E-Mail anmelden',
+    'verdict.login_quick': 'Dauert 5 Sekunden. Ihre Urteile werden gespeichert.',
   },
   pt: {
     'home.tagline': 'deixe o gato decidir.',
@@ -1479,6 +1500,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'isso é sério',
     'cat.partner_joined': 'Chegou.',
     'cat.lopsided': 'nem foi páreo',
+    'verdict.login_cta': 'Faça login para ver por que o gato decidiu assim',
+    'verdict.login_email': 'Ou entre com email',
+    'verdict.login_quick': 'Leva 5 segundos. Seus veredictos serão salvos.',
   },
 };
 

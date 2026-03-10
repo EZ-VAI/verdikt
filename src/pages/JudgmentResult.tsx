@@ -18,6 +18,7 @@ import CaseClosedStamp from '@/components/CaseClosedStamp';
 import TauntSelectionSheet from '@/components/TauntSelectionSheet';
 import TauntOverlay from '@/components/TauntOverlay';
 import CatLopsidedReaction from '@/components/CatLopsidedReaction';
+import VerdictLoginWall from '@/components/VerdictLoginWall';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -580,131 +581,134 @@ const JudgmentResult = () => {
               <FeedbackForm caseId={caseData.id} />
             </ScrollReveal>
 
-            {/* === Story Recap === */}
-            {(caseData as any)?.story_recap && (
-              <ScrollReveal delay={0.1}>
-                <div style={cardStyle}>
-                  <p style={sectionTitle} className="mb-2">{t('result.story_recap')}</p>
-                  <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.7, fontFamily: 'Nunito, sans-serif' }}>
-                    {(caseData as any).story_recap}
-                  </p>
-                </div>
-              </ScrollReveal>
-            )}
+            {/* === GATED CONTENT — requires login === */}
+            <VerdictLoginWall>
+              {/* === Story Recap === */}
+              {(caseData as any)?.story_recap && (
+                <ScrollReveal delay={0.1}>
+                  <div style={cardStyle}>
+                    <p style={sectionTitle} className="mb-2">{t('result.story_recap')}</p>
+                    <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.7, fontFamily: 'Nunito, sans-serif' }}>
+                      {(caseData as any).story_recap}
+                    </p>
+                  </div>
+                </ScrollReveal>
+              )}
 
-            {/* === The Take — pill cards === */}
-            {caseData.explanation && (
-              <ScrollReveal delay={0.1}>
-                <div>
-                  <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
-                  <div className="flex flex-col" style={{ gap: '10px' }}>
-                    {extractSentences(caseData.explanation, 3).map((sentence, i) => (
-                      <div
-                        key={i}
-                        className="flex items-start gap-3"
-                        style={{
-                          background: '#FFFFFF',
-                          borderRadius: '12px',
-                          boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-                          padding: '14px 16px',
-                        }}
-                      >
+              {/* === The Take — pill cards === */}
+              {caseData.explanation && (
+                <ScrollReveal delay={0.1}>
+                  <div>
+                    <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
+                    <div className="flex flex-col" style={{ gap: '10px' }}>
+                      {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                         <div
-                          className="flex-shrink-0 mt-1"
+                          key={i}
+                          className="flex items-start gap-3"
                           style={{
-                            width: '6px',
-                            height: '6px',
-                            borderRadius: '50%',
-                            backgroundColor: getPillDotColor(sentence),
+                            background: '#FFFFFF',
+                            borderRadius: '12px',
+                            boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+                            padding: '14px 16px',
                           }}
-                        />
-                        <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                          {sentence}
-                        </p>
-                      </div>
-                    ))}
+                        >
+                          <div
+                            className="flex-shrink-0 mt-1"
+                            style={{
+                              width: '6px',
+                              height: '6px',
+                              borderRadius: '50%',
+                              backgroundColor: getPillDotColor(sentence),
+                            }}
+                          />
+                          <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                            {sentence}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </ScrollReveal>
+              )}
+
+              {/* === Category scores (real talk only) === */}
+              {!isQuick && caseData.category_scores && (
+                <ScrollReveal delay={0.1}>
+                  <div style={cardStyle}>
+                    <CategoryScores
+                      scores={caseData.category_scores}
+                      sideAName={caseData.side_a_name}
+                      sideBName={caseData.side_b_name}
+                    />
+                  </div>
+                </ScrollReveal>
+              )}
+
+              {/* === What your partner thinks & feels (collapsible) === */}
+              {caseData.other_half_perspective && (
+                <ScrollReveal delay={0.1}>
+                  <div style={cardStyle}>
+                    <button
+                      onClick={() => setShowPartnerFeelings(!showPartnerFeelings)}
+                      className="w-full flex items-center justify-between"
+                    >
+                      <p style={sectionTitle}>{t('result.partner_feels')}</p>
+                      <Eye className="w-4 h-4" style={{ color: SIDE_A_COLOR }} />
+                    </button>
+                    {showPartnerFeelings && (
+                      <motion.p
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        className="mt-3"
+                        style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}
+                      >
+                        {trimWords(caseData.other_half_perspective, 30)}
+                      </motion.p>
+                    )}
+                  </div>
+                </ScrollReveal>
+              )}
+
+              {/* === Premium: See full submitted content (teaser) === */}
+              <ScrollReveal delay={0.1}>
+                <div
+                  style={{
+                    ...cardStyle,
+                    background: 'linear-gradient(135deg, #f8f4ff, #fff5f5)',
+                    border: '1px dashed #d4c4f0',
+                  }}
+                  className="relative overflow-hidden"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <Lock className="w-4 h-4" style={{ color: SIDE_B_COLOR }} />
+                    <p style={{ ...sectionTitle, color: SIDE_B_COLOR }}>{t('result.full_stories')}</p>
+                  </div>
+                  <p style={{ fontSize: '13px', color: '#999', lineHeight: 1.5, fontFamily: 'Nunito, sans-serif' }}>
+                    {t('result.full_stories_desc')}
+                  </p>
+                  <div className="mt-3 flex justify-center">
+                    <span
+                      className="px-4 py-2 rounded-full text-xs font-bold"
+                      style={{ background: 'linear-gradient(135deg, #9B7FE8, #7C5FC4)', color: 'white' }}
+                    >
+                      {t('result.coming_soon')}
+                    </span>
                   </div>
                 </div>
               </ScrollReveal>
-            )}
 
-            {/* === Category scores (real talk only) === */}
-            {!isQuick && caseData.category_scores && (
-              <ScrollReveal delay={0.1}>
-                <div style={cardStyle}>
-                  <CategoryScores
-                    scores={caseData.category_scores}
-                    sideAName={caseData.side_a_name}
-                    sideBName={caseData.side_b_name}
-                  />
-                </div>
-              </ScrollReveal>
-            )}
-
-            {/* === What your partner thinks & feels (collapsible) === */}
-            {caseData.other_half_perspective && (
-              <ScrollReveal delay={0.1}>
-                <div style={cardStyle}>
-                  <button
-                    onClick={() => setShowPartnerFeelings(!showPartnerFeelings)}
-                    className="w-full flex items-center justify-between"
-                  >
-                    <p style={sectionTitle}>{t('result.partner_feels')}</p>
-                    <Eye className="w-4 h-4" style={{ color: SIDE_A_COLOR }} />
-                  </button>
-                  {showPartnerFeelings && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      className="mt-3"
-                      style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}
-                    >
-                      {trimWords(caseData.other_half_perspective, 30)}
-                    </motion.p>
-                  )}
-                </div>
-              </ScrollReveal>
-            )}
-
-            {/* === Premium: See full submitted content (teaser) === */}
-            <ScrollReveal delay={0.1}>
-              <div
-                style={{
-                  ...cardStyle,
-                  background: 'linear-gradient(135deg, #f8f4ff, #fff5f5)',
-                  border: '1px dashed #d4c4f0',
-                }}
-                className="relative overflow-hidden"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Lock className="w-4 h-4" style={{ color: SIDE_B_COLOR }} />
-                  <p style={{ ...sectionTitle, color: SIDE_B_COLOR }}>{t('result.full_stories')}</p>
-                </div>
-                <p style={{ fontSize: '13px', color: '#999', lineHeight: 1.5, fontFamily: 'Nunito, sans-serif' }}>
-                  {t('result.full_stories_desc')}
-                </p>
-                <div className="mt-3 flex justify-center">
-                  <span
-                    className="px-4 py-2 rounded-full text-xs font-bold"
-                    style={{ background: 'linear-gradient(135deg, #9B7FE8, #7C5FC4)', color: 'white' }}
-                  >
-                    {t('result.coming_soon')}
-                  </span>
-                </div>
-              </div>
-            </ScrollReveal>
-
-            {/* === Advice card === */}
-            {caseData.advice && (
-              <ScrollReveal delay={0.1}>
-                <div style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}>
-                  <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">{t('result.advice')}</p>
-                  <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                    {trimWords(caseData.advice, 20)}
-                  </p>
-                </div>
-              </ScrollReveal>
-            )}
+              {/* === Advice card === */}
+              {caseData.advice && (
+                <ScrollReveal delay={0.1}>
+                  <div style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}>
+                    <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">{t('result.advice')}</p>
+                    <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                      {trimWords(caseData.advice, 20)}
+                    </p>
+                  </div>
+                </ScrollReveal>
+              )}
+            </VerdictLoginWall>
 
             <ScrollReveal delay={0.1}>
               <CatReactionPicker caseId={caseData.id} />
