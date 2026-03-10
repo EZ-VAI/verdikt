@@ -169,6 +169,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'auth.signup': 'Sign Up',
     'auth.subtitle': 'Save your cases and access history',
     'auth.google': 'Continue with Google',
+    'auth.open_in_browser': 'Open in Browser to Sign In',
     'auth.or': 'or',
     'auth.email_placeholder': 'Email address',
     'auth.password_placeholder': 'Password',
