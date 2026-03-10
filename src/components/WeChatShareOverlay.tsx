@@ -14,7 +14,8 @@ export function isWeChatBrowser(): boolean {
   return /micromessenger/i.test(ua);
 }
 
-const WeChatShareOverlay = ({ open, onClose }: WeChatShareOverlayProps) => {
+const WeChatShareOverlay = ({ open, onClose, mode = 'share' }: WeChatShareOverlayProps) => {
+  const isOpenBrowser = mode === 'open-browser';
   return (
     <AnimatePresence>
       {open && (
