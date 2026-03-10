@@ -1500,6 +1500,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'isso é sério',
     'cat.partner_joined': 'Chegou.',
     'cat.lopsided': 'nem foi páreo',
+    'verdict.login_cta': 'Faça login para ver por que o gato decidiu assim',
+    'verdict.login_email': 'Ou entre com email',
+    'verdict.login_quick': 'Leva 5 segundos. Seus veredictos serão salvos.',
   },
 };
 
