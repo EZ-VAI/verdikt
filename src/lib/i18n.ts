@@ -630,6 +630,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'esto va en serio',
     'cat.partner_joined': 'Ya llegó.',
     'cat.lopsided': 'ni de cerca',
+    'verdict.login_cta': 'Inicia sesión para ver por qué el gato decidió así',
+    'verdict.login_email': 'O inicia sesión con email',
+    'verdict.login_quick': 'Solo 5 segundos. Tus veredictos se guardarán.',
   },
   fr: {
     'home.tagline': 'laisse le chat décider.',
