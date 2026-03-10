@@ -978,6 +978,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'おっと本気だ',
     'cat.partner_joined': '来たよ。',
     'cat.lopsided': '圧倒的',
+    'verdict.login_cta': '猫がこう判断した理由を見るにはログイン',
+    'verdict.login_email': 'またはメールでログイン',
+    'verdict.login_quick': '5秒で完了。判決は自動保存されます。',
   },
   ko: {
     'home.tagline': '고양이에게 맡겨.',
