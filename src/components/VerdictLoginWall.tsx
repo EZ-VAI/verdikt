@@ -20,7 +20,20 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
   const { t } = useLanguage();
   const [googleLoading, setGoogleLoading] = useState(false);
 
+  const isInAppBrowser = () => {
+    const ua = navigator.userAgent || '';
+    return /FBAN|FBAV|Instagram|MicroMessenger|WeChat|Line\/|Twitter|Snapchat/i.test(ua) ||
+      (window.matchMedia('(display-mode: standalone)').matches && /iPhone|iPad|iPod/i.test(ua));
+  };
+
   const handleGoogle = async () => {
+    if (isInAppBrowser()) {
+      // Copy URL to clipboard and prompt to open in browser
+      const url = window.location.href;
+      try { await navigator.clipboard.writeText(url); } catch {}
+      alert(t('auth.open_in_browser'));
+      return;
+    }
     setGoogleLoading(true);
     const { error } = await lovable.auth.signInWithOAuth('google', {
       redirect_uri: window.location.href,
