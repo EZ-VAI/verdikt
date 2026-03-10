@@ -18,6 +18,7 @@ import CaseClosedStamp from '@/components/CaseClosedStamp';
 import TauntSelectionSheet from '@/components/TauntSelectionSheet';
 import TauntOverlay from '@/components/TauntOverlay';
 import CatLopsidedReaction from '@/components/CatLopsidedReaction';
+import VerdictLoginWall from '@/components/VerdictLoginWall';
 import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
