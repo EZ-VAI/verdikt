@@ -1,9 +1,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
+type OverlayMode = 'share' | 'open-browser';
+
 interface WeChatShareOverlayProps {
   open: boolean;
   onClose: () => void;
+  mode?: OverlayMode;
 }
 
 export function isWeChatBrowser(): boolean {
