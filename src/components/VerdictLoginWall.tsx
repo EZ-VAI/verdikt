@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2, ExternalLink } from 'lucide-react';
 import { isInAppBrowser, openInSystemBrowser } from '@/lib/inAppBrowser';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 import judgeCat from '@/assets/judge-cat-new.png';
 
 interface VerdictLoginWallProps {
@@ -19,8 +20,10 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
   const { user, loading: authLoading } = useAuth();
   const { t } = useLanguage();
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [wechatOverlay, setWechatOverlay] = useState(false);
 
   const inApp = isInAppBrowser();
+  const isWeChat = isWeChatBrowser();
 
   const handleGoogle = async () => {
     if (inApp) {
@@ -101,7 +104,7 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
               {/* Google sign-in or Open in Browser */}
               {inApp ? (
                 <button
-                  onClick={() => openInSystemBrowser()}
+                  onClick={() => isWeChat ? setWechatOverlay(true) : openInSystemBrowser()}
                   className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl font-bold text-sm transition-colors"
                   style={{
                     background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
@@ -175,6 +178,7 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
       >
         {children}
       </div>
+      <WeChatShareOverlay open={wechatOverlay} onClose={() => setWechatOverlay(false)} mode="open-browser" />
     </div>
   );
 };

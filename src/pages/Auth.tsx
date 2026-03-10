@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { isInAppBrowser, openInSystemBrowser } from '@/lib/inAppBrowser';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -20,6 +21,8 @@ const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [wechatOverlay, setWechatOverlay] = useState(false);
+  const isWeChat = isWeChatBrowser();
 
   useEffect(() => {
     if (user) navigate('/history');
@@ -84,7 +87,7 @@ const Auth = () => {
           {/* Google */}
           {inApp ? (
             <button
-              onClick={() => openInSystemBrowser()}
+              onClick={() => isWeChat ? setWechatOverlay(true) : openInSystemBrowser()}
               className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl bg-white border-2 border-border font-bold text-sm transition-colors hover:border-primary/50"
               style={{ color: '#2C1810' }}
             >
@@ -147,6 +150,7 @@ const Auth = () => {
           </p>
         </motion.div>
       </div>
+      <WeChatShareOverlay open={wechatOverlay} onClose={() => setWechatOverlay(false)} mode="open-browser" />
     </div>
   );
 };
