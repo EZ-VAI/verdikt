@@ -1326,6 +1326,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'oh, das ist ernst',
     'cat.partner_joined': 'Sie sind da.',
     'cat.lopsided': 'nicht mal knapp',
+    'verdict.login_cta': 'Melden Sie sich an, um zu sehen, warum die Katze so geurteilt hat',
+    'verdict.login_email': 'Oder per E-Mail anmelden',
+    'verdict.login_quick': 'Dauert 5 Sekunden. Ihre Urteile werden gespeichert.',
   },
   pt: {
     'home.tagline': 'deixe o gato decidir.',
