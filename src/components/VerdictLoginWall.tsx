@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2, ExternalLink } from 'lucide-react';
 import { isInAppBrowser, openInSystemBrowser } from '@/lib/inAppBrowser';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 import judgeCat from '@/assets/judge-cat-new.png';
 
 interface VerdictLoginWallProps {
