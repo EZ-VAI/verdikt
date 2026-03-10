@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { lovable } from '@/integrations/lovable/index';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { Loader2, ExternalLink } from 'lucide-react';
+import { Loader2, ExternalLink, Flame, Clock, Sparkles } from 'lucide-react';
 import { isInAppBrowser, openInSystemBrowser } from '@/lib/inAppBrowser';
 import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 import judgeCat from '@/assets/judge-cat-new.png';
+
+const FREE_PEEK_KEY = 'verdikt-free-peek-used';
 
 interface VerdictLoginWallProps {
   children: React.ReactNode;
@@ -14,16 +16,25 @@ interface VerdictLoginWallProps {
 
 /**
  * Wraps gated verdict content. Shows blurred content with a login overlay
- * when user is not authenticated. Smoothly reveals on login.
+ * when user is not authenticated. First-time users can skip once.
  */
 const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
   const { user, loading: authLoading } = useAuth();
   const { t } = useLanguage();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [wechatOverlay, setWechatOverlay] = useState(false);
+  const [skipped, setSkipped] = useState(false);
 
   const inApp = isInAppBrowser();
   const isWeChat = isWeChatBrowser();
+
+  const hasUsedFreePeek = localStorage.getItem(FREE_PEEK_KEY) === 'true';
+  const canSkip = !hasUsedFreePeek;
+
+  const handleSkip = () => {
+    localStorage.setItem(FREE_PEEK_KEY, 'true');
+    setSkipped(true);
+  };
 
   const handleGoogle = async () => {
     if (inApp) {
@@ -38,6 +49,26 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
   };
 
   if (authLoading) return <>{children}</>;
+
+  // If user is logged in or has skipped, show content
+  if (user || skipped) {
+    return (
+      <div
+        style={{
+          filter: 'none',
+          transition: 'filter 0.3s ease',
+        }}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  const benefits = [
+    { icon: Flame, text: t('verdict.benefit_streak') },
+    { icon: Clock, text: t('verdict.benefit_history') },
+    { icon: Sparkles, text: t('verdict.benefit_judges') },
+  ];
 
   return (
     <div className="relative">
@@ -90,7 +121,7 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
               </div>
 
               <p
-                className="text-center font-extrabold mb-5"
+                className="text-center font-extrabold mb-3"
                 style={{
                   fontSize: '17px',
                   color: '#2C1810',
@@ -100,6 +131,16 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
               >
                 {t('verdict.login_cta')}
               </p>
+
+              {/* Benefits */}
+              <div className="flex flex-col gap-1.5 mb-5">
+                {benefits.map(({ icon: Icon, text }, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <Icon className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#FF416C' }} />
+                    <span style={{ fontSize: '13px', color: '#666', fontFamily: 'Nunito, sans-serif' }}>{text}</span>
+                  </div>
+                ))}
+              </div>
 
               {/* Google sign-in or Open in Browser */}
               {inApp ? (
@@ -151,9 +192,27 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
                 </a>
               </p>
 
+              {/* Skip option (first time only) */}
+              {canSkip && (
+                <button
+                  onClick={handleSkip}
+                  className="w-full mt-3 text-center"
+                  style={{
+                    fontSize: '13px',
+                    color: '#AAAAAA',
+                    fontFamily: 'Nunito, sans-serif',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t('verdict.skip_this_time')}
+                </button>
+              )}
+
               {/* Bottom text */}
               <p
-                className="text-center mt-4"
+                className="text-center mt-3"
                 style={{
                   fontSize: '12px',
                   color: '#999999',
