@@ -49,7 +49,13 @@ const Auth = () => {
     }
   };
 
+  const inApp = isInAppBrowser();
+
   const handleGoogleAuth = async () => {
+    if (inApp) {
+      openInSystemBrowser();
+      return;
+    }
     const { error } = await lovable.auth.signInWithOAuth('google', {
       redirect_uri: window.location.origin,
     });
