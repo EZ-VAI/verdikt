@@ -178,6 +178,7 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
       >
         {children}
       </div>
+      <WeChatShareOverlay open={wechatOverlay} onClose={() => setWechatOverlay(false)} mode="open-browser" />
     </div>
   );
 };
