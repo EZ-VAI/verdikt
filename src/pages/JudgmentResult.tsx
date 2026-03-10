@@ -4,6 +4,7 @@ import { safeGoBack } from '@/lib/navigation';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { Loader2, Gavel, ArrowLeft, Lock, Eye, Share2 } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
+import FullStoriesSection from '@/components/FullStoriesSection';
 import PercentageBar from '@/components/PercentageBar';
 import CategoryScores from '@/components/CategoryScores';
 import CatReactionPicker from '@/components/CatReactionPicker';
