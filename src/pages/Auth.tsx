@@ -150,6 +150,7 @@ const Auth = () => {
           </p>
         </motion.div>
       </div>
+      <WeChatShareOverlay open={wechatOverlay} onClose={() => setWechatOverlay(false)} mode="open-browser" />
     </div>
   );
 };
