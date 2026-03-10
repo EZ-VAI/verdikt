@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { isInAppBrowser, openInSystemBrowser } from '@/lib/inAppBrowser';
+import WeChatShareOverlay, { isWeChatBrowser } from '@/components/WeChatShareOverlay';
 
 const Auth = () => {
   const navigate = useNavigate();
