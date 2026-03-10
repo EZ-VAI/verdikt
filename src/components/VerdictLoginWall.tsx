@@ -104,7 +104,7 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
               {/* Google sign-in or Open in Browser */}
               {inApp ? (
                 <button
-                  onClick={() => openInSystemBrowser()}
+                  onClick={() => isWeChat ? setWechatOverlay(true) : openInSystemBrowser()}
                   className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl font-bold text-sm transition-colors"
                   style={{
                     background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
