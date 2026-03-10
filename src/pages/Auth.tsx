@@ -87,7 +87,7 @@ const Auth = () => {
           {/* Google */}
           {inApp ? (
             <button
-              onClick={() => openInSystemBrowser()}
+              onClick={() => isWeChat ? setWechatOverlay(true) : openInSystemBrowser()}
               className="w-full flex items-center justify-center gap-3 py-4 rounded-2xl bg-white border-2 border-border font-bold text-sm transition-colors hover:border-primary/50"
               style={{ color: '#2C1810' }}
             >
