@@ -19,7 +19,7 @@ const PercentageBar = ({ sideAPercent, sideBPercent, sideAName, sideBName, highl
         <span style={{ color: colorA, fontWeight: highlightWinner && aWins ? 800 : 600 }}>{sideAName}</span>
         <span style={{ color: colorB, fontWeight: highlightWinner && !aWins ? 800 : 600 }}>{sideBName}</span>
       </div>
-      <div className="flex gap-2" style={{ height: '52px' }}>
+      <div className="flex gap-2 items-center" style={{ height: '52px' }}>
         {/* Side A pill */}
         <motion.div
           className="flex items-center justify-center"
@@ -27,17 +27,19 @@ const PercentageBar = ({ sideAPercent, sideBPercent, sideAName, sideBName, highl
             backgroundColor: aWins ? colorA : `${colorA}40`,
             overflow: 'hidden',
             borderRadius: '999px',
+            minWidth: sideAPercent < 20 ? '52px' : undefined,
           }}
           initial={{ width: 0 }}
-          animate={{ width: `${sideAPercent}%` }}
+          animate={{ width: `${Math.max(sideAPercent, 15)}%` }}
           transition={{ duration: 1.2, ease: 'easeOut' }}
         >
           <span
             style={{
               color: aWins ? '#FFFFFF' : colorA,
               fontWeight: 700,
-              fontSize: '22px',
+              fontSize: sideAPercent < 20 ? '18px' : '22px',
               fontFamily: 'Nunito, sans-serif',
+              whiteSpace: 'nowrap',
             }}
           >
             {sideAPercent}%
@@ -50,17 +52,19 @@ const PercentageBar = ({ sideAPercent, sideBPercent, sideAName, sideBName, highl
             backgroundColor: !aWins ? colorB : `${colorB}40`,
             overflow: 'hidden',
             borderRadius: '999px',
+            minWidth: sideBPercent < 20 ? '52px' : undefined,
           }}
           initial={{ width: 0 }}
-          animate={{ width: `${sideBPercent}%` }}
+          animate={{ width: `${Math.max(sideBPercent, 15)}%` }}
           transition={{ duration: 1.2, ease: 'easeOut', delay: 0.15 }}
         >
           <span
             style={{
               color: !aWins ? '#FFFFFF' : colorB,
               fontWeight: 700,
-              fontSize: '22px',
+              fontSize: sideBPercent < 20 ? '18px' : '22px',
               fontFamily: 'Nunito, sans-serif',
+              whiteSpace: 'nowrap',
             }}
           >
             {sideBPercent}%
