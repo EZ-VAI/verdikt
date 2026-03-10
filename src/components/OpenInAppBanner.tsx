@@ -4,17 +4,15 @@ import { X, Smartphone } from 'lucide-react';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 /**
- * Shows a banner prompting users to install the PWA.
- * Only shows on partner sharing routes when NOT already in standalone mode
- * and the PWA is NOT installed.
+ * Shows a banner prompting users to open in the installed PWA or install it.
+ * Only shows on partner sharing routes when NOT already in standalone mode.
  */
 const OpenInAppBanner = () => {
   const [show, setShow] = useState(false);
   const { canInstall, isInstalled, triggerInstall } = useInstallPrompt();
 
   useEffect(() => {
-    // Don't show if already in standalone / installed
-    if (isInstalled) return;
+    // Don't show if already in standalone / installed PWA
     if (window.matchMedia('(display-mode: standalone)').matches) return;
     if ((window.navigator as any).standalone === true) return;
 
@@ -25,17 +23,22 @@ const OpenInAppBanner = () => {
     const dismissed = sessionStorage.getItem('verdikt-open-in-app-dismissed');
     if (dismissed) return;
 
-    // Only show if the browser actually supports install prompt (canInstall)
-    // This avoids showing on browsers where we can't do anything useful
-    if (!canInstall) return;
+    // Show if PWA is installed (to offer "Open in App") or if install prompt available
+    if (!isInstalled && !canInstall) return;
 
     const timer = setTimeout(() => setShow(true), 1500);
     return () => clearTimeout(timer);
   }, [isInstalled, canInstall]);
 
-  const handleInstall = async () => {
+  const handleAction = async () => {
     setShow(false);
-    await triggerInstall();
+    if (isInstalled) {
+      // PWA is installed — navigate to same URL which triggers launch_handler
+      // to open in the installed app
+      window.location.href = window.location.href;
+    } else {
+      await triggerInstall();
+    }
   };
 
   const handleDismiss = () => {
@@ -62,15 +65,19 @@ const OpenInAppBanner = () => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="font-display font-bold text-sm text-foreground">Install Verdikt</p>
-              <p className="font-body text-xs text-muted-foreground">Add to home screen for the best experience</p>
+              <p className="font-display font-bold text-sm text-foreground">
+                {isInstalled ? 'Open in Verdikt' : 'Install Verdikt'}
+              </p>
+              <p className="font-body text-xs text-muted-foreground">
+                {isInstalled ? 'Continue in the app' : 'Add to home screen for the best experience'}
+              </p>
             </div>
 
             <button
-              onClick={handleInstall}
+              onClick={handleAction}
               className="flex-shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold"
             >
-              Install
+              {isInstalled ? 'Open' : 'Install'}
             </button>
 
             <button onClick={handleDismiss} className="flex-shrink-0 p-1">
