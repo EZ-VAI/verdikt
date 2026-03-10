@@ -20,8 +20,10 @@ const VerdictLoginWall = ({ children }: VerdictLoginWallProps) => {
   const { user, loading: authLoading } = useAuth();
   const { t } = useLanguage();
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [wechatOverlay, setWechatOverlay] = useState(false);
 
   const inApp = isInAppBrowser();
+  const isWeChat = isWeChatBrowser();
 
   const handleGoogle = async () => {
     if (inApp) {
