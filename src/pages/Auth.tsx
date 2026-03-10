@@ -49,18 +49,7 @@ const Auth = () => {
     }
   };
 
-  const isInAppBrowser = () => {
-    const ua = navigator.userAgent || '';
-    return /FBAN|FBAV|Instagram|MicroMessenger|WeChat|Line\/|Twitter|Snapchat/i.test(ua) ||
-      (window.matchMedia('(display-mode: standalone)').matches && /iPhone|iPad|iPod/i.test(ua));
-  };
-
   const handleGoogleAuth = async () => {
-    if (isInAppBrowser()) {
-      try { await navigator.clipboard.writeText(window.location.href); } catch {}
-      toast({ title: t('auth.open_in_browser') });
-      return;
-    }
     const { error } = await lovable.auth.signInWithOAuth('google', {
       redirect_uri: window.location.origin,
     });
