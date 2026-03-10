@@ -1152,6 +1152,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': '이건 진심이네',
     'cat.partner_joined': '상대방이 왔어요.',
     'cat.lopsided': '압도적',
+    'verdict.login_cta': '고양이가 왜 이렇게 판결했는지 로그인하고 확인하세요',
+    'verdict.login_email': '또는 이메일로 로그인',
+    'verdict.login_quick': '5초면 끝. 판결 기록이 자동 저장됩니다.',
   },
   de: {
     'home.tagline': 'lass die Katze entscheiden.',
