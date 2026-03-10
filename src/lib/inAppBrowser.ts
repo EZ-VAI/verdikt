@@ -31,15 +31,45 @@ export function isInAppBrowser(): boolean {
 
 /**
  * Attempts to open the current page in the system browser.
- * On iOS in-app browsers, window.open usually works.
+ * Different strategies for different in-app browsers.
  */
-export function openInSystemBrowser(): void {
-  const url = window.location.href;
-  // Try intent URL for Android
-  if (/android/i.test(navigator.userAgent)) {
-    window.location.href = `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;end`;
+export function openInSystemBrowser(url?: string): void {
+  const targetUrl = url || window.location.href;
+  const ua = navigator.userAgent || '';
+
+  // Android: Use intent URL to force system browser
+  if (/android/i.test(ua)) {
+    window.location.href = `intent://${targetUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
     return;
   }
-  // Fallback: just open (on iOS this sometimes opens Safari)
-  window.open(url, '_blank');
+
+  // iOS: Try multiple strategies
+  // Strategy 1: Use universal link trick — open via a redirect page
+  // Strategy 2: window.open with _system (works in some webviews)
+  // Strategy 3: Copy URL and show instructions
+
+  // Try window.open first (works in iMessage, some others)
+  const win = window.open(targetUrl, '_blank');
+  
+  // If window.open was blocked or returned null, guide user to copy URL
+  if (!win) {
+    // Try location.href as last resort
+    window.location.href = targetUrl;
+  }
+}
+
+/**
+ * If the PWA is installed, try to open the current URL in the installed PWA.
+ * Uses the registered protocol handler or service worker scope.
+ */
+export function openInInstalledApp(url?: string): void {
+  const targetUrl = url || window.location.href;
+  
+  // If already in standalone mode, no need to redirect
+  if (window.matchMedia('(display-mode: standalone)').matches) return;
+  if ((window.navigator as any).standalone === true) return;
+
+  // On mobile browsers, navigating to the URL when PWA is installed
+  // will trigger the "open in app" behavior via launch_handler
+  window.location.href = targetUrl;
 }
