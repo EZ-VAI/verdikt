@@ -449,7 +449,7 @@ const WritePerspective = () => {
                     setStory(e.target.value);
                     setIsTyping(true);
                     if (typingTimeout.current) clearTimeout(typingTimeout.current);
-                    typingTimeout.current = setTimeout(() => setIsTyping(false), 500);
+                    typingTimeout.current = setTimeout(() => setIsTyping(false), 1500);
                   }}
                   placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
                   className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
