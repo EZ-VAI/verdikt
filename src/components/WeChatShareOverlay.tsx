@@ -61,11 +61,16 @@ const WeChatShareOverlay = ({ open, onClose, mode = 'share' }: WeChatShareOverla
             transition={{ delay: 0.4 }}
           >
             <p className="text-white text-center font-bold text-lg" style={{ fontFamily: 'Nunito, sans-serif' }}>
-              Tap <span className="text-2xl tracking-wider">···</span> then select
+              点击右上角 <span className="text-2xl tracking-wider">···</span>
             </p>
             <p className="text-white text-center font-bold text-lg" style={{ fontFamily: 'Nunito, sans-serif' }}>
-              "Share to friend"
+              {isOpenBrowser ? '选择「在浏览器中打开」' : '选择「分享给朋友」'}
             </p>
+            {isOpenBrowser && (
+              <p className="text-white/70 text-center text-sm mt-2" style={{ fontFamily: 'Nunito, sans-serif' }}>
+                WeChat内无法直接登录，需在浏览器中打开
+              </p>
+            )}
           </motion.div>
 
           {/* Close button */}
