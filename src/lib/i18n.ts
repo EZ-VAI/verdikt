@@ -804,6 +804,9 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.long_text': 'oh c\'est sérieux',
     'cat.partner_joined': 'Il/elle est là.',
     'cat.lopsided': 'pas même proche',
+    'verdict.login_cta': 'Connectez-vous pour voir pourquoi le chat a jugé ainsi',
+    'verdict.login_email': 'Ou connectez-vous par email',
+    'verdict.login_quick': '5 secondes. Vos verdicts seront sauvegardés.',
   },
   ja: {
     'home.tagline': '猫に決めてもらおう。',
