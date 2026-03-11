@@ -161,7 +161,7 @@ function drawCardToCanvas(
   y = pillY + pillH + 50;
 
   // Confidence badge
-  const confidence = Math.max(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const confidence = Math.max(normA, normB);
   if (!isTie && confidence >= 60) {
     ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'left';
