@@ -399,7 +399,7 @@ const WritePerspective = () => {
             </p>
           </div>
           {step === 'topic' ? (
-            <img src={mubabawuClassic} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <img src={mubabawuClassic} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 animate-float" />
           ) : (
             <JudgeCat size="sm" />
           )}
