@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { getAvatar } from '@/lib/catAvatars';
+import { normalizePercents } from '@/lib/utils';
 
 interface PolaroidCardProps {
   caseData: any;
@@ -28,8 +29,9 @@ const PolaroidCard = ({
   const rotation = isMilestone ? 0 : ROTATION_SEED[index % ROTATION_SEED.length];
   const avatarA = getAvatar(caseData.side_a_avatar || 0);
   const avatarB = getAvatar(caseData.side_b_avatar || 0);
-  const isTie = (caseData.side_a_percentage || 0) === (caseData.side_b_percentage || 0);
-  const winnerIsA = (caseData.side_a_percentage || 0) >= (caseData.side_b_percentage || 0);
+  const [normA, normB] = normalizePercents(caseData.side_a_percentage || 0, caseData.side_b_percentage || 0);
+  const isTie = normA === normB;
+  const winnerIsA = normA >= normB;
   const winnerName = winnerIsA ? caseData.side_a_name : caseData.side_b_name;
   const dateStr = new Date(caseData.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 

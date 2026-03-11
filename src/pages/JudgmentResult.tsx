@@ -27,6 +27,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { normalizePercents } from '@/lib/utils';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
@@ -260,8 +261,11 @@ const JudgmentResult = () => {
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
 
-  const sideAPercent = caseData?.side_a_percentage || 0;
-  const sideBPercent = caseData?.side_b_percentage || 0;
+  // IRON LAW: percentages must always total exactly 100
+  const [sideAPercent, sideBPercent] = normalizePercents(
+    caseData?.side_a_percentage || 0,
+    caseData?.side_b_percentage || 0
+  );
   const isTie = sideAPercent === sideBPercent;
   const sideAWins = sideAPercent >= sideBPercent;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);

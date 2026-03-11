@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Share2, X, Copy, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { normalizePercents } from '@/lib/utils';
 
 const SIDE_A_COLOR = '#FF416C';
 const SIDE_B_COLOR = '#9B7FE8';
@@ -99,9 +100,10 @@ function drawCardToCanvas(
     y += isStory ? 40 : 32;
   }
 
-  // Winner headline
-  const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
-  const isTie = (caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0);
+  // IRON LAW: normalize percentages
+  const [normA, normB] = normalizePercents(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const sideAWins = normA >= normB;
+  const isTie = normA === normB;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
   const headline = isTie ? 'You Tied!' : `${winnerName} wins.`;
 
@@ -133,7 +135,7 @@ function drawCardToCanvas(
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `800 ${isStory ? 28 : 24}px Nunito, sans-serif`;
   ctx.textAlign = 'center';
-  ctx.fillText(`${caseData?.side_a_percentage || 50}%`, pad + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
+  ctx.fillText(`${normA}%`, pad + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
 
   // Lightning
   ctx.font = `${isStory ? 32 : 28}px serif`;
@@ -148,7 +150,7 @@ function drawCardToCanvas(
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `800 ${isStory ? 28 : 24}px Nunito, sans-serif`;
-  ctx.fillText(`${caseData?.side_b_percentage || 50}%`, bX + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
+  ctx.fillText(`${normB}%`, bX + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
 
   // Names under pills
   ctx.font = `600 ${isStory ? 16 : 14}px Nunito, sans-serif`;
@@ -159,7 +161,7 @@ function drawCardToCanvas(
   y = pillY + pillH + 50;
 
   // Confidence badge
-  const confidence = Math.max(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const confidence = Math.max(normA, normB);
   if (!isTie && confidence >= 60) {
     ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'left';
@@ -254,10 +256,11 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
   const { toast } = useToast();
   const { t } = useLanguage();
 
-  const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
-  const isTie = (caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0);
+  const [compNormA, compNormB] = normalizePercents(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const sideAWins = compNormA >= compNormB;
+  const isTie = compNormA === compNormB;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
-  const confidence = Math.max(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const confidence = Math.max(compNormA, compNormB);
 
   const generateCard = useCallback(async () => {
     setRendering(true);
@@ -321,7 +324,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
         await navigator.share({
           title: 'Verdikt — the cat has decided 🐱⚖️',
           text: isTie
-            ? `It's a tie! Both sides got ${caseData?.side_a_percentage}%. Settle YOUR argument → verdikt.app`
+            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
             : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
           url: shareUrl,
           files: [file],
@@ -333,7 +336,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
         await navigator.share({
           title: 'Verdikt — the cat has decided 🐱⚖️',
           text: isTie
-            ? `It's a tie! Both sides got ${caseData?.side_a_percentage}%. Settle YOUR argument → verdikt.app`
+            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
             : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
           url: shareUrl,
         });
