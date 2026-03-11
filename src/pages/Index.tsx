@@ -184,17 +184,27 @@ const Index = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
         >
-          Verdikt
+          Let the cat decide.
         </motion.h1>
 
         {/* Tagline */}
         <motion.p
-          className="text-base text-center mb-4 text-muted-foreground"
+          className="text-base text-center mb-1 text-muted-foreground"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.4 }}
         >
           {t('home.tagline')}
+        </motion.p>
+
+        {/* Supporting line */}
+        <motion.p
+          className="text-xs text-center mb-5 text-muted-foreground/70 max-w-[280px]"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.42, duration: 0.4 }}
+        >
+          Verdikt helps couples and friends compare both sides and settle conflict.
         </motion.p>
 
         {/* Mode cards */}

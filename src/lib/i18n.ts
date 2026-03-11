@@ -13,13 +13,13 @@ export const LANGUAGES: { code: Lang; label: string; flag: string; speechCode: s
 
 const translations: Record<Lang, Record<string, string>> = {
   en: {
-    'home.tagline': 'let the cat decide.',
+    'home.tagline': 'An AI judge for relationship arguments.',
     'home.cta': 'settle this',
     'home.loading': 'opening case...',
     'home.quick_settle': 'Quick Settle',
-    'home.quick_desc': 'Settle the small stuff — fast & fun',
+    'home.quick_desc': 'Fast answers for small arguments',
     'home.real_talk': 'Real Talk',
-    'home.real_desc': 'Silent treatment · long distance · looking back together',
+    'home.real_desc': 'For serious conflict and relationship issues',
     'home.opening': 'Opening...',
     'write.title': 'Your Side',
     'write.subtitle': 'Tell us what happened',
