@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { getAvatar } from '@/lib/catAvatars';
+import { normalizePercents } from '@/lib/utils';
 
 interface PolaroidCardProps {
   caseData: any;

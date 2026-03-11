@@ -99,9 +99,10 @@ function drawCardToCanvas(
     y += isStory ? 40 : 32;
   }
 
-  // Winner headline
-  const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
-  const isTie = (caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0);
+  // IRON LAW: normalize percentages
+  const [normA, normB] = normalizePercents(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const sideAWins = normA >= normB;
+  const isTie = normA === normB;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
   const headline = isTie ? 'You Tied!' : `${winnerName} wins.`;
 

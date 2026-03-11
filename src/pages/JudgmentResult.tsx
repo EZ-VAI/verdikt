@@ -261,11 +261,10 @@ const JudgmentResult = () => {
   const isQuick = (caseData as any)?.mode === 'quick';
 
   // IRON LAW: percentages must always total exactly 100
-  const rawA = caseData?.side_a_percentage || 0;
-  const rawB = caseData?.side_b_percentage || 0;
-  const rawTotal = rawA + rawB;
-  const sideAPercent = rawTotal > 0 ? Math.round((rawA / rawTotal) * 100) : 50;
-  const sideBPercent = rawTotal > 0 ? 100 - sideAPercent : 50;
+  const [sideAPercent, sideBPercent] = normalizePercents(
+    caseData?.side_a_percentage || 0,
+    caseData?.side_b_percentage || 0
+  );
   const isTie = sideAPercent === sideBPercent;
   const sideAWins = sideAPercent >= sideBPercent;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);

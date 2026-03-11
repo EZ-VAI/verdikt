@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { normalizePercents } from '@/lib/utils';
 
 interface PercentageBarProps {
   sideAPercent: number;
@@ -10,9 +11,7 @@ interface PercentageBarProps {
 
 const PercentageBar = ({ sideAPercent: rawA, sideBPercent: rawB, sideAName, sideBName, highlightWinner }: PercentageBarProps) => {
   // IRON LAW: percentages must always total exactly 100
-  const rawTotal = rawA + rawB;
-  const sideAPercent = rawTotal > 0 ? Math.round((rawA / rawTotal) * 100) : 50;
-  const sideBPercent = rawTotal > 0 ? 100 - sideAPercent : 50;
+  const [sideAPercent, sideBPercent] = normalizePercents(rawA, rawB);
   const aWins = sideAPercent >= sideBPercent;
   const colorA = '#FF416C';
   const colorB = '#9B7FE8';
