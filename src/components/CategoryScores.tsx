@@ -51,21 +51,21 @@ const CategoryScores = ({ scores, sideAName, sideBName }: CategoryScoresProps) =
             <motion.div
               className="absolute left-0 top-0 h-full bg-side-a rounded-l-full flex items-center justify-end pr-2"
               initial={{ width: 0 }}
-              animate={{ width: `${cat.side_a_pct}%` }}
+              animate={{ width: `${normA}%` }}
               transition={{ duration: 1, ease: 'easeOut', delay: 0.15 * i }}
             >
-              {cat.side_a_pct >= 20 && (
-                <span className="text-primary-foreground font-display text-[11px]">{cat.side_a_pct}%</span>
+              {normA >= 20 && (
+                <span className="text-primary-foreground font-display text-[11px]">{normA}%</span>
               )}
             </motion.div>
             <motion.div
               className="absolute right-0 top-0 h-full bg-side-b rounded-r-full flex items-center justify-start pl-2"
               initial={{ width: 0 }}
-              animate={{ width: `${cat.side_b_pct}%` }}
+              animate={{ width: `${normB}%` }}
               transition={{ duration: 1, ease: 'easeOut', delay: 0.15 * i + 0.2 }}
             >
-              {cat.side_b_pct >= 20 && (
-                <span className="text-primary-foreground font-display text-[11px]">{cat.side_b_pct}%</span>
+              {normB >= 20 && (
+                <span className="text-primary-foreground font-display text-[11px]">{normB}%</span>
               )}
             </motion.div>
           </div>
