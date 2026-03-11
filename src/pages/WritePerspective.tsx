@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Lightbulb, Loader2, ArrowLeft, Heart } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
+import mubabawuClassic from '@/assets/mubabawu-classic.png';
 import BottomNav from '@/components/BottomNav';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import StoryReviewStep from '@/components/StoryReviewStep';
@@ -397,7 +398,11 @@ const WritePerspective = () => {
               {step === 'topic' ? t('write.what_settling') : step === 'avatar' ? '🐱' : step === 'write' ? (isQuick && topic ? topic : t('write.subtitle')) : step === 'intent' ? t('intent.subtitle') : step === 'review' ? t('review.subtitle') : t('partner.subtitle')}
             </p>
           </div>
-          <JudgeCat size="sm" />
+          {step === 'topic' ? (
+            <img src={mubabawuClassic} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+          ) : (
+            <JudgeCat size="sm" />
+          )}
         </motion.div>
 
         {/* Step: Topic (Quick Settle only) */}
