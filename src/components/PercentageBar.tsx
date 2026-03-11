@@ -8,7 +8,11 @@ interface PercentageBarProps {
   highlightWinner?: boolean;
 }
 
-const PercentageBar = ({ sideAPercent, sideBPercent, sideAName, sideBName, highlightWinner }: PercentageBarProps) => {
+const PercentageBar = ({ sideAPercent: rawA, sideBPercent: rawB, sideAName, sideBName, highlightWinner }: PercentageBarProps) => {
+  // IRON LAW: percentages must always total exactly 100
+  const rawTotal = rawA + rawB;
+  const sideAPercent = rawTotal > 0 ? Math.round((rawA / rawTotal) * 100) : 50;
+  const sideBPercent = rawTotal > 0 ? 100 - sideAPercent : 50;
   const aWins = sideAPercent >= sideBPercent;
   const colorA = '#FF416C';
   const colorB = '#9B7FE8';
