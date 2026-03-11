@@ -32,7 +32,9 @@ const CategoryScores = ({ scores, sideAName, sideBName }: CategoryScoresProps) =
         <span className="text-side-b">{sideBName}</span>
       </div>
 
-      {scores.map((cat, i) => (
+      {scores.map((cat, i) => {
+        const [normA, normB] = normalizePercents(cat.side_a_pct, cat.side_b_pct);
+        return (
         <motion.div
           key={cat.topic}
           className="space-y-1 cursor-pointer"
