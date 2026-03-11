@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Share2, X, Copy, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { normalizePercents } from '@/lib/utils';
 
 const SIDE_A_COLOR = '#FF416C';
 const SIDE_B_COLOR = '#9B7FE8';

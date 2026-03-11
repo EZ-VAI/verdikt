@@ -27,6 +27,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { normalizePercents } from '@/lib/utils';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
