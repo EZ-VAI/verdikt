@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import SEO from '@/components/SEO';
 
 const ONBOARDING_KEY = 'verdikt-onboarding-seen';
 const MILESTONES = [3, 7, 14, 30];
