@@ -291,7 +291,7 @@ const Settings = () => {
                     {slot.image_url ? (
                       <img src={slot.image_url} alt={slot.label} className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-lg text-muted-foreground">?</span>
+                      <img src={DEFAULT_REACTION_SLOTS[i]?.src} alt={slot.label} className="w-full h-full object-cover" />
                     )}
                   </div>
                   <span className="text-[10px] font-display font-extrabold uppercase text-muted-foreground">
