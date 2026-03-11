@@ -13,7 +13,7 @@ export const LANGUAGES: { code: Lang; label: string; flag: string; speechCode: s
 
 const translations: Record<Lang, Record<string, string>> = {
   en: {
-    'home.tagline': 'An AI judge for relationship arguments.',
+    'home.tagline': 'An AI companion for relationship arguments.',
     'home.cta': 'settle this',
     'home.loading': 'opening case...',
     'home.quick_settle': 'Quick Settle',
