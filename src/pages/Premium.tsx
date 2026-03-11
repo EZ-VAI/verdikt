@@ -27,6 +27,7 @@ const Premium = () => {
 
   return (
     <div className="min-h-screen pb-24 bg-background">
+      <SEO title="Verdikt Premium – More Insight" description="Unlock deeper analysis, more context, and richer relationship insights with Verdikt Premium." path="/premium" />
       <div className="max-w-md mx-auto">
         {/* Hero */}
         <div
