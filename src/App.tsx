@@ -15,6 +15,8 @@ import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
 import MonthlyReport from "./pages/MonthlyReport";
 import Premium from "./pages/Premium";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import InstallPrompt from "./components/InstallPrompt";
 
@@ -39,6 +41,8 @@ const App = () => (
                   <Route path="/report" element={<MonthlyReport />} />
                   <Route path="/premium" element={<Premium />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/privacy" element={<Privacy />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
