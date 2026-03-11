@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Lightbulb, Loader2, ArrowLeft, Heart } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
+import mubabawuClassic from '@/assets/mubabawu-classic.png';
 import BottomNav from '@/components/BottomNav';
 import VoiceInputButton from '@/components/VoiceInputButton';
 import StoryReviewStep from '@/components/StoryReviewStep';
