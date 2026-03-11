@@ -256,10 +256,11 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
   const { toast } = useToast();
   const { t } = useLanguage();
 
-  const sideAWins = (caseData?.side_a_percentage || 0) >= (caseData?.side_b_percentage || 0);
-  const isTie = (caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0);
+  const [compNormA, compNormB] = normalizePercents(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const sideAWins = compNormA >= compNormB;
+  const isTie = compNormA === compNormB;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
-  const confidence = Math.max(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
+  const confidence = Math.max(compNormA, compNormB);
 
   const generateCard = useCallback(async () => {
     setRendering(true);
