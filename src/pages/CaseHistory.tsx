@@ -137,6 +137,7 @@ const CaseHistory = () => {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
+      <SEO title="Verdikt History – Shared Context" description="Look back on shared context, past patterns, and relationship history before making sense of a conflict with Verdikt." path="/history" />
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div className="flex items-center justify-between mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
