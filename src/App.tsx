@@ -41,6 +41,8 @@ const App = () => (
                   <Route path="/report" element={<MonthlyReport />} />
                   <Route path="/premium" element={<Premium />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/privacy" element={<Privacy />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
