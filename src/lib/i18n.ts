@@ -17,7 +17,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.cta': 'settle this',
     'home.loading': 'opening case...',
     'home.quick_settle': 'Quick Settle',
-    'home.quick_desc': 'Fast answers for small arguments',
+    'home.quick_desc': 'For quick answers to small arguments',
     'home.real_talk': 'Real Talk',
     'home.real_desc': 'For serious conflict and relationship issues',
     'home.opening': 'Opening...',
