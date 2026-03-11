@@ -869,7 +869,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'write.quick_title': '⚡ クイック意見',
     'write.more_needed': 'もっと必要 — 詳しいほど公平な判決に',
     'write.analyzing': 'ストーリーを分析中...',
-    'write.pick_topic': '🎮 トピックを選ぶ',
+    'write.pick_topic': 'トピックを選ぶ',
     'write.what_settling': '何を解決する？',
     'review.title': 'レビュー',
     'review.subtitle': '私たちが見たもの',
