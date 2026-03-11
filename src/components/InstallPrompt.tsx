@@ -128,7 +128,7 @@ const InstallPrompt = () => {
                 Install Verdikt
               </p>
               <p className="text-xs text-muted-foreground font-body text-center mt-1">
-                Add to your home screen in 3 easy steps
+                Add to your home screen in a few easy steps
               </p>
             </div>
 
@@ -153,19 +153,24 @@ const InstallPrompt = () => {
                   number={2}
                   visual={
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <ChevronRight className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">View More</span>
+                    </div>
+                  }
+                  instruction='Scroll to the bottom and tap "View More" to see all options'
+                />
+                <GuideStep
+                  number={3}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
                       <PlusSquare className="w-5 h-5 text-foreground" />
                       <span className="text-sm font-bold text-foreground">Add to Home Screen</span>
                     </div>
                   }
-                  instruction="Scroll down in the menu and tap"
-                  hint={
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                      <ChevronRight className="w-3 h-3" /> You may need to scroll down to find it
-                    </span>
-                  }
+                  instruction='Find and tap "Add to Home Screen"'
                 />
                 <GuideStep
-                  number={3}
+                  number={4}
                   visual={
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
                       <span className="text-base">✅</span>
