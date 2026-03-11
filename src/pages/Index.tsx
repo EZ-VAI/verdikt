@@ -191,7 +191,7 @@ const Index = () => {
 
         {/* Slogan */}
         <motion.p
-          className="text-lg font-bold text-center mb-0.5 text-foreground"
+          className="text-lg font-bold text-center mb-1 text-foreground"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.4 }}
@@ -199,24 +199,14 @@ const Index = () => {
           Let the cat decide.
         </motion.p>
 
-        {/* Subtitle */}
+        {/* Supporting line */}
         <motion.p
-          className="text-base text-center mb-1 text-muted-foreground"
-          initial={{ opacity: 0, y: 10 }}
+          className="text-xs text-center mb-5 text-muted-foreground/60"
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.38, duration: 0.4 }}
         >
-          {t('home.tagline')}
-        </motion.p>
-
-        {/* Supporting line */}
-        <motion.p
-          className="text-xs text-center mb-5 text-muted-foreground/60 max-w-[280px]"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.44, duration: 0.4 }}
-        >
-          Helping couples and friends see both sides more clearly.
+          AI companion for relationship arguments.
         </motion.p>
 
         {/* Mode cards */}
