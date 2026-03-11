@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { normalizePercents } from '@/lib/utils';
 
 interface CategoryScore {
   topic: string;
