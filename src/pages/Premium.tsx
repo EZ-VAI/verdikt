@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import BottomNav from '@/components/BottomNav';
 import { getJudgeAvatar } from '@/lib/judgeAvatars';
 import { useLanguage } from '@/contexts/LanguageContext';
+import SEO from '@/components/SEO';
 
 const FEATURES = [
   { icon: '⚖️', title: 'Unlimited Quick Settle and Real Talk', desc: 'No daily caps. Argue freely.' },
