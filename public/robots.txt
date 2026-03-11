@@ -12,3 +12,6 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /auth
+
+Sitemap: https://getverdikt.app/sitemap.xml
