@@ -150,7 +150,7 @@ function drawCardToCanvas(
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `800 ${isStory ? 28 : 24}px Nunito, sans-serif`;
-  ctx.fillText(`${caseData?.side_b_percentage || 50}%`, bX + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
+  ctx.fillText(`${normB}%`, bX + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
 
   // Names under pills
   ctx.font = `600 ${isStory ? 16 : 14}px Nunito, sans-serif`;
