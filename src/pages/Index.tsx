@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import SEO from '@/components/SEO';
 
 const ONBOARDING_KEY = 'verdikt-onboarding-seen';
 const MILESTONES = [3, 7, 14, 30];
@@ -145,6 +146,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEO />
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
       </AnimatePresence>
@@ -177,34 +179,44 @@ const Index = () => {
           </motion.div>
         </motion.div>
 
-        {/* Title */}
+        {/* Brand name */}
         <motion.h1
-          className="text-4xl font-black mb-1 text-primary"
+          className="text-4xl font-black mb-0 text-primary"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.4 }}
         >
-          Let the cat decide.
+          Verdikt
         </motion.h1>
 
-        {/* Tagline */}
+        {/* Slogan */}
+        <motion.p
+          className="text-lg font-bold text-center mb-0.5 text-foreground"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.4 }}
+        >
+          Let the cat decide.
+        </motion.p>
+
+        {/* Subtitle */}
         <motion.p
           className="text-base text-center mb-1 text-muted-foreground"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.4 }}
+          transition={{ delay: 0.38, duration: 0.4 }}
         >
           {t('home.tagline')}
         </motion.p>
 
         {/* Supporting line */}
         <motion.p
-          className="text-xs text-center mb-5 text-muted-foreground/70 max-w-[280px]"
+          className="text-xs text-center mb-5 text-muted-foreground/60 max-w-[280px]"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.42, duration: 0.4 }}
+          transition={{ delay: 0.44, duration: 0.4 }}
         >
-          Verdikt helps couples and friends compare both sides and settle conflict.
+          Helping couples and friends see both sides more clearly.
         </motion.p>
 
         {/* Mode cards */}

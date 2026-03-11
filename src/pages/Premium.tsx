@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import BottomNav from '@/components/BottomNav';
 import { getJudgeAvatar } from '@/lib/judgeAvatars';
 import { useLanguage } from '@/contexts/LanguageContext';
+import SEO from '@/components/SEO';
 
 const FEATURES = [
   { icon: '⚖️', title: 'Unlimited Quick Settle and Real Talk', desc: 'No daily caps. Argue freely.' },
@@ -26,6 +27,7 @@ const Premium = () => {
 
   return (
     <div className="min-h-screen pb-24 bg-background">
+      <SEO title="Verdikt Premium – More Insight" description="Unlock deeper analysis, more context, and richer relationship insights with Verdikt Premium." path="/premium" />
       <div className="max-w-md mx-auto">
         {/* Hero */}
         <div

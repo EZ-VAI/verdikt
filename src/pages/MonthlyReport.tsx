@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { checkPremiumStatus } from '@/lib/premium';
+import SEO from '@/components/SEO';
 
 const MonthlyReport = () => {
   const navigate = useNavigate();
@@ -95,6 +96,7 @@ const MonthlyReport = () => {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
+      <SEO title="Verdikt Report – Argument Insights" description="Get a clear breakdown of both sides of an argument, with AI-generated insights, perspective, and next steps." path="/report" />
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div className="flex items-center gap-3 mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>

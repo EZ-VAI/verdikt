@@ -13,6 +13,7 @@ import { checkPremiumStatus } from '@/lib/premium';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import LanguagePicker from '@/components/LanguagePicker';
+import SEO from '@/components/SEO';
 import { supabase } from '@/integrations/supabase/client';
 
 const MILESTONE_COUNTS = [1, 10, 30, 50];
@@ -105,6 +106,7 @@ const CaseHistory = () => {
   if (!authLoading && !user) {
     return (
       <div className="min-h-screen pb-20 bg-background">
+        <SEO title="Verdikt History – Shared Context" description="Look back on shared context, past patterns, and relationship history before making sense of a conflict with Verdikt." path="/history" />
         <div className="max-w-md mx-auto px-4 pt-6 pb-8">
           <motion.div className="flex items-center gap-3 mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
              <button onClick={() => safeGoBack(navigate)} className="p-2 rounded-xl bg-card border border-border" style={{ boxShadow: '0 2px 16px rgba(0,0,0,0.06)' }}>
@@ -135,6 +137,7 @@ const CaseHistory = () => {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
+      <SEO title="Verdikt History – Shared Context" description="Look back on shared context, past patterns, and relationship history before making sense of a conflict with Verdikt." path="/history" />
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
         {/* Header */}
         <motion.div className="flex items-center justify-between mb-6" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
