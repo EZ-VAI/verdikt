@@ -128,7 +128,7 @@ const InstallPrompt = () => {
                 Install Verdikt
               </p>
               <p className="text-xs text-muted-foreground font-body text-center mt-1">
-                Add to your home screen in 3 easy steps
+                Add to your home screen in a few easy steps
               </p>
             </div>
 
