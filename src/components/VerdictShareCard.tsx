@@ -324,7 +324,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
         await navigator.share({
           title: 'Verdikt — the cat has decided 🐱⚖️',
           text: isTie
-            ? `It's a tie! Both sides got ${caseData?.side_a_percentage}%. Settle YOUR argument → verdikt.app`
+            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
             : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
           url: shareUrl,
           files: [file],
