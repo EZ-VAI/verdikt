@@ -1415,7 +1415,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'write.quick_title': '⚡ Opinião rápida',
     'write.more_needed': 'mais necessário — mais detalhes, veredito mais justo',
     'write.analyzing': 'Analisando sua história...',
-    'write.pick_topic': '🎮 Escolha um tema',
+    'write.pick_topic': 'Escolha um tema',
     'write.what_settling': 'O que estamos resolvendo?',
     'review.title': 'Revisão',
     'review.subtitle': 'Isso é o que vemos',
