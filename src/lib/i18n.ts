@@ -272,7 +272,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'write.quick_title': '⚡ 快速评论',
     'write.more_needed': '还需更多 — 越详细，裁决越公平',
     'write.analyzing': '正在分析你的故事...',
-    'write.pick_topic': '🎮 选择话题',
+    'write.pick_topic': '选择话题',
     'write.what_settling': '我们要解决什么？',
     'write.helper': '日常拌嘴专用',
     'review.title': '故事回顾',
