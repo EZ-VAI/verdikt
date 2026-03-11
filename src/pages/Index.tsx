@@ -290,6 +290,7 @@ const Index = () => {
         reason={limitModal.reason}
       />
 
+      <LegalFooter />
       <BottomNav />
     </div>
   );
