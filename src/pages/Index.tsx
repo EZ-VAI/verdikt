@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
+import LegalFooter from '@/components/LegalFooter';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
