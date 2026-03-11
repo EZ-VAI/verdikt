@@ -8,6 +8,7 @@ import JudgeCat from '@/components/JudgeCat';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import JudgeUnlockSheet from '@/components/JudgeUnlockSheet';
 import { getReactionImages, upsertReactionImage, deleteReactionImage, uploadReactionFile } from '@/lib/reactions-api';
+import { DEFAULT_REACTION_SLOTS } from '@/lib/defaultReactions';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
