@@ -15,8 +15,8 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
   const TOPICS = [
     { label: t('topic.dinner'), emoji: '🍜' },
     { label: t('topic.text'), emoji: '📱' },
-    { label: t('topic.lazy'), emoji: '🛋️' },
-    { label: t('topic.outfit'), emoji: '👗' },
+    { label: t('topic.lazy'), emoji: '🙇' },
+    { label: t('topic.outfit'), emoji: '😬' },
     { label: t('topic.forgot'), emoji: '😅' },
   ];
 
