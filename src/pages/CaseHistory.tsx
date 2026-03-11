@@ -13,6 +13,7 @@ import { checkPremiumStatus } from '@/lib/premium';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import LanguagePicker from '@/components/LanguagePicker';
+import SEO from '@/components/SEO';
 import { supabase } from '@/integrations/supabase/client';
 
 const MILESTONE_COUNTS = [1, 10, 30, 50];
