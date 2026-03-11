@@ -1051,7 +1051,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'write.quick_title': '⚡ 빠른 의견',
     'write.more_needed': '더 필요 — 자세할수록 공정한 판결',
     'write.analyzing': '이야기를 분석 중...',
-    'write.pick_topic': '🎮 주제 선택',
+    'write.pick_topic': '주제 선택',
     'write.what_settling': '무엇을 해결할까요?',
     'review.title': '리뷰',
     'review.subtitle': '우리가 본 것',
