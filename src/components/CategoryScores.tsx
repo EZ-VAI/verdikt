@@ -83,7 +83,8 @@ const CategoryScores = ({ scores, sideAName, sideBName }: CategoryScoresProps) =
             )}
           </AnimatePresence>
         </motion.div>
-      ))}
+        );
+      })}
     </div>
   );
 };
