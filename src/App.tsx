@@ -15,6 +15,8 @@ import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
 import MonthlyReport from "./pages/MonthlyReport";
 import Premium from "./pages/Premium";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import InstallPrompt from "./components/InstallPrompt";
 
