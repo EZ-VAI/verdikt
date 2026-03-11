@@ -15,8 +15,8 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
   const TOPICS = [
     { label: t('topic.dinner'), emoji: '🍜' },
     { label: t('topic.text'), emoji: '📱' },
-    { label: t('topic.lazy'), emoji: '🛋️' },
-    { label: t('topic.outfit'), emoji: '👗' },
+    { label: t('topic.lazy'), emoji: '🙇' },
+    { label: t('topic.outfit'), emoji: '😬' },
     { label: t('topic.forgot'), emoji: '😅' },
   ];
 
@@ -26,7 +26,10 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-3"
     >
-      <p className="text-center text-sm font-body text-muted-foreground">{t('topic.what_debate')}</p>
+      <div className="text-center space-y-1">
+        <h2 className="font-display text-lg font-bold">{t('topic.what_debate')}</h2>
+        <p className="text-xs font-body text-muted-foreground">{t('topic.subtitle')}</p>
+      </div>
 
       <div className="grid grid-cols-1 gap-2.5">
         {TOPICS.map((topic, i) => (
