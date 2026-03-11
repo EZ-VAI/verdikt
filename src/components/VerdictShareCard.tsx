@@ -135,7 +135,7 @@ function drawCardToCanvas(
   ctx.fillStyle = '#FFFFFF';
   ctx.font = `800 ${isStory ? 28 : 24}px Nunito, sans-serif`;
   ctx.textAlign = 'center';
-  ctx.fillText(`${caseData?.side_a_percentage || 50}%`, pad + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
+  ctx.fillText(`${normA}%`, pad + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
 
   // Lightning
   ctx.font = `${isStory ? 32 : 28}px serif`;
