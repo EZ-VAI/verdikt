@@ -38,7 +38,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'write.quick_title': '⚡ Quick take',
     'write.more_needed': 'more needed — the more detail, the fairer the verdict',
     'write.analyzing': 'Analyzing your story...',
-    'write.pick_topic': '🎮 Pick a topic',
+    'write.pick_topic': 'Pick a topic',
     'write.what_settling': 'What are we settling?',
     'review.title': 'Story Review',
     'review.subtitle': "Here's what we see",
