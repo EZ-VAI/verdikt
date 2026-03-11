@@ -1,11 +1,17 @@
 import { motion } from 'framer-motion';
-import { Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { Pencil, UtensilsCrossed, MessageCircle, HeartHandshake, Zap, CalendarCheck } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface TopicPickerProps {
   onSelect: (topic: string) => void;
 }
+
+const TopicIcon = ({ children, bg = 'bg-primary/10', color = 'text-primary' }: { children: ReactNode; bg?: string; color?: string }) => (
+  <div className={`w-10 h-10 rounded-full ${bg} flex items-center justify-center shrink-0`}>
+    <span className={color}>{children}</span>
+  </div>
+);
 
 const TopicPicker = ({ onSelect }: TopicPickerProps) => {
   const [custom, setCustom] = useState('');
@@ -13,11 +19,11 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
   const { t } = useLanguage();
 
   const TOPICS = [
-    { label: t('topic.dinner'), emoji: '🍜' },
-    { label: t('topic.text'), emoji: '📱' },
-    { label: t('topic.lazy'), emoji: '🙇' },
-    { label: t('topic.outfit'), emoji: '😬' },
-    { label: t('topic.forgot'), emoji: '😅' },
+    { label: t('topic.dinner'), icon: <UtensilsCrossed className="w-[18px] h-[18px]" strokeWidth={2.2} />, bg: 'bg-[hsl(var(--paw-pink))]/12', color: 'text-[hsl(var(--paw-pink))]' },
+    { label: t('topic.text'), icon: <MessageCircle className="w-[18px] h-[18px]" strokeWidth={2.2} />, bg: 'bg-primary/10', color: 'text-primary' },
+    { label: t('topic.lazy'), icon: <HeartHandshake className="w-[18px] h-[18px]" strokeWidth={2.2} />, bg: 'bg-[hsl(var(--whisker-gold))]/12', color: 'text-[hsl(var(--whisker-gold))]' },
+    { label: t('topic.outfit'), icon: <Zap className="w-[18px] h-[18px]" strokeWidth={2.2} />, bg: 'bg-destructive/10', color: 'text-destructive' },
+    { label: t('topic.forgot'), icon: <CalendarCheck className="w-[18px] h-[18px]" strokeWidth={2.2} />, bg: 'bg-accent', color: 'text-primary' },
   ];
 
   return (
@@ -35,14 +41,14 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
         {TOPICS.map((topic, i) => (
           <motion.button
             key={topic.label}
-            onClick={() => onSelect(`${topic.label} ${topic.emoji}`)}
-            className="flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-all text-left"
+            onClick={() => onSelect(topic.label)}
+            className="flex items-center gap-3 p-3.5 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-all text-left"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.06 }}
             whileTap={{ scale: 0.97 }}
           >
-            <span className="text-2xl">{topic.emoji}</span>
+            <TopicIcon bg={topic.bg} color={topic.color}>{topic.icon}</TopicIcon>
             <span className="text-sm font-bold font-body">{topic.label}</span>
           </motion.button>
         ))}
@@ -50,13 +56,15 @@ const TopicPicker = ({ onSelect }: TopicPickerProps) => {
         {!showCustom ? (
           <motion.button
             onClick={() => setShowCustom(true)}
-            className="flex items-center gap-3 p-4 rounded-2xl bg-accent/20 border-2 border-dashed border-primary/30 hover:border-primary/60 transition-all text-left"
+            className="flex items-center gap-3 p-3.5 rounded-2xl bg-accent/20 border-2 border-dashed border-primary/30 hover:border-primary/60 transition-all text-left"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: TOPICS.length * 0.06 }}
             whileTap={{ scale: 0.97 }}
           >
-            <Pencil className="w-5 h-5 text-primary" />
+            <TopicIcon bg="bg-primary/8" color="text-primary">
+              <Pencil className="w-[18px] h-[18px]" strokeWidth={2.2} />
+            </TopicIcon>
             <span className="text-sm font-bold font-body text-primary">{t('topic.custom')}</span>
           </motion.button>
         ) : (
