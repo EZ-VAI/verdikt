@@ -1426,6 +1426,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_talk': 'Papo Sério',
     'home.real_desc': 'Gelo · longa distância · refletir juntos',
     'home.opening': 'Abrindo...',
+    'home.live_verdikt': 'Verdikt ao Vivo',
+    'home.live_desc': 'Conversem ao vivo — o gato ouve em tempo real',
     'write.title': 'Seu Lado',
     'write.subtitle': 'Conte-nos o que aconteceu',
     'write.name': 'Seu nome',
