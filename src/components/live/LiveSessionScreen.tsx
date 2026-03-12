@@ -157,9 +157,11 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   }, [saveTurnToDb]);
 
   const connectScribe = useCallback(async () => {
+    resetPipelineDebug();
     setConnectionState('connecting');
     isPausedRef.current = false;
     isTimerRunningRef.current = true;
+    setDebugPatch({ recordingStarted: true });
 
     // Get mic access
     let stream: MediaStream;
