@@ -588,6 +588,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': 'Empate.',
     'result.show_them': 'Muéstrales.',
     'result.the_take': 'El Análisis',
+    'result.heres_why': 'Por esto',
+    'result.why_verdict': 'Por qué este veredicto',
     'result.story_label': ' — su historia',
     'result.verdict_title': 'Veredicto',
     'result.verdict_subtitle': 'Esto es lo que pensamos.',
