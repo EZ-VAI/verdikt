@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import LiveStartScreen from '@/components/live/LiveStartScreen';
 import LiveSessionScreen, { type TranscriptEntry } from '@/components/live/LiveSessionScreen';
 import TranscriptReviewScreen from '@/components/live/TranscriptReviewScreen';
-import LiveResultScreen, { type LiveVerdiktResult } from '@/components/live/LiveResultScreen';
+import LiveResultScreen, { type LiveVerdictResult } from '@/components/live/LiveResultScreen';
 import SEO from '@/components/SEO';
 
 type Step = 'start' | 'session' | 'review' | 'loading' | 'result';
