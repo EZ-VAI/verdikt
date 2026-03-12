@@ -185,7 +185,6 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   }, [scribe.isConnected, setDebugPatch]);
 
   // Timer + auto-end at max duration
-  const handleEndRef = useRef(handleEnd);
   useEffect(() => { handleEndRef.current = handleEnd; }, [handleEnd]);
 
   useEffect(() => {
