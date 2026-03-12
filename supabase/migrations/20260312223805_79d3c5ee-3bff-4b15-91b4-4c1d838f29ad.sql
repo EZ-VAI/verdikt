@@ -1,0 +1,1 @@
+ALTER TABLE public.usage_tracking ADD COLUMN IF NOT EXISTS live_verdikt_count integer NOT NULL DEFAULT 0;

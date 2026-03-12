@@ -404,6 +404,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          live_verdikt_count: number
           quick_settle_count: number
           real_talk_count: number
           usage_date: string
@@ -412,6 +413,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          live_verdikt_count?: number
           quick_settle_count?: number
           real_talk_count?: number
           usage_date?: string
@@ -420,6 +422,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          live_verdikt_count?: number
           quick_settle_count?: number
           real_talk_count?: number
           usage_date?: string
