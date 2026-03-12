@@ -18,6 +18,7 @@ interface LiveSessionScreenProps {
   nameB: string;
   sessionId: string;
   onEnd: (transcript: TranscriptEntry[]) => void;
+  onBack: () => void;
 }
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
