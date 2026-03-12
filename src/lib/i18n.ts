@@ -117,6 +117,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': 'You Tied.',
     'result.show_them': 'Show them.',
     'result.the_take': 'The Take',
+    'result.heres_why': "Here's why",
+    'result.why_verdict': 'Why this verdict',
     'result.story_label': "'s Story",
     'result.verdict_title': 'Verdict',
     'result.verdict_subtitle': "Here's what we think.",
