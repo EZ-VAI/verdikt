@@ -451,21 +451,29 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
 
           {interimText && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.6 }}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
               className={`flex ${activeSpeaker === 'a' ? 'justify-start' : 'justify-end'}`}
             >
               <div
-                className="max-w-[80%] rounded-2xl px-3 py-2 border border-dashed"
+                className="max-w-[80%] rounded-2xl px-3 py-2 border"
                 style={{
                   background: speakerColor(activeSpeaker).bg,
-                  borderColor: speakerColor(activeSpeaker).border + '30',
+                  borderColor: speakerColor(activeSpeaker).border + '60',
                 }}
               >
                 <p className="text-[10px] font-bold mb-0.5" style={{ color: speakerColor(activeSpeaker).border }}>
                   {activeSpeaker === 'a' ? nameA : nameB}
                 </p>
-                <p className="text-sm italic text-muted-foreground">{interimText}</p>
+                <p className="text-sm leading-snug" style={{ color: speakerColor(activeSpeaker).text }}>
+                  {interimText}
+                  <motion.span
+                    animate={{ opacity: [1, 0, 1] }}
+                    transition={{ duration: 0.8, repeat: Infinity }}
+                    className="inline-block w-0.5 h-3.5 ml-0.5 align-text-bottom rounded-full"
+                    style={{ background: speakerColor(activeSpeaker).border }}
+                  />
+                </p>
               </div>
             </motion.div>
           )}
