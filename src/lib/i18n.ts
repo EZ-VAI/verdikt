@@ -1054,6 +1054,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_talk': '진지한 대화',
     'home.real_desc': '냉전 중 · 장거리 · 함께 돌아보기',
     'home.opening': '여는 중...',
+    'home.live_verdikt': '라이브 판결',
+    'home.live_desc': '실시간으로 대화하세요 — 고양이가 듣고 있어요',
     'write.title': '당신의 입장',
     'write.subtitle': '무슨 일이 있었는지 알려주세요',
     'write.name': '이름',
