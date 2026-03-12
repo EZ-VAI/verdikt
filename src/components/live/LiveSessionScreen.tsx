@@ -541,7 +541,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
               </button>
               <button
                 onClick={handleEnd}
-                disabled={transcript.length === 0}
+                disabled={transcript.length === 0 && !interimText.trim()}
                 className="flex-[2] py-2 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
                 style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
               >
