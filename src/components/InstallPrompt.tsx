@@ -110,7 +110,7 @@ const InstallPrompt = () => {
         >
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleDismiss} />
           <motion.div
-            className="relative w-full max-w-sm mx-4 mb-6 p-6 rounded-2xl bg-card border border-border overflow-hidden"
+            className="relative w-full max-w-sm mx-4 mb-6 p-6 rounded-2xl bg-card border border-border overflow-y-auto max-h-[85vh]"
             style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.2)' }}
             initial={{ y: 200, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
