@@ -24,9 +24,10 @@ const LiveVerdikt = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const handleStart = async (a: string, b: string) => {
+  const handleStart = async (a: string, b: string, language: string) => {
     setNameA(a);
     setNameB(b);
+    setSessionLang(language);
 
     // Create live_sessions row
     const { data, error } = await supabase
