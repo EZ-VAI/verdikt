@@ -47,20 +47,30 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
 
     // Use the speech code for the selected language
     const langConfig = LANGUAGES.find(l => l.code === lang);
     recognition.lang = langConfig?.speechCode || 'en-US';
 
+    // Track interim vs final results for smoother UX
+    let finalTranscript = '';
+
     recognition.onresult = (event: any) => {
-      let transcript = '';
+      let interim = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
+        const text = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          transcript += event.results[i][0].transcript;
+          finalTranscript += text + ' ';
+        } else {
+          interim = text;
         }
       }
-      if (transcript) onTranscript(transcript);
+      // Send final transcript chunks as they arrive
+      if (finalTranscript.trim()) {
+        onTranscript(finalTranscript.trim());
+        finalTranscript = '';
+      }
     };
 
     recognition.onerror = (event: any) => {
