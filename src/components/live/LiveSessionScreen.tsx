@@ -347,7 +347,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         <div
           ref={scrollRef}
           className={`overflow-y-auto rounded-2xl border border-border/60 bg-card/40 px-3 py-2 space-y-2 ${
-            hasContent ? 'h-full' : 'h-[clamp(220px,35vh,320px)]'
+            hasContent ? 'h-full' : 'h-[clamp(280px,45vh,400px)]'
           }`}
         >
           {transcript.length === 0 && !interimText && (
@@ -409,11 +409,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         </div>
       </div>
 
-      {/* Spacer pushes controls down in empty state */}
-      {!hasContent && <div className="flex-1" />}
-
-      {/* Bottom controls */}
-      <div className="sticky bottom-0 shrink-0 px-4 pb-2 pt-1.5 bg-card/95 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+      {/* Bottom controls — sticky when content, normal flow when empty */}
+      <div className={hasContent ? 'sticky bottom-0 shrink-0 px-4 pb-2 pt-1.5 bg-card/95 backdrop-blur-sm border-t border-border/50 safe-area-bottom' : 'shrink-0 px-4 pb-2 pt-1.5'}>
         <p className="text-[11px] text-muted-foreground text-center mb-1">
           Tap the person's name before they speak
         </p>
