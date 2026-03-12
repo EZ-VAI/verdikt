@@ -148,39 +148,67 @@ const InstallPrompt = () => {
             </div>
 
              {platform === 'ios' ? (
-              <div className="space-y-4">
-                <ImageGuideStep
-                  number={1}
-                  image={step1Img}
-                  instruction='Tap the ••• menu at the bottom of Safari'
-                  caption="It's the three dots next to the address bar"
-                />
-                <ImageGuideStep
-                  number={2}
-                  image={step2Img}
-                  instruction='Tap "Share" from the popup menu'
-                  caption="It's the first option highlighted at the top"
-                />
-                <ImageGuideStep
-                  number={3}
-                  image={step3Img}
-                  instruction='Tap the "View More" button in the share sheet'
-                  caption="It's the down arrow (⌄) at the bottom-right"
-                />
-                <ImageGuideStep
-                  number={4}
-                  image={step4Img}
-                  instruction='Scroll down and tap "Add to Home Screen"'
-                  caption="It's at the bottom of the expanded list"
-                />
-                <ImageGuideStep
-                  number={5}
-                  image={step5Img}
-                  instruction='Tap the blue "Add" button — done!'
-                  caption="Verdikt will appear on your home screen as an app"
-                />
-              </div>
-            ) : (
+              detectIOSBrowser() === 'chrome' ? (
+                <div className="space-y-4">
+                  <ImageGuideStep
+                    number={1}
+                    image={chromeStep1}
+                    instruction='Tap the Share icon (⬆) at the top-right of Chrome'
+                    caption="It's the square with an arrow, next to the address bar"
+                  />
+                  <ImageGuideStep
+                    number={2}
+                    image={chromeStep2}
+                    instruction='Tap the "View More" button in the share sheet'
+                    caption="It's the down arrow (⌄) at the bottom-right"
+                  />
+                  <ImageGuideStep
+                    number={3}
+                    image={chromeStep3}
+                    instruction='Scroll down and tap "Add to Home Screen"'
+                    caption="It's at the bottom of the expanded list"
+                  />
+                  <ImageGuideStep
+                    number={4}
+                    image={chromeStep4}
+                    instruction='Tap the blue "Add" button — done!'
+                    caption="Verdikt will appear on your home screen as an app"
+                  />
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <ImageGuideStep
+                    number={1}
+                    image={step1Img}
+                    instruction='Tap the ••• menu at the bottom of Safari'
+                    caption="It's the three dots next to the address bar"
+                  />
+                  <ImageGuideStep
+                    number={2}
+                    image={step2Img}
+                    instruction='Tap "Share" from the popup menu'
+                    caption="It's the first option highlighted at the top"
+                  />
+                  <ImageGuideStep
+                    number={3}
+                    image={step3Img}
+                    instruction='Tap the "View More" button in the share sheet'
+                    caption="It's the down arrow (⌄) at the bottom-right"
+                  />
+                  <ImageGuideStep
+                    number={4}
+                    image={step4Img}
+                    instruction='Scroll down and tap "Add to Home Screen"'
+                    caption="It's at the bottom of the expanded list"
+                  />
+                  <ImageGuideStep
+                    number={5}
+                    image={step5Img}
+                    instruction='Tap the blue "Add" button — done!'
+                    caption="Verdikt will appear on your home screen as an app"
+                  />
+                </div>
+              )
               <div className="space-y-3">
                 <GuideStep
                   number={1}
