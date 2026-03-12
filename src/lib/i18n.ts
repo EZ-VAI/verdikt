@@ -1140,6 +1140,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': '무승부입니다.',
     'result.show_them': '보여줘.',
     'result.the_take': '분석',
+    'result.heres_why': '이유는 이거야',
+    'result.why_verdict': '이 판결의 이유',
     'result.story_label': '의 이야기',
     'result.verdict_title': '판결',
     'result.verdict_subtitle': '이것이 우리의 의견입니다.',
