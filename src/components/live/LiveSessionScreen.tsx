@@ -41,6 +41,12 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
 
   const { lang } = useLanguage();
 
+  // Map app language to ElevenLabs language codes
+  const scribeLanguageCode: Record<string, string> = {
+    en: 'en', zh: 'zh', es: 'es', fr: 'fr',
+    ja: 'ja', ko: 'ko', de: 'de', pt: 'pt',
+  };
+
   // Keep refs in sync
   useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
