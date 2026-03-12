@@ -275,18 +275,26 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         if (msg.type === 'partial_transcript') {
           const text = msg.text || '';
           if (text.trim()) {
+            transcriptCountRef.current += 1;
+            setDebugPatch({ transcriptReceived: transcriptCountRef.current });
             setInterimText(text);
           }
         } else if (msg.type === 'committed_transcript') {
           const text = msg.text || '';
-          addFinalTranscript(text);
+          if (text.trim()) {
+            transcriptCountRef.current += 1;
+            setDebugPatch({ transcriptReceived: transcriptCountRef.current });
+          }
+          void addFinalTranscript(text);
         } else if (msg.type === 'error') {
           console.error('Scribe realtime error:', msg);
           setConnectionState('disconnected');
           isTimerRunningRef.current = false;
+          setDebugPatch({ lastError: `ElevenLabs error: ${msg?.message ?? 'Unknown error'}` });
         }
-      } catch (e) {
+      } catch (e: any) {
         console.error('WS message parse error:', e);
+        setDebugPatch({ lastError: `WS message parse error: ${e?.message ?? 'Unknown error'}` });
       }
     };
 
