@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MoreVertical, PlusSquare, X, Smartphone, ChevronRight } from 'lucide-react';
+import { MoreVertical, PlusSquare, X, Smartphone, ChevronRight, Share2, Globe } from 'lucide-react';
 import step1Img from '@/assets/install-guide/step1-menu.png';
 import step2Img from '@/assets/install-guide/step2-share.png';
 import step3Img from '@/assets/install-guide/step3-viewmore.jpg';
@@ -19,7 +19,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type Platform = 'ios' | 'android' | 'desktop';
+type Platform = 'ios' | 'android' | 'macos_safari' | 'desktop';
 
 function detectPlatform(): Platform {
   const ua = navigator.userAgent;
@@ -27,6 +27,8 @@ function detectPlatform(): Platform {
   // iPad desktop mode reports as Macintosh — detect via touch + Mac combo
   if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
   if (/android/i.test(ua)) return 'android';
+  // macOS Safari (not Chrome/Firefox/Edge on Mac)
+  if (/Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|CriOS|Edg|Firefox|OPR/i.test(ua)) return 'macos_safari';
   return 'desktop';
 }
 
@@ -211,6 +213,44 @@ const InstallPrompt = () => {
                   />
                 </div>
               )
+            ) : platform === 'macos_safari' ? (
+              <div className="space-y-3">
+                <GuideStep
+                  number={1}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <Share2 className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">Share</span>
+                    </div>
+                  }
+                  instruction={"Click the Share button (⬆) in Safari's toolbar"}
+                />
+                <GuideStep
+                  number={2}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <PlusSquare className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">Add to Dock</span>
+                    </div>
+                  }
+                  instruction='Click "Add to Dock" from the dropdown'
+                  hint={
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                      <ChevronRight className="w-3 h-3" /> Requires macOS Sonoma (14) or later
+                    </span>
+                  }
+                />
+                <GuideStep
+                  number={3}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                      <span className="text-base">✅</span>
+                      <span className="text-sm font-bold text-primary">Add</span>
+                    </div>
+                  }
+                  instruction="Click Add to confirm — that's it!"
+                />
+              </div>
             ) : (
               <div className="space-y-3">
                 <GuideStep
@@ -221,7 +261,7 @@ const InstallPrompt = () => {
                       <span className="text-sm font-bold text-foreground">⋮ Menu</span>
                     </div>
                   }
-                  instruction="Tap the 3-dot menu in your browser's top-right corner"
+                  instruction="Click the 3-dot menu in your browser's top-right corner"
                 />
                 <GuideStep
                   number={2}
@@ -246,7 +286,7 @@ const InstallPrompt = () => {
                       <span className="text-sm font-bold text-primary">Install</span>
                     </div>
                   }
-                  instruction="Tap Install to confirm — that's it!"
+                  instruction="Click Install to confirm — that's it!"
                 />
               </div>
             )}
