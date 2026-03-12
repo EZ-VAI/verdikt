@@ -53,6 +53,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const transcriptRef = useRef<TranscriptEntry[]>([]);
+  const interimTextRef = useRef('');
+  const isFlushingRef = useRef(false);
   const transcriptSavedRef = useRef(0);
   const partialCountRef = useRef(0);
   const committedCountRef = useRef(0);
@@ -87,6 +89,35 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     setDebugPatch({ transcriptSaved: transcriptSavedRef.current });
   }, [sessionId, setDebugPatch]);
 
+  const appendFinalEntry = useCallback((text: string, speaker: 'a' | 'b') => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    const last = transcriptRef.current[transcriptRef.current.length - 1];
+    if (last?.speaker === speaker && last.text === trimmed) {
+      setInterimText('');
+      interimTextRef.current = '';
+      return;
+    }
+
+    const entry: TranscriptEntry = {
+      id: `${Date.now()}-${Math.random()}`,
+      speaker,
+      text: trimmed,
+      final: true,
+    };
+
+    setTranscript(prev => {
+      const next = [...prev, entry];
+      transcriptRef.current = next;
+      return next;
+    });
+
+    setInterimText('');
+    interimTextRef.current = '';
+    void saveTurnToDb(entry);
+  }, [saveTurnToDb]);
+
   // useScribe hook from ElevenLabs SDK
   const scribe = useScribe({
     modelId: 'scribe_v2_realtime',
@@ -96,40 +127,58 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       setDebugPatch({ partialCount: partialCountRef.current });
       if (data.text?.trim()) {
         setInterimText(data.text);
+        interimTextRef.current = data.text;
       }
     },
     onCommittedTranscript: (data) => {
       committedCountRef.current += 1;
       setDebugPatch({ committedCount: committedCountRef.current });
-      const trimmed = data.text?.trim();
-      if (!trimmed) return;
-      const entry: TranscriptEntry = {
-        id: `${Date.now()}-${Math.random()}`,
-        speaker: activeSpeakerRef.current,
-        text: trimmed,
-        final: true,
-      };
-      setTranscript(prev => [...prev, entry]);
-      setInterimText('');
-      void saveTurnToDb(entry);
+      if (!data.text?.trim()) return;
+      appendFinalEntry(data.text, activeSpeakerRef.current);
     },
   });
+
+  const flushPendingTranscript = useCallback(async () => {
+    const pending = interimTextRef.current.trim();
+    if (!pending || isFlushingRef.current) return;
+
+    isFlushingRef.current = true;
+    const committedBefore = committedCountRef.current;
+
+    try {
+      if (scribe.isConnected && typeof scribe.commit === 'function') {
+        await scribe.commit();
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
+    } catch (e: any) {
+      setDebugPatch({ lastError: `Commit flush failed: ${e?.message ?? 'Unknown'}` });
+    } finally {
+      isFlushingRef.current = false;
+    }
+
+    if (committedCountRef.current === committedBefore) {
+      appendFinalEntry(pending, activeSpeakerRef.current);
+    }
+  }, [appendFinalEntry, scribe, setDebugPatch]);
 
   // Keep refs in sync
   useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
+  useEffect(() => { interimTextRef.current = interimText; }, [interimText]);
 
   // Watch scribe.isConnected to update connectionState
   useEffect(() => {
     if (scribe.isConnected) {
       setConnectionState('listening');
       setDebugPatch({ scribeConnected: true });
-    } else if (connectionState === 'listening') {
-      // Only set disconnected if we were previously listening
-      setConnectionState('disconnected');
-      setDebugPatch({ scribeConnected: false });
+      return;
     }
-  }, [scribe.isConnected]);
+
+    setDebugPatch({ scribeConnected: false });
+    setConnectionState(prev => (
+      prev === 'connecting' || prev === 'listening' ? 'disconnected' : prev
+    ));
+  }, [scribe.isConnected, setDebugPatch]);
 
   // Timer
   useEffect(() => {
@@ -143,6 +192,19 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
+
+  // Safety flush: commit pending interim text periodically while recording
+  useEffect(() => {
+    if (connectionState !== 'listening') return;
+
+    const interval = setInterval(() => {
+      if (interimTextRef.current.trim()) {
+        void flushPendingTranscript();
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [connectionState, flushPendingTranscript]);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
@@ -222,6 +284,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const handleEnd = useCallback(async () => {
     isTimerRunningRef.current = false;
+    await flushPendingTranscript();
 
     try {
       scribe.disconnect();
@@ -231,22 +294,36 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
     setConnectionState('disconnected');
     onEnd(transcriptRef.current);
-  }, [scribe, onEnd]);
+  }, [flushPendingTranscript, scribe, onEnd]);
 
-  const togglePause = useCallback(() => {
+  const togglePause = useCallback(async () => {
     if (connectionState === 'paused') {
       isTimerRunningRef.current = true;
       setConnectionState('listening');
       // Re-connect if needed
       if (!scribe.isConnected) {
-        handleStartRecording();
+        await handleStartRecording();
       }
-    } else {
-      isTimerRunningRef.current = false;
-      setConnectionState('paused');
-      try { scribe.disconnect(); } catch {}
+      return;
     }
-  }, [connectionState, scribe, handleStartRecording]);
+
+    isTimerRunningRef.current = false;
+    await flushPendingTranscript();
+    setConnectionState('paused');
+    try {
+      scribe.disconnect();
+    } catch {}
+  }, [connectionState, flushPendingTranscript, scribe, handleStartRecording]);
+
+  const handleSpeakerSwitch = useCallback(async (speaker: 'a' | 'b') => {
+    if (speaker === activeSpeakerRef.current) return;
+
+    if (connectionState === 'listening' && interimTextRef.current.trim()) {
+      await flushPendingTranscript();
+    }
+
+    setActiveSpeaker(speaker);
+  }, [connectionState, flushPendingTranscript]);
 
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', border: 'hsl(350 100% 65%)', text: 'hsl(350 60% 35%)' }
@@ -434,7 +511,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
             return (
               <motion.button
                 key={s}
-                onClick={() => setActiveSpeaker(s)}
+                onClick={() => void handleSpeakerSwitch(s)}
                 className="flex-1 py-2 rounded-2xl font-bold text-sm transition-all border-2"
                 style={{
                   background: isActive ? colors.border : 'transparent',
@@ -477,7 +554,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
               </button>
               <button
                 onClick={handleEnd}
-                disabled={transcript.length === 0}
+                disabled={transcript.length === 0 && !interimText.trim()}
                 className="flex-[2] py-2 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
                 style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
               >
