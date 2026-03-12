@@ -498,7 +498,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
             return (
               <motion.button
                 key={s}
-                onClick={() => setActiveSpeaker(s)}
+                onClick={() => void handleSpeakerSwitch(s)}
                 className="flex-1 py-2 rounded-2xl font-bold text-sm transition-all border-2"
                 style={{
                   background: isActive ? colors.border : 'transparent',
