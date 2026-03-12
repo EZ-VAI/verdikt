@@ -11,6 +11,8 @@ serve(async (req) => {
   }
 
   try {
+    console.log("scribe-token: token request received");
+
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     if (!ELEVENLABS_API_KEY) {
       throw new Error("ELEVENLABS_API_KEY is not configured");
@@ -33,6 +35,7 @@ serve(async (req) => {
     }
 
     const data = await response.json();
+    console.log("scribe-token: token issued successfully");
 
     return new Response(JSON.stringify({ token: data.token }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

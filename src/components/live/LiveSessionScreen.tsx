@@ -13,6 +13,20 @@ export interface TranscriptEntry {
 
 type ConnectionState = 'idle' | 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
 
+type MicPermissionState = 'idle' | 'granted' | 'denied';
+
+interface PipelineDebugState {
+  micPermission: MicPermissionState;
+  recordingStarted: boolean;
+  backendConnected: boolean;
+  elevenlabsConnected: boolean;
+  audioChunksCaptured: number;
+  audioDetected: boolean;
+  transcriptReceived: number;
+  transcriptSaved: number;
+  lastError: string | null;
+}
+
 interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
@@ -27,6 +41,17 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const [interimText, setInterimText] = useState('');
   const [connectionState, setConnectionState] = useState<ConnectionState>('idle');
   const [elapsed, setElapsed] = useState(0);
+  const [pipelineDebug, setPipelineDebug] = useState<PipelineDebugState>({
+    micPermission: 'idle',
+    recordingStarted: false,
+    backendConnected: false,
+    elevenlabsConnected: false,
+    audioChunksCaptured: 0,
+    audioDetected: false,
+    transcriptReceived: 0,
+    transcriptSaved: 0,
+    lastError: null,
+  });
   const isTimerRunningRef = useRef(false);
 
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
@@ -37,6 +62,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const audioContextRef = useRef<AudioContext | null>(null);
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const sampleRateRef = useRef(16000);
+  const audioChunkCountRef = useRef(0);
+  const transcriptCountRef = useRef(0);
+  const transcriptSavedRef = useRef(0);
+  const audioDetectedRef = useRef(false);
   const isPausedRef = useRef(false);
   const transcriptRef = useRef<TranscriptEntry[]>([]);
 
@@ -65,6 +94,28 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
 
+  const setDebugPatch = useCallback((patch: Partial<PipelineDebugState>) => {
+    setPipelineDebug(prev => ({ ...prev, ...patch }));
+  }, []);
+
+  const resetPipelineDebug = useCallback(() => {
+    audioChunkCountRef.current = 0;
+    transcriptCountRef.current = 0;
+    transcriptSavedRef.current = 0;
+    audioDetectedRef.current = false;
+    setPipelineDebug({
+      micPermission: 'idle',
+      recordingStarted: false,
+      backendConnected: false,
+      elevenlabsConnected: false,
+      audioChunksCaptured: 0,
+      audioDetected: false,
+      transcriptReceived: 0,
+      transcriptSaved: 0,
+      lastError: null,
+    });
+  }, []);
+
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
     const sec = s % 60;
@@ -72,16 +123,26 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   };
 
   const saveTurnToDb = useCallback(async (entry: TranscriptEntry) => {
-    await supabase.from('transcript_turns').insert({
+    const { error } = await supabase.from('transcript_turns').insert({
       session_id: sessionId,
       speaker: entry.speaker,
       speaker_source: 'manual',
       text: entry.text,
       is_final: entry.final,
     });
-  }, [sessionId]);
 
-  const addFinalTranscript = useCallback((text: string) => {
+    if (error) {
+      setDebugPatch({ lastError: `Transcript save failed: ${error.message}` });
+      console.error('Failed to save transcript turn:', error);
+      return false;
+    }
+
+    transcriptSavedRef.current += 1;
+    setDebugPatch({ transcriptSaved: transcriptSavedRef.current });
+    return true;
+  }, [sessionId, setDebugPatch]);
+
+  const addFinalTranscript = useCallback(async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     const entry: TranscriptEntry = {
@@ -92,22 +153,30 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     };
     setTranscript(prev => [...prev, entry]);
     setInterimText('');
-    saveTurnToDb(entry);
+    await saveTurnToDb(entry);
   }, [saveTurnToDb]);
 
   const connectScribe = useCallback(async () => {
+    resetPipelineDebug();
     setConnectionState('connecting');
     isPausedRef.current = false;
     isTimerRunningRef.current = true;
+    setDebugPatch({ recordingStarted: true });
 
     // Get mic access
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
-    } catch {
+      setDebugPatch({ micPermission: 'granted' });
+    } catch (err: any) {
       setConnectionState('mic_denied');
       isTimerRunningRef.current = false;
+      setDebugPatch({
+        micPermission: 'denied',
+        recordingStarted: false,
+        lastError: `Mic permission denied: ${err?.message ?? 'Unknown error'}`,
+      });
       return;
     }
 
@@ -118,11 +187,18 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       if (error) throw error;
       token = data?.token;
       if (!token) throw new Error('No token');
-    } catch (e) {
+      setDebugPatch({ backendConnected: true });
+    } catch (e: any) {
       console.error('Failed to get scribe token:', e);
       setConnectionState('disconnected');
       isTimerRunningRef.current = false;
-      cleanupAudio();
+      setDebugPatch({
+        backendConnected: false,
+        recordingStarted: false,
+        lastError: `Backend token fetch failed: ${e?.message ?? 'Unknown error'}`,
+      });
+      mediaStreamRef.current?.getTracks().forEach(t => t.stop());
+      mediaStreamRef.current = null;
       return;
     }
 
@@ -132,6 +208,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
     ws.onopen = () => {
       setConnectionState('listening');
+      setDebugPatch({ elevenlabsConnected: true });
 
       // Set up audio capture
       const audioContext = new AudioContext();
@@ -146,6 +223,24 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         if (isPausedRef.current || ws.readyState !== WebSocket.OPEN) return;
 
         const inputData = e.inputBuffer.getChannelData(0);
+        audioChunkCountRef.current += 1;
+
+        let sumSquares = 0;
+        for (let i = 0; i < inputData.length; i += 8) {
+          sumSquares += inputData[i] * inputData[i];
+        }
+        const rms = Math.sqrt(sumSquares / Math.max(1, Math.floor(inputData.length / 8)));
+        if (rms > 0.01) {
+          audioDetectedRef.current = true;
+        }
+
+        if (audioChunkCountRef.current % 10 === 0) {
+          setDebugPatch({
+            audioChunksCaptured: audioChunkCountRef.current,
+            audioDetected: audioDetectedRef.current,
+          });
+        }
+
         // Convert float32 to int16
         const int16 = new Int16Array(inputData.length);
         for (let i = 0; i < inputData.length; i++) {
@@ -181,31 +276,44 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         if (msg.type === 'partial_transcript') {
           const text = msg.text || '';
           if (text.trim()) {
+            transcriptCountRef.current += 1;
+            setDebugPatch({ transcriptReceived: transcriptCountRef.current });
             setInterimText(text);
           }
         } else if (msg.type === 'committed_transcript') {
           const text = msg.text || '';
-          addFinalTranscript(text);
+          if (text.trim()) {
+            transcriptCountRef.current += 1;
+            setDebugPatch({ transcriptReceived: transcriptCountRef.current });
+          }
+          void addFinalTranscript(text);
         } else if (msg.type === 'error') {
           console.error('Scribe realtime error:', msg);
           setConnectionState('disconnected');
           isTimerRunningRef.current = false;
+          setDebugPatch({ lastError: `ElevenLabs error: ${msg?.message ?? 'Unknown error'}` });
         }
-      } catch (e) {
+      } catch (e: any) {
         console.error('WS message parse error:', e);
+        setDebugPatch({ lastError: `WS message parse error: ${e?.message ?? 'Unknown error'}` });
       }
     };
 
     ws.onerror = (e) => {
       console.error('WS error:', e);
+      setDebugPatch({ lastError: 'WebSocket error while streaming to ElevenLabs' });
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      setDebugPatch({ elevenlabsConnected: false });
       if (!isPausedRef.current) {
         setConnectionState('disconnected');
       }
+      if (!event.wasClean && !isPausedRef.current) {
+        setDebugPatch({ lastError: `WebSocket closed unexpectedly (code ${event.code})` });
+      }
     };
-  }, [addFinalTranscript]);
+  }, [addFinalTranscript, resetPipelineDebug, setDebugPatch]);
 
   const cleanupAudio = useCallback(() => {
     processorRef.current?.disconnect();
@@ -218,12 +326,11 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const closeWs = useCallback(() => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      // Send end of stream
-      wsRef.current.send(JSON.stringify({ type: 'flush' }));
       wsRef.current.close();
     }
     wsRef.current = null;
-  }, []);
+    setDebugPatch({ elevenlabsConnected: false });
+  }, [setDebugPatch]);
 
   // Do NOT auto-connect on mount; user clicks Start
   useEffect(() => {
@@ -254,12 +361,24 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     }
   }, [connectScribe]);
 
-  const handleEnd = useCallback(() => {
+  const handleEnd = useCallback(async () => {
+    isTimerRunningRef.current = false;
+
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      try {
+        wsRef.current.send(JSON.stringify({ type: 'flush' }));
+        await new Promise(resolve => setTimeout(resolve, 700));
+      } catch (e: any) {
+        setDebugPatch({ lastError: `Flush failed: ${e?.message ?? 'Unknown error'}` });
+      }
+    }
+
     closeWs();
     cleanupAudio();
     setConnectionState('disconnected');
+    setDebugPatch({ recordingStarted: false });
     onEnd(transcriptRef.current);
-  }, [closeWs, cleanupAudio, onEnd]);
+  }, [closeWs, cleanupAudio, onEnd, setDebugPatch]);
 
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', border: 'hsl(350 100% 65%)', text: 'hsl(350 60% 35%)' }
@@ -412,6 +531,38 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         <p className="text-[11px] text-muted-foreground text-center mb-1">
           Tap the person's name before they speak
         </p>
+
+        <div className="mb-2 rounded-xl border border-border/60 bg-secondary/40 px-3 py-2">
+          <p className="text-[11px] font-semibold text-foreground mb-1">Live STT Debug</p>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+            <span className="text-muted-foreground">Mic permission</span>
+            <span className="text-foreground">{pipelineDebug.micPermission}</span>
+
+            <span className="text-muted-foreground">Recording started</span>
+            <span className="text-foreground">{pipelineDebug.recordingStarted ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">Backend connected</span>
+            <span className="text-foreground">{pipelineDebug.backendConnected ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">ElevenLabs connected</span>
+            <span className="text-foreground">{pipelineDebug.elevenlabsConnected ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">Audio chunks</span>
+            <span className="text-foreground">{pipelineDebug.audioChunksCaptured}</span>
+
+            <span className="text-muted-foreground">Audio detected</span>
+            <span className="text-foreground">{pipelineDebug.audioDetected ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">Transcripts received</span>
+            <span className="text-foreground">{pipelineDebug.transcriptReceived}</span>
+
+            <span className="text-muted-foreground">Transcripts saved</span>
+            <span className="text-foreground">{pipelineDebug.transcriptSaved}</span>
+          </div>
+          {pipelineDebug.lastError && (
+            <p className="mt-1 text-[11px] text-destructive break-words">{pipelineDebug.lastError}</p>
+          )}
+        </div>
 
         {/* Speaker toggle */}
         <div className="flex gap-2 mb-1.5">
