@@ -19,7 +19,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type Platform = 'ios' | 'android' | 'desktop';
+type Platform = 'ios' | 'android' | 'macos_safari' | 'desktop';
 
 function detectPlatform(): Platform {
   const ua = navigator.userAgent;
@@ -27,6 +27,8 @@ function detectPlatform(): Platform {
   // iPad desktop mode reports as Macintosh — detect via touch + Mac combo
   if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
   if (/android/i.test(ua)) return 'android';
+  // macOS Safari (not Chrome/Firefox/Edge on Mac)
+  if (/Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|CriOS|Edg|Firefox|OPR/i.test(ua)) return 'macos_safari';
   return 'desktop';
 }
 
