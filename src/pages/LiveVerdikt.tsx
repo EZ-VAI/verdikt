@@ -133,6 +133,7 @@ const LiveVerdikt = () => {
     setSessionId(null);
     setNameA('Person A');
     setNameB('Person B');
+    setSessionLang('en');
   };
 
   return (
