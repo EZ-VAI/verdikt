@@ -1,8 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pause, Play, Mic } from 'lucide-react';
+import { Pause, Play, Mic, MicOff, WifiOff } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { LANGUAGES } from '@/lib/i18n';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface TranscriptEntry {
@@ -12,6 +11,8 @@ export interface TranscriptEntry {
   final: boolean;
 }
 
+type ConnectionState = 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
+
 interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
@@ -19,31 +20,38 @@ interface LiveSessionScreenProps {
   onEnd: (transcript: TranscriptEntry[]) => void;
 }
 
+const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
+
 const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
-  const [isPaused, setIsPaused] = useState(false);
-  const [isListening, setIsListening] = useState(false);
+  const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
   const [elapsed, setElapsed] = useState(0);
-  const recognitionRef = useRef<any>(null);
+
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
+  const wsRef = useRef<WebSocket | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const isPausedRef = useRef(false);
+  const transcriptRef = useRef<TranscriptEntry[]>([]);
+
   const { lang } = useLanguage();
 
-  // Keep ref in sync
-  useEffect(() => {
-    activeSpeakerRef.current = activeSpeaker;
-  }, [activeSpeaker]);
+  // Keep refs in sync
+  useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
+  useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
 
   // Timer
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      if (!isPaused) setElapsed(e => e + 1);
+      if (!isPausedRef.current) setElapsed(e => e + 1);
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [isPaused]);
+  }, []);
 
   // Auto-scroll
   useEffect(() => {
@@ -66,106 +74,227 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
     });
   }, [sessionId]);
 
-  const startRecognition = useCallback(async () => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
+  const addFinalTranscript = useCallback((text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const entry: TranscriptEntry = {
+      id: `${Date.now()}-${Math.random()}`,
+      speaker: activeSpeakerRef.current,
+      text: trimmed,
+      final: true,
+    };
+    setTranscript(prev => [...prev, entry]);
+    setInterimText('');
+    saveTurnToDb(entry);
+  }, [saveTurnToDb]);
 
+  const connectScribe = useCallback(async () => {
+    setConnectionState('connecting');
+
+    // Get mic access
+    let stream: MediaStream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach(t => t.stop());
-    } catch { return; }
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+    } catch {
+      setConnectionState('mic_denied');
+      return;
+    }
 
-    const recognition = new SR();
-    recognition.continuous = true;
-    recognition.interimResults = true;
+    // Get token
+    let token: string;
+    try {
+      const resp = await fetch(`${FUNCTIONS_URL}/scribe-token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+      });
+      if (!resp.ok) throw new Error('Token fetch failed');
+      const data = await resp.json();
+      token = data.token;
+      if (!token) throw new Error('No token');
+    } catch (e) {
+      console.error('Failed to get scribe token:', e);
+      setConnectionState('disconnected');
+      return;
+    }
 
-    const langConfig = LANGUAGES.find(l => l.code === lang);
-    recognition.lang = langConfig?.speechCode || 'en-US';
+    // Connect WebSocket
+    const ws = new WebSocket(`wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v2_realtime&token=${token}&language_code=en`);
+    wsRef.current = ws;
 
-    recognition.onresult = (event: any) => {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const text = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          const entry: TranscriptEntry = {
-            id: `${Date.now()}-${Math.random()}`,
-            speaker: activeSpeakerRef.current,
-            text: text.trim(),
-            final: true,
-          };
-          setTranscript(prev => [...prev, entry]);
-          setInterimText('');
-          // Save to DB
-          saveTurnToDb(entry);
-        } else {
-          interim = text;
+    ws.onopen = () => {
+      setConnectionState('listening');
+
+      // Set up audio capture
+      const audioContext = new AudioContext({ sampleRate: 16000 });
+      audioContextRef.current = audioContext;
+
+      const source = audioContext.createMediaStreamSource(stream);
+      const processor = audioContext.createScriptProcessor(4096, 1, 1);
+      processorRef.current = processor;
+
+      processor.onaudioprocess = (e) => {
+        if (isPausedRef.current || ws.readyState !== WebSocket.OPEN) return;
+
+        const inputData = e.inputBuffer.getChannelData(0);
+        // Convert float32 to int16
+        const int16 = new Int16Array(inputData.length);
+        for (let i = 0; i < inputData.length; i++) {
+          const s = Math.max(-1, Math.min(1, inputData[i]));
+          int16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
         }
-      }
-      if (interim) setInterimText(interim);
+
+        // Base64 encode
+        const bytes = new Uint8Array(int16.buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        const base64 = btoa(binary);
+
+        ws.send(JSON.stringify({
+          type: 'input_audio_chunk',
+          audio_event: {
+            audio_base_64: base64,
+            encoding: 'pcm_s16le',
+            sample_rate: 16000,
+          },
+        }));
+      };
+
+      source.connect(processor);
+      processor.connect(audioContext.destination);
     };
 
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => {
-      if (!isPaused && recognitionRef.current) {
-        try { recognition.start(); } catch { }
-      } else {
-        setIsListening(false);
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'partial_transcript') {
+          const text = msg.text || '';
+          if (text.trim()) {
+            setInterimText(text);
+          }
+        } else if (msg.type === 'committed_transcript') {
+          const text = msg.text || '';
+          addFinalTranscript(text);
+        }
+      } catch (e) {
+        console.error('WS message parse error:', e);
       }
     };
 
-    recognitionRef.current = recognition;
-    try {
-      recognition.start();
-      setIsListening(true);
-    } catch { }
-  }, [lang, isPaused, saveTurnToDb]);
+    ws.onerror = (e) => {
+      console.error('WS error:', e);
+    };
 
-  // Start listening on mount
+    ws.onclose = () => {
+      if (!isPausedRef.current) {
+        setConnectionState('disconnected');
+      }
+    };
+  }, [addFinalTranscript]);
+
+  const cleanupAudio = useCallback(() => {
+    processorRef.current?.disconnect();
+    processorRef.current = null;
+    audioContextRef.current?.close();
+    audioContextRef.current = null;
+    mediaStreamRef.current?.getTracks().forEach(t => t.stop());
+    mediaStreamRef.current = null;
+  }, []);
+
+  const closeWs = useCallback(() => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      // Send end of stream
+      wsRef.current.send(JSON.stringify({ type: 'flush' }));
+      wsRef.current.close();
+    }
+    wsRef.current = null;
+  }, []);
+
+  // Connect on mount
   useEffect(() => {
-    startRecognition();
+    connectScribe();
     return () => {
-      recognitionRef.current?.stop();
-      recognitionRef.current = null;
+      closeWs();
+      cleanupAudio();
     };
   }, []);
 
-  const togglePause = () => {
-    if (isPaused) {
-      setIsPaused(false);
-      startRecognition();
+  const togglePause = useCallback(() => {
+    if (isPausedRef.current) {
+      // Resume
+      isPausedRef.current = false;
+      setConnectionState('listening');
+      // If WS is closed, reconnect
+      if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+        connectScribe();
+      }
     } else {
-      setIsPaused(true);
-      recognitionRef.current?.stop();
-      recognitionRef.current = null;
-      setIsListening(false);
+      // Pause
+      isPausedRef.current = true;
+      setConnectionState('paused');
     }
-  };
+  }, [connectScribe]);
 
-  const handleEnd = () => {
-    recognitionRef.current?.stop();
-    recognitionRef.current = null;
-    setIsListening(false);
-    onEnd(transcript);
-  };
+  const handleEnd = useCallback(() => {
+    closeWs();
+    cleanupAudio();
+    setConnectionState('disconnected');
+    onEnd(transcriptRef.current);
+  }, [closeWs, cleanupAudio, onEnd]);
 
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', border: 'hsl(350 100% 65%)', text: 'hsl(350 60% 35%)' }
     : { bg: 'hsl(258 60% 95%)', border: 'hsl(258 65% 71%)', text: 'hsl(258 40% 35%)' };
+
+  const statusLabel = () => {
+    switch (connectionState) {
+      case 'connecting': return 'Connecting...';
+      case 'listening': return 'Verdikt is listening';
+      case 'paused': return 'Paused';
+      case 'disconnected': return 'Disconnected';
+      case 'mic_denied': return 'Microphone access denied';
+    }
+  };
+
+  const StatusIcon = () => {
+    if (connectionState === 'listening') {
+      return (
+        <motion.div
+          className="w-2 h-2 rounded-full bg-destructive"
+          animate={{ opacity: [1, 0.3, 1] }}
+          transition={{ duration: 1.2, repeat: Infinity }}
+        />
+      );
+    }
+    if (connectionState === 'mic_denied') return <MicOff className="w-3.5 h-3.5 text-destructive" />;
+    if (connectionState === 'disconnected') return <WifiOff className="w-3.5 h-3.5 text-muted-foreground" />;
+    if (connectionState === 'connecting') {
+      return (
+        <motion.div
+          className="w-2 h-2 rounded-full bg-muted-foreground"
+          animate={{ opacity: [0.3, 1, 0.3] }}
+          transition={{ duration: 1, repeat: Infinity }}
+        />
+      );
+    }
+    return null;
+  };
+
+  const isPaused = connectionState === 'paused';
 
   return (
     <div className="h-screen flex flex-col bg-background">
       {/* Top status bar */}
       <div className="px-4 py-3 flex items-center justify-between border-b border-border/50 bg-card/80 backdrop-blur-sm">
         <div className="flex items-center gap-2.5">
-          {isListening && (
-            <motion.div
-              className="w-2 h-2 rounded-full bg-destructive"
-              animate={{ opacity: [1, 0.3, 1] }}
-              transition={{ duration: 1.2, repeat: Infinity }}
-            />
-          )}
+          <StatusIcon />
           <span className="text-sm font-semibold text-foreground">
-            {isPaused ? 'Paused' : 'Verdikt is listening'}
+            {statusLabel()}
           </span>
         </div>
         <div className="flex items-center gap-3">
