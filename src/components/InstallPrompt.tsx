@@ -159,14 +159,14 @@ const InstallPrompt = () => {
                   <ImageGuideStep
                     number={2}
                     image={chromeStep2}
-                    instruction='Tap the "View More" button in the share sheet'
+                    instruction='Tap "View More" in the share sheet'
                     caption="It's the down arrow (⌄) at the bottom-right"
                   />
                   <ImageGuideStep
                     number={3}
                     image={chromeStep3}
                     instruction='Scroll down and tap "Add to Home Screen"'
-                    caption="It's at the bottom of the expanded list"
+                    caption="It's in the expanded actions list below"
                   />
                   <ImageGuideStep
                     number={4}
