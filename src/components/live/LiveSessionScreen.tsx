@@ -41,6 +41,17 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const [interimText, setInterimText] = useState('');
   const [connectionState, setConnectionState] = useState<ConnectionState>('idle');
   const [elapsed, setElapsed] = useState(0);
+  const [pipelineDebug, setPipelineDebug] = useState<PipelineDebugState>({
+    micPermission: 'idle',
+    recordingStarted: false,
+    backendConnected: false,
+    elevenlabsConnected: false,
+    audioChunksCaptured: 0,
+    audioDetected: false,
+    transcriptReceived: 0,
+    transcriptSaved: 0,
+    lastError: null,
+  });
   const isTimerRunningRef = useRef(false);
 
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
@@ -51,6 +62,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const audioContextRef = useRef<AudioContext | null>(null);
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const sampleRateRef = useRef(16000);
+  const audioChunkCountRef = useRef(0);
+  const transcriptCountRef = useRef(0);
+  const transcriptSavedRef = useRef(0);
+  const audioDetectedRef = useRef(false);
   const isPausedRef = useRef(false);
   const transcriptRef = useRef<TranscriptEntry[]>([]);
 
