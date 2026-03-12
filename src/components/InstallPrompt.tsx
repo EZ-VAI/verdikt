@@ -6,6 +6,10 @@ import step2Img from '@/assets/install-guide/step2-share.png';
 import step3Img from '@/assets/install-guide/step3-viewmore.jpg';
 import step4Img from '@/assets/install-guide/step4-addhome.jpg';
 import step5Img from '@/assets/install-guide/step5-confirm.jpg';
+import chromeStep1 from '@/assets/install-guide/chrome-step1.jpg';
+import chromeStep2 from '@/assets/install-guide/chrome-step2.jpg';
+import chromeStep3 from '@/assets/install-guide/chrome-step3.jpg';
+import chromeStep4 from '@/assets/install-guide/chrome-step4.jpg';
 
 const VISIT_COUNT_KEY = 'verdikt-pwa-visit-count';
 const DISMISS_COUNT_KEY = 'verdikt-pwa-dismiss-count';
