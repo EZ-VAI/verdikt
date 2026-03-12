@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.analyze-patterns]
 verify_jwt = false
+
+[functions.live-verdict]
+verify_jwt = false
