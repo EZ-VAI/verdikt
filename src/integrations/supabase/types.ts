@@ -204,6 +204,36 @@ export type Database = {
           },
         ]
       }
+      live_sessions: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          id: string
+          name_a: string
+          name_b: string
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          name_a?: string
+          name_b?: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          name_a?: string
+          name_b?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       monthly_reports: {
         Row: {
           created_at: string
@@ -331,6 +361,44 @@ export type Database = {
           slot_index?: number
         }
         Relationships: []
+      }
+      transcript_turns: {
+        Row: {
+          created_at: string
+          id: string
+          is_final: boolean
+          session_id: string
+          speaker: string
+          speaker_source: string
+          text: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_final?: boolean
+          session_id: string
+          speaker: string
+          speaker_source?: string
+          text: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_final?: boolean
+          session_id?: string
+          speaker?: string
+          speaker_source?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transcript_turns_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       usage_tracking: {
         Row: {
