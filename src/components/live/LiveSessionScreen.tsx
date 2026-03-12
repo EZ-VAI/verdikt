@@ -404,7 +404,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       </div>
 
       {/* Bottom controls */}
-      <div className="px-4 pb-4 pt-2 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+      <div className="px-4 pb-4 pt-3 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
         {/* Reminder hint */}
         <p className="text-[11px] text-muted-foreground text-center mb-2">
           Tap the person's name before they speak
