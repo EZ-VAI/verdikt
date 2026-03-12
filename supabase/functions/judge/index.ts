@@ -276,6 +276,7 @@ STRICT RULES:
       side_a_percentage: sideA,
       side_b_percentage: sideB,
       explanation: judgment.explanation,
+      reasoning: judgment.reasoning,
       advice: judgment.advice,
       category_scores: judgment.category_scores,
       status: 'judged',
