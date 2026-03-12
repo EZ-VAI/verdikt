@@ -114,21 +114,15 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     // Get token
     let token: string;
     try {
-      const resp = await fetch(`${FUNCTIONS_URL}/scribe-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-      });
-      if (!resp.ok) throw new Error('Token fetch failed');
-      const data = await resp.json();
-      token = data.token;
+      const { data, error } = await supabase.functions.invoke('scribe-token', { body: {} });
+      if (error) throw error;
+      token = data?.token;
       if (!token) throw new Error('No token');
     } catch (e) {
       console.error('Failed to get scribe token:', e);
       setConnectionState('disconnected');
       isTimerRunningRef.current = false;
+      cleanupAudio();
       return;
     }
 
