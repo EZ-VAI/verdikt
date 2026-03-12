@@ -33,7 +33,7 @@ interface LiveSessionScreenProps {
   onBack: () => void;
 }
 
-const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
