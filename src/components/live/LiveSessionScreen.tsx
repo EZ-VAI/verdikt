@@ -187,10 +187,16 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       if (error) throw error;
       token = data?.token;
       if (!token) throw new Error('No token');
-    } catch (e) {
+      setDebugPatch({ backendConnected: true });
+    } catch (e: any) {
       console.error('Failed to get scribe token:', e);
       setConnectionState('disconnected');
       isTimerRunningRef.current = false;
+      setDebugPatch({
+        backendConnected: false,
+        recordingStarted: false,
+        lastError: `Backend token fetch failed: ${e?.message ?? 'Unknown error'}`,
+      });
       cleanupAudio();
       return;
     }
