@@ -230,10 +230,20 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
       lastError: null,
     });
 
-    // Check mic permission
+    // Request mic with far-field optimized constraints
+    let micStream: MediaStream | null = null;
     try {
-      await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: false,   // OFF — preserves distant / quiet voices
+          autoGainControl: true,     // ON  — boosts faint input automatically
+          channelCount: 1,
+        },
+      });
       setDebugPatch({ micPermission: 'granted' });
+      // Release the test stream — SDK will open its own
+      micStream.getTracks().forEach(t => t.stop());
     } catch (err: any) {
       setConnectionState('mic_denied');
       isTimerRunningRef.current = false;
