@@ -23,12 +23,22 @@ type Platform = 'ios' | 'android' | 'macos_safari' | 'desktop';
 
 function detectPlatform(): Platform {
   const ua = navigator.userAgent;
+
+  // Standard iOS devices
   if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
-  // iPad desktop mode reports as Macintosh — detect via touch + Mac combo
+
+  // iPad desktop mode reports as Macintosh but is still iOS WebKit
   if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
+
+  // Some iOS Safari variants can present unusual UA strings; fallback via Apple Mobile WebKit
+  const isAppleMobileWebKit = /AppleWebKit/i.test(ua) && /Mobile/i.test(ua) && !/Android/i.test(ua);
+  if (isAppleMobileWebKit) return 'ios';
+
   if (/android/i.test(ua)) return 'android';
+
   // macOS Safari (not Chrome/Firefox/Edge on Mac)
   if (/Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|CriOS|Edg|Firefox|OPR/i.test(ua)) return 'macos_safari';
+
   return 'desktop';
 }
 
