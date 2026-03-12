@@ -279,8 +279,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
         token,
         microphone: {
           echoCancellation: true,
-          noiseSuppression: false,   // Keep distant / mumbled voices audible
-          autoGainControl: true,     // Amplify quiet speakers automatically
+          noiseSuppression: true,    // Filter ambient noise
+          autoGainControl: true,     // Boost quiet / distant speakers
           channelCount: 1,
         },
       });
