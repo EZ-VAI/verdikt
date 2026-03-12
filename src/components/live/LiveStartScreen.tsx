@@ -125,7 +125,7 @@ const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
 
       {/* CTA */}
       <motion.button
-        onClick={() => onStart(nameA || 'Person A', nameB || 'Person B')}
+        onClick={() => onStart(nameA || 'Person A', nameB || 'Person B', selectedLang)}
         className="w-full max-w-sm py-4 rounded-2xl font-bold text-lg text-primary-foreground shadow-lg transition-all active:scale-[0.98]"
         style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
         initial={{ opacity: 0, y: 20 }}
