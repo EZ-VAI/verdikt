@@ -146,7 +146,7 @@ const InstallPrompt = () => {
                 />
                 <ScreenshotStep
                   number={2}
-                  instruction='Tap the "Share" button in Safari\'s menu'
+                  instruction={"Tap the \"Share\" button in Safari's menu"}
                   screenshot={step2Img}
                   alt="Safari share button highlighted"
                 />
