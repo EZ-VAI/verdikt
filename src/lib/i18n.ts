@@ -259,6 +259,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_talk': '认真谈谈',
     'home.real_desc': '冷战中 · 异地恋 · 事后一起复盘',
     'home.opening': '正在打开...',
+    'home.live_verdikt': '现场评理',
+    'home.live_desc': '边吵边判 — 猫猫实时旁听',
     'write.title': '你的角度',
     'write.subtitle': '咋回事',
     'write.name': '你的名字',
