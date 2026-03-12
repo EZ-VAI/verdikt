@@ -227,9 +227,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     wsRef.current = null;
   }, []);
 
-  // Connect on mount
+  // Do NOT auto-connect on mount; user clicks Start
   useEffect(() => {
-    connectScribe();
     return () => {
       closeWs();
       cleanupAudio();
