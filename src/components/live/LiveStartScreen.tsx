@@ -7,6 +7,9 @@ import { useLanguage } from '@/contexts/LanguageContext';
 
 interface LiveStartScreenProps {
   onStart: (nameA: string, nameB: string, language: string) => void;
+  usageCount: number;
+  usageLimit: number;
+  isAtLimit: boolean;
 }
 
 const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
