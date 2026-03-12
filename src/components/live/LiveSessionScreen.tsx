@@ -235,18 +235,23 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     };
   }, []);
 
+  const handleStartRecording = useCallback(() => {
+    connectScribe();
+  }, [connectScribe]);
+
   const togglePause = useCallback(() => {
     if (isPausedRef.current) {
       // Resume
       isPausedRef.current = false;
+      isTimerRunningRef.current = true;
       setConnectionState('listening');
-      // If WS is closed, reconnect
       if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
         connectScribe();
       }
     } else {
       // Pause
       isPausedRef.current = true;
+      isTimerRunningRef.current = false;
       setConnectionState('paused');
     }
   }, [connectScribe]);
