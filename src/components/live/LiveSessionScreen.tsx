@@ -341,70 +341,75 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         </div>
       </div>
 
-      {/* Conversation area */}
-      <div ref={scrollRef} className={`overflow-y-auto px-4 py-1.5 space-y-1.5 ${transcript.length > 0 || interimText ? 'flex-1 min-h-0' : 'max-h-[20vh]'}`}>
-        {transcript.length === 0 && !interimText && (
-          <div className="py-2">
-            <p className="text-xs text-muted-foreground/50 text-center">
-              {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
-            </p>
-          </div>
-        )}
-
-        <AnimatePresence initial={false}>
-          {transcript.map(entry => {
-            const colors = speakerColor(entry.speaker);
-            const isA = entry.speaker === 'a';
-            return (
-              <motion.div
-                key={entry.id}
-                initial={{ opacity: 0, y: 10, x: isA ? -10 : 10 }}
-                animate={{ opacity: 1, y: 0, x: 0 }}
-                className={`flex ${isA ? 'justify-start' : 'justify-end'}`}
-              >
-                <div
-                  className="max-w-[80%] rounded-2xl px-3 py-2 border"
-                  style={{ background: colors.bg, borderColor: colors.border + '40' }}
-                >
-                  <p className="text-[10px] font-bold mb-0.5" style={{ color: colors.border }}>
-                    {isA ? nameA : nameB}
-                  </p>
-                  <p className="text-sm leading-snug" style={{ color: colors.text }}>
-                    {entry.text}
-                  </p>
-                </div>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-
-        {/* Interim text */}
-        {interimText && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.6 }}
-            className={`flex ${activeSpeaker === 'a' ? 'justify-start' : 'justify-end'}`}
-          >
-            <div
-              className="max-w-[80%] rounded-2xl px-3 py-2 border border-dashed"
-              style={{
-                background: speakerColor(activeSpeaker).bg,
-                borderColor: speakerColor(activeSpeaker).border + '30',
-              }}
-            >
-              <p className="text-[10px] font-bold mb-0.5" style={{ color: speakerColor(activeSpeaker).border }}>
-                {activeSpeaker === 'a' ? nameA : nameB}
+      {/* Middle transcript region */}
+      <div className="flex-1 min-h-0 px-3 pt-2 pb-1.5">
+        <div
+          ref={scrollRef}
+          className="h-full overflow-y-auto rounded-2xl border border-border/60 bg-card/40 px-3 py-2 space-y-2"
+        >
+          {transcript.length === 0 && !interimText && (
+            <div className="pt-1">
+              <p className="text-xs text-muted-foreground/60 text-center">
+                {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
               </p>
-              <p className="text-sm italic text-muted-foreground">{interimText}</p>
             </div>
-          </motion.div>
-        )}
+          )}
+
+          <AnimatePresence initial={false}>
+            {transcript.map(entry => {
+              const colors = speakerColor(entry.speaker);
+              const isA = entry.speaker === 'a';
+              return (
+                <motion.div
+                  key={entry.id}
+                  initial={{ opacity: 0, y: 10, x: isA ? -10 : 10 }}
+                  animate={{ opacity: 1, y: 0, x: 0 }}
+                  className={`flex ${isA ? 'justify-start' : 'justify-end'}`}
+                >
+                  <div
+                    className="max-w-[80%] rounded-2xl px-3 py-2 border"
+                    style={{ background: colors.bg, borderColor: colors.border + '40' }}
+                  >
+                    <p className="text-[10px] font-bold mb-0.5" style={{ color: colors.border }}>
+                      {isA ? nameA : nameB}
+                    </p>
+                    <p className="text-sm leading-snug" style={{ color: colors.text }}>
+                      {entry.text}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+
+          {/* Interim text */}
+          {interimText && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.6 }}
+              className={`flex ${activeSpeaker === 'a' ? 'justify-start' : 'justify-end'}`}
+            >
+              <div
+                className="max-w-[80%] rounded-2xl px-3 py-2 border border-dashed"
+                style={{
+                  background: speakerColor(activeSpeaker).bg,
+                  borderColor: speakerColor(activeSpeaker).border + '30',
+                }}
+              >
+                <p className="text-[10px] font-bold mb-0.5" style={{ color: speakerColor(activeSpeaker).border }}>
+                  {activeSpeaker === 'a' ? nameA : nameB}
+                </p>
+                <p className="text-sm italic text-muted-foreground">{interimText}</p>
+              </div>
+            </motion.div>
+          )}
+        </div>
       </div>
 
       {/* Bottom controls */}
-      <div className="px-4 pb-2 pt-1.5 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+      <div className="sticky bottom-0 shrink-0 px-4 pb-2 pt-1.5 bg-card/95 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
         <p className="text-[11px] text-muted-foreground text-center mb-1">
-           Tap the person's name before they speak
+          Tap the person's name before they speak
         </p>
 
         {/* Speaker toggle */}
