@@ -29,11 +29,12 @@ interface LiveSessionScreenProps {
   nameB: string;
   sessionId: string;
   language: string;
+  maxDurationSeconds?: number;
   onEnd: (transcript: TranscriptEntry[]) => void;
   onBack: () => void;
 }
 
-const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSeconds = 600, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
@@ -59,6 +60,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
   const transcriptSavedRef = useRef(0);
   const partialCountRef = useRef(0);
   const committedCountRef = useRef(0);
+  const handleEndRef = useRef<() => void>(() => {});
 
   const { lang } = useLanguage();
 
@@ -182,13 +184,22 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
     ));
   }, [scribe.isConnected, setDebugPatch]);
 
-  // Timer
+  // Timer + auto-end at max duration
+
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      if (isTimerRunningRef.current) setElapsed(e => e + 1);
+      if (isTimerRunningRef.current) {
+        setElapsed(e => {
+          const next = e + 1;
+          if (next >= maxDurationSeconds) {
+            handleEndRef.current();
+          }
+          return next;
+        });
+      }
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, []);
+  }, [maxDurationSeconds]);
 
   // Auto-scroll
   useEffect(() => {
@@ -309,6 +320,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
     onEnd(transcriptRef.current);
   }, [flushPendingTranscript, scribe, onEnd]);
 
+  useEffect(() => { handleEndRef.current = handleEnd; }, [handleEnd]);
+
   const togglePause = useCallback(async () => {
     if (connectionState === 'paused') {
       isTimerRunningRef.current = true;
@@ -405,7 +418,12 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
                 transition={{ duration: 1, repeat: Infinity }}
               />
             )}
-            <span className="text-sm font-mono font-bold text-foreground">{formatTime(elapsed)}</span>
+            <span className={`text-sm font-mono font-bold ${
+              elapsed >= maxDurationSeconds - 60 ? 'text-destructive' : 'text-foreground'
+            }`}>
+              {formatTime(elapsed)}
+              <span className="text-muted-foreground font-normal"> / {formatTime(maxDurationSeconds)}</span>
+            </span>
           </div>
           <button
             onClick={handleEnd}
