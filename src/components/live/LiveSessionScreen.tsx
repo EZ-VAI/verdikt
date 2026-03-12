@@ -298,7 +298,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     <div className="h-screen flex flex-col bg-background">
       {/* Top status bar */}
       <div className="px-4 py-3 flex items-center justify-between border-b border-border/50 bg-card/80 backdrop-blur-sm">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <button onClick={onBack} className="p-1.5 rounded-lg hover:bg-secondary/60 transition-colors">
+            <ArrowLeft className="w-4 h-4 text-muted-foreground" />
+          </button>
           <StatusIcon />
           <span className="text-sm font-semibold text-foreground">
             {statusLabel()}
