@@ -641,7 +641,7 @@ const JudgmentResult = () => {
                 <ScrollReveal delay={0.1}>
                   <div style={cardStyle}>
                     <p style={sectionTitle} className="mb-3">
-                      💭 {isQuick ? 'Here\'s why' : 'Why this verdict'}
+                      💭 {isQuick ? t('result.heres_why') : t('result.why_verdict')}
                     </p>
                     <p style={{
                       fontSize: '14px',
