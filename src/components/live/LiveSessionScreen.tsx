@@ -27,8 +27,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
-  const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
+  const [connectionState, setConnectionState] = useState<ConnectionState>('idle');
   const [elapsed, setElapsed] = useState(0);
+  const isTimerRunningRef = useRef(false);
 
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
   const scrollRef = useRef<HTMLDivElement>(null);
