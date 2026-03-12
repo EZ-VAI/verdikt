@@ -12,7 +12,7 @@ interface LiveStartScreenProps {
   isAtLimit: boolean;
 }
 
-const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
+const LiveStartScreen = ({ onStart, usageCount, usageLimit, isAtLimit }: LiveStartScreenProps) => {
   const [nameA, setNameA] = useState('');
   const [nameB, setNameB] = useState('');
   const { lang } = useLanguage();
