@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Share, MoreVertical, PlusSquare, X, ArrowUp, Smartphone, ChevronRight } from 'lucide-react';
+import { MoreVertical, PlusSquare, X, Smartphone, ChevronRight } from 'lucide-react';
+import step1Img from '@/assets/install-guide/step1-share.jpeg';
+import step2Img from '@/assets/install-guide/step2-menu.png';
+import step3Img from '@/assets/install-guide/step3-add-home.png';
+import step4Img from '@/assets/install-guide/step4-confirm.png';
 
 const VISIT_COUNT_KEY = 'verdikt-pwa-visit-count';
 const DISMISS_COUNT_KEY = 'verdikt-pwa-dismiss-count';
@@ -133,51 +137,30 @@ const InstallPrompt = () => {
             </div>
 
             {platform === 'ios' ? (
-              <div className="space-y-3">
-                <GuideStep
+              <div className="space-y-4">
+                <ImageGuideStep
                   number={1}
-                  visual={
-                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted/60 border border-border">
-                      <Share className="w-5 h-5 text-[#007AFF]" />
-                      <span className="text-sm font-bold text-foreground">Share</span>
-                    </div>
-                  }
-                  instruction="Tap the Share button at the bottom of Safari"
-                  hint={
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                      <ArrowUp className="w-3 h-3" /> It's the square with an arrow pointing up
-                    </span>
-                  }
+                  image={step1Img}
+                  instruction='Tap the Share button at the bottom of Safari'
+                  caption="Look for the share icon in your browser bar"
                 />
-                <GuideStep
+                <ImageGuideStep
                   number={2}
-                  visual={
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
-                      <ChevronRight className="w-5 h-5 text-foreground" />
-                      <span className="text-sm font-bold text-foreground">View More</span>
-                    </div>
-                  }
-                  instruction='Scroll to the bottom and tap "View More" to see all options'
+                  image={step2Img}
+                  instruction='Tap "Share" from the menu that appears'
+                  caption="It's at the top of the popup menu"
                 />
-                <GuideStep
+                <ImageGuideStep
                   number={3}
-                  visual={
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
-                      <PlusSquare className="w-5 h-5 text-foreground" />
-                      <span className="text-sm font-bold text-foreground">Add to Home Screen</span>
-                    </div>
-                  }
-                  instruction='Find and tap "Add to Home Screen"'
+                  image={step3Img}
+                  instruction='Scroll down and tap "Add to Home Screen"'
+                  caption="You may need to scroll to find it"
                 />
-                <GuideStep
+                <ImageGuideStep
                   number={4}
-                  visual={
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
-                      <span className="text-base">✅</span>
-                      <span className="text-sm font-bold text-primary">Add</span>
-                    </div>
-                  }
+                  image={step4Img}
                   instruction='Tap "Add" in the top-right corner — done!'
+                  caption="Verdikt will appear on your home screen"
                 />
               </div>
             ) : (
@@ -293,6 +276,38 @@ const GuideStep = ({
       </p>
       {visual}
       {hint}
+    </div>
+  </div>
+);
+
+const ImageGuideStep = ({
+  number,
+  image,
+  instruction,
+  caption,
+}: {
+  number: number;
+  image: string;
+  instruction: string;
+  caption?: string;
+}) => (
+  <div className="flex items-start gap-3">
+    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary flex items-center justify-center mt-1">
+      <span className="text-xs font-display font-extrabold text-primary-foreground">{number}</span>
+    </div>
+    <div className="flex-1">
+      <p className="text-sm font-body font-semibold text-foreground leading-snug mb-2">
+        {instruction}
+      </p>
+      <img
+        src={image}
+        alt={instruction}
+        className="w-full rounded-xl border border-border shadow-sm"
+        loading="lazy"
+      />
+      {caption && (
+        <p className="text-xs text-muted-foreground mt-1.5">{caption}</p>
+      )}
     </div>
   </div>
 );
