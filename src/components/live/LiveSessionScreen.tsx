@@ -326,12 +326,11 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const closeWs = useCallback(() => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      // Send end of stream
-      wsRef.current.send(JSON.stringify({ type: 'flush' }));
       wsRef.current.close();
     }
     wsRef.current = null;
-  }, []);
+    setDebugPatch({ elevenlabsConnected: false });
+  }, [setDebugPatch]);
 
   // Do NOT auto-connect on mount; user clicks Start
   useEffect(() => {
