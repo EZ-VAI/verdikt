@@ -137,37 +137,37 @@ const InstallPrompt = () => {
               </p>
             </div>
 
-            {platform === 'ios' ? (
+             {platform === 'ios' ? (
               <div className="space-y-4">
                 <ImageGuideStep
                   number={1}
                   image={step1Img}
-                  instruction='Tap the ••• menu at the bottom-right of Safari'
+                  instruction='Tap the ••• menu at the bottom of Safari'
                   caption="It's the three dots next to the address bar"
                 />
                 <ImageGuideStep
                   number={2}
                   image={step2Img}
-                  instruction='Tap "Share" from the menu that appears'
-                  caption="It's the first option with the share icon"
+                  instruction='Tap "Share" from the popup menu'
+                  caption="It's the first option highlighted at the top"
                 />
                 <ImageGuideStep
                   number={3}
                   image={step3Img}
-                  instruction='Tap "View More" in the share sheet'
-                  caption="Look for the down arrow at the bottom row"
+                  instruction='Tap the "View More" button in the share sheet'
+                  caption="It's the down arrow (⌄) at the bottom-right"
                 />
                 <ImageGuideStep
                   number={4}
                   image={step4Img}
                   instruction='Scroll down and tap "Add to Home Screen"'
-                  caption="It's near the bottom of the list"
+                  caption="It's at the bottom of the expanded list"
                 />
                 <ImageGuideStep
                   number={5}
                   image={step5Img}
-                  instruction='Tap "Add" in the top-right corner — done!'
-                  caption="Verdikt will appear on your home screen"
+                  instruction='Tap the blue "Add" button — done!'
+                  caption="Verdikt will appear on your home screen as an app"
                 />
               </div>
             ) : (
