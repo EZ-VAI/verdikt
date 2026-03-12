@@ -300,11 +300,16 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
     ws.onerror = (e) => {
       console.error('WS error:', e);
+      setDebugPatch({ lastError: 'WebSocket error while streaming to ElevenLabs' });
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
+      setDebugPatch({ elevenlabsConnected: false });
       if (!isPausedRef.current) {
         setConnectionState('disconnected');
+      }
+      if (!event.wasClean && !isPausedRef.current) {
+        setDebugPatch({ lastError: `WebSocket closed unexpectedly (code ${event.code})` });
       }
     };
   }, [addFinalTranscript]);
