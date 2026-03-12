@@ -98,6 +98,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const connectScribe = useCallback(async () => {
     setConnectionState('connecting');
+    isPausedRef.current = false;
+    isTimerRunningRef.current = true;
 
     // Get mic access
     let stream: MediaStream;
@@ -106,6 +108,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       mediaStreamRef.current = stream;
     } catch {
       setConnectionState('mic_denied');
+      isTimerRunningRef.current = false;
       return;
     }
 
@@ -126,6 +129,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     } catch (e) {
       console.error('Failed to get scribe token:', e);
       setConnectionState('disconnected');
+      isTimerRunningRef.current = false;
       return;
     }
 
