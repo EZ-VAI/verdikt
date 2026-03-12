@@ -868,6 +868,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_talk': '本気トーク',
     'home.real_desc': '冷戦中 · 遠距離 · 一緒に振り返る',
     'home.opening': '開いています...',
+    'home.live_verdikt': 'ライブ判定',
+    'home.live_desc': 'リアルタイムで話し合い — 猫がその場で聞いてる',
     'write.title': 'あなたの言い分',
     'write.subtitle': '何が起きたか教えてください',
     'write.name': 'あなたの名前',
