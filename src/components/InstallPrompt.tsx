@@ -280,4 +280,36 @@ const GuideStep = ({
   </div>
 );
 
+const ImageGuideStep = ({
+  number,
+  image,
+  instruction,
+  caption,
+}: {
+  number: number;
+  image: string;
+  instruction: string;
+  caption?: string;
+}) => (
+  <div className="flex items-start gap-3">
+    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary flex items-center justify-center mt-1">
+      <span className="text-xs font-display font-extrabold text-primary-foreground">{number}</span>
+    </div>
+    <div className="flex-1">
+      <p className="text-sm font-body font-semibold text-foreground leading-snug mb-2">
+        {instruction}
+      </p>
+      <img
+        src={image}
+        alt={instruction}
+        className="w-full rounded-xl border border-border shadow-sm"
+        loading="lazy"
+      />
+      {caption && (
+        <p className="text-xs text-muted-foreground mt-1.5">{caption}</p>
+      )}
+    </div>
+  </div>
+);
+
 export default InstallPrompt;
