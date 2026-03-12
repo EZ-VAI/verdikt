@@ -139,6 +139,8 @@ Keep each bullet to ONE clear sentence. No paragraphs. Address the user in secon
 2. Identifies specific pain points (concrete issues causing friction)
 3. Highlights areas of emotional dissatisfaction (feelings of being unheard, disrespected, etc.)
 
+IMPORTANT: The input may come from voice dictation — it can be messy, rambling, repetitive, full of filler words ("like", "you know", "basically"), slang, or stream-of-consciousness. Your job is to cut through the noise and extract the real issues. Treat informal speech the same as polished writing — the substance matters, not the grammar.
+
 Be neutral, empathetic, and precise. Use markdown formatting. Structure the output as:
 - **Summary**: 2-3 sentence overview of the situation
 - **Key Pain Points**: Bullet list of specific issues
