@@ -956,6 +956,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': '引き分けです。',
     'result.show_them': '見せてあげよう。',
     'result.the_take': '分析',
+    'result.heres_why': 'その理由',
+    'result.why_verdict': 'この判決の理由',
     'result.story_label': 'の話',
     'result.verdict_title': '判決',
     'result.verdict_subtitle': '私たちの見解です。',
