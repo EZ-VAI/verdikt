@@ -312,7 +312,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         setDebugPatch({ lastError: `WebSocket closed unexpectedly (code ${event.code})` });
       }
     };
-  }, [addFinalTranscript]);
+  }, [addFinalTranscript, cleanupAudio, resetPipelineDebug, setDebugPatch]);
 
   const cleanupAudio = useCallback(() => {
     processorRef.current?.disconnect();
