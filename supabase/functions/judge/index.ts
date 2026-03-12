@@ -78,8 +78,9 @@ Rules:
 Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
-3. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
-4. No category scores needed — return empty array`;
+3. Reasoning: Write 2-3 casual sentences explaining WHY you landed on that split. Be specific about what tipped the scale. Sound like a friend explaining, not a report.
+4. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
+5. No category scores needed — return empty array`;
   }
 
   return `${coreDirective}
