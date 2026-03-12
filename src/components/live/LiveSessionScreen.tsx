@@ -320,6 +320,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     onEnd(transcriptRef.current);
   }, [flushPendingTranscript, scribe, onEnd]);
 
+  useEffect(() => { handleEndRef.current = handleEnd; }, [handleEnd]);
+
   const togglePause = useCallback(async () => {
     if (connectionState === 'paused') {
       isTimerRunningRef.current = true;
