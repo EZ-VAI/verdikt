@@ -90,7 +90,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   // useScribe hook from ElevenLabs SDK
   const scribe = useScribe({
     modelId: 'scribe_v2_realtime',
-    commitStrategy: 'vad',
+    commitStrategy: CommitStrategy.VAD,
     onPartialTranscript: (data) => {
       partialCountRef.current += 1;
       setDebugPatch({ partialCount: partialCountRef.current });
