@@ -183,13 +183,24 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     ));
   }, [scribe.isConnected, setDebugPatch]);
 
-  // Timer
+  // Timer + auto-end at max duration
+  const handleEndRef = useRef(handleEnd);
+  useEffect(() => { handleEndRef.current = handleEnd; }, [handleEnd]);
+
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      if (isTimerRunningRef.current) setElapsed(e => e + 1);
+      if (isTimerRunningRef.current) {
+        setElapsed(e => {
+          const next = e + 1;
+          if (next >= maxDurationSeconds) {
+            handleEndRef.current();
+          }
+          return next;
+        });
+      }
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, []);
+  }, [maxDurationSeconds]);
 
   // Auto-scroll
   useEffect(() => {
