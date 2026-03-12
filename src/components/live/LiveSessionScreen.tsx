@@ -207,6 +207,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
     ws.onopen = () => {
       setConnectionState('listening');
+      setDebugPatch({ elevenlabsConnected: true });
 
       // Set up audio capture
       const audioContext = new AudioContext();
@@ -221,6 +222,24 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         if (isPausedRef.current || ws.readyState !== WebSocket.OPEN) return;
 
         const inputData = e.inputBuffer.getChannelData(0);
+        audioChunkCountRef.current += 1;
+
+        let sumSquares = 0;
+        for (let i = 0; i < inputData.length; i += 8) {
+          sumSquares += inputData[i] * inputData[i];
+        }
+        const rms = Math.sqrt(sumSquares / Math.max(1, Math.floor(inputData.length / 8)));
+        if (rms > 0.01) {
+          audioDetectedRef.current = true;
+        }
+
+        if (audioChunkCountRef.current % 10 === 0) {
+          setDebugPatch({
+            audioChunksCaptured: audioChunkCountRef.current,
+            audioDetected: audioDetectedRef.current,
+          });
+        }
+
         // Convert float32 to int16
         const int16 = new Int16Array(inputData.length);
         for (let i = 0; i < inputData.length; i++) {
