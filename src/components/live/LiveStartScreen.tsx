@@ -126,19 +126,51 @@ const LiveStartScreen = ({ onStart, usageCount, usageLimit, isAtLimit }: LiveSta
         <p className="text-xs text-muted-foreground/60">Best results when people speak one at a time.</p>
       </motion.div>
 
+      {/* Usage indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.32 }}
+        className="w-full max-w-sm mb-4"
+      >
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs text-muted-foreground">
+            {usageCount}/{usageLimit} sessions used this month
+          </span>
+          <span className="text-xs font-semibold text-muted-foreground">
+            {usageLimit - usageCount} left
+          </span>
+        </div>
+        <div className="mt-1 h-1.5 rounded-full bg-secondary overflow-hidden">
+          <motion.div
+            className="h-full rounded-full"
+            style={{
+              background: isAtLimit
+                ? 'hsl(var(--destructive))'
+                : 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))',
+              width: `${(usageCount / usageLimit) * 100}%`,
+            }}
+            initial={{ width: 0 }}
+            animate={{ width: `${(usageCount / usageLimit) * 100}%` }}
+            transition={{ delay: 0.4, duration: 0.5 }}
+          />
+        </div>
+      </motion.div>
+
       {/* CTA */}
       <motion.button
         onClick={() => onStart(nameA || 'Person A', nameB || 'Person B', selectedLang)}
-        className="w-full max-w-sm py-4 rounded-2xl font-bold text-lg text-primary-foreground shadow-lg transition-all active:scale-[0.98]"
+        disabled={isAtLimit}
+        className="w-full max-w-sm py-4 rounded-2xl font-bold text-lg text-primary-foreground shadow-lg transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
         style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.35, duration: 0.4 }}
-        whileTap={{ scale: 0.97 }}
+        whileTap={{ scale: isAtLimit ? 1 : 0.97 }}
       >
         <span className="flex items-center justify-center gap-2">
-          Start live session
-          <ArrowRight className="w-5 h-5" />
+          {isAtLimit ? 'Limit reached this month' : 'Start live session'}
+          {!isAtLimit && <ArrowRight className="w-5 h-5" />}
         </span>
       </motion.button>
     </div>
