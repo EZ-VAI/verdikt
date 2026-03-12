@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mic, ArrowRight, Users } from 'lucide-react';
+import { Mic, ArrowRight, ArrowLeft, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface LiveStartScreenProps {
   onStart: (nameA: string, nameB: string) => void;
