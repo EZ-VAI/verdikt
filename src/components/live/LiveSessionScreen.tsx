@@ -60,6 +60,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const transcriptSavedRef = useRef(0);
   const partialCountRef = useRef(0);
   const committedCountRef = useRef(0);
+  const handleEndRef = useRef<() => void>(() => {});
 
   const { lang } = useLanguage();
 
