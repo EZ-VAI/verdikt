@@ -303,9 +303,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     return null;
   };
 
+  const isPaused = connectionState === 'paused';
+  const isIdle = connectionState === 'idle';
+  const isRecording = connectionState === 'listening';
   const hasContent = transcript.length > 0 || !!interimText;
-
-  return (
     <div className="h-screen flex flex-col bg-background">
       {/* Top status bar */}
       <div className="px-4 py-2 flex items-center justify-between border-b border-border/50 bg-card/80 backdrop-blur-sm">
