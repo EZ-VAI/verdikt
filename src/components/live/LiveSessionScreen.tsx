@@ -304,6 +304,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   };
 
   const isPaused = connectionState === 'paused';
+  const isIdle = connectionState === 'idle';
+  const isRecording = connectionState === 'listening';
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -319,8 +321,25 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-muted-foreground">{formatTime(elapsed)}</span>
-          <button onClick={handleEnd} className="text-xs font-bold text-primary">End</button>
+          {/* More prominent timer */}
+          <div className="flex items-center gap-1.5 bg-secondary/80 px-3 py-1.5 rounded-xl">
+            {isRecording && (
+              <motion.div
+                className="w-1.5 h-1.5 rounded-full bg-destructive"
+                animate={{ opacity: [1, 0.3, 1] }}
+                transition={{ duration: 1, repeat: Infinity }}
+              />
+            )}
+            <span className="text-sm font-mono font-bold text-foreground">{formatTime(elapsed)}</span>
+          </div>
+          {/* More prominent End button */}
+          <button
+            onClick={handleEnd}
+            className="flex items-center gap-1.5 bg-destructive/10 hover:bg-destructive/20 text-destructive px-3 py-1.5 rounded-xl font-bold text-sm transition-colors"
+          >
+            <Square className="w-3 h-3 fill-current" />
+            End
+          </button>
         </div>
       </div>
 
@@ -329,7 +348,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         {transcript.length === 0 && !interimText && (
           <div className="flex-1 flex items-center justify-center h-full">
             <p className="text-sm text-muted-foreground/50 text-center">
-              Your live conversation will appear here.
+              {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
             </p>
           </div>
         )}
@@ -414,21 +433,38 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
         {/* Action buttons */}
         <div className="flex gap-2">
-          <button
-            onClick={togglePause}
-            className="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
-          >
-            {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-            {isPaused ? 'Resume' : 'Pause'}
-          </button>
-          <button
-            onClick={handleEnd}
-            disabled={transcript.length === 0}
-            className="flex-[2] py-3 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
-            style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
-          >
-            Generate Verdikt
-          </button>
+          {isIdle ? (
+            /* Start Recording button */
+            <motion.button
+              onClick={handleStartRecording}
+              className="flex-1 py-3.5 rounded-2xl font-bold text-base text-primary-foreground shadow-lg transition-all active:scale-[0.97]"
+              style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <span className="flex items-center justify-center gap-2">
+                <Mic className="w-5 h-5" />
+                Start Recording
+              </span>
+            </motion.button>
+          ) : (
+            <>
+              <button
+                onClick={togglePause}
+                className="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+              >
+                {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                {isPaused ? 'Resume' : 'Pause'}
+              </button>
+              <button
+                onClick={handleEnd}
+                disabled={transcript.length === 0}
+                className="flex-[2] py-3 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
+                style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+              >
+                Generate Verdikt
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
