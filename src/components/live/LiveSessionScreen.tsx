@@ -404,7 +404,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       {/* Bottom controls */}
       <div className="px-4 pb-2 pt-1.5 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
         <p className="text-[11px] text-muted-foreground text-center mb-1">
-          Tap the person's name before they speak
+           Tap the person's name before they speak
+        </p>
 
         {/* Speaker toggle */}
         <div className="flex gap-2 mb-1.5">
