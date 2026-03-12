@@ -209,6 +209,7 @@ const InstallPrompt = () => {
                   />
                 </div>
               )
+            ) : (
               <div className="space-y-3">
                 <GuideStep
                   number={1}
