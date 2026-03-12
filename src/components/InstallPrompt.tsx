@@ -28,6 +28,12 @@ function detectPlatform(): Platform {
   return 'desktop';
 }
 
+function detectIOSBrowser(): 'chrome' | 'safari' {
+  const ua = navigator.userAgent;
+  if (/CriOS/i.test(ua)) return 'chrome';
+  return 'safari';
+}
+
 const InstallPrompt = () => {
   const [show, setShow] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
