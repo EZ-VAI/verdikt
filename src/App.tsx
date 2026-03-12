@@ -18,6 +18,7 @@ import Premium from "./pages/Premium";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
+import LiveVerdikt from "./pages/LiveVerdikt";
 import InstallPrompt from "./components/InstallPrompt";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/live" element={<LiveVerdikt />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
