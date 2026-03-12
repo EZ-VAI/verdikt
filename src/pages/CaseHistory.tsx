@@ -64,25 +64,9 @@ const CaseHistory = () => {
       setIsPremium(premium);
       setLoading(false);
 
-      // Fetch pattern analysis
-      if (judgedCases.length >= 1) {
-        setPatternLoading(true);
-        try {
-          const { data: patternResult, error } = await supabase.functions.invoke('analyze-patterns', {
-            body: { userId: user.id, lang },
-          });
-          
-          if (!error && patternResult) {
-            setPatternData(patternResult.patterns);
-            setPatternVerdictCount(patternResult.verdictCount || judgedCases.length);
-            setPatternNeedsMore(patternResult.needsMore || 0);
-          }
-        } catch (e) {
-          console.error('Failed to fetch patterns:', e);
-        } finally {
-          setPatternLoading(false);
-        }
-      }
+      // Set verdict count for pattern card teaser
+      setPatternVerdictCount(judgedCases.length);
+      setPatternNeedsMore(Math.max(0, 5 - judgedCases.length));
     };
     load();
   }, [user, authLoading, lang]);
