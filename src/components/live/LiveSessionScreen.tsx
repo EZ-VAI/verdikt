@@ -13,6 +13,20 @@ export interface TranscriptEntry {
 
 type ConnectionState = 'idle' | 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
 
+type MicPermissionState = 'idle' | 'granted' | 'denied';
+
+interface PipelineDebugState {
+  micPermission: MicPermissionState;
+  recordingStarted: boolean;
+  backendConnected: boolean;
+  elevenlabsConnected: boolean;
+  audioChunksCaptured: number;
+  audioDetected: boolean;
+  transcriptReceived: number;
+  transcriptSaved: number;
+  lastError: string | null;
+}
+
 interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
