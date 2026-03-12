@@ -21,8 +21,6 @@ interface LiveSessionScreenProps {
   onBack: () => void;
 }
 
-const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-
 const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
@@ -38,6 +36,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const sampleRateRef = useRef(16000);
   const isPausedRef = useRef(false);
   const transcriptRef = useRef<TranscriptEntry[]>([]);
 
@@ -115,21 +114,15 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     // Get token
     let token: string;
     try {
-      const resp = await fetch(`${FUNCTIONS_URL}/scribe-token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-      });
-      if (!resp.ok) throw new Error('Token fetch failed');
-      const data = await resp.json();
-      token = data.token;
+      const { data, error } = await supabase.functions.invoke('scribe-token', { body: {} });
+      if (error) throw error;
+      token = data?.token;
       if (!token) throw new Error('No token');
     } catch (e) {
       console.error('Failed to get scribe token:', e);
       setConnectionState('disconnected');
       isTimerRunningRef.current = false;
+      cleanupAudio();
       return;
     }
 
@@ -141,8 +134,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       setConnectionState('listening');
 
       // Set up audio capture
-      const audioContext = new AudioContext({ sampleRate: 16000 });
+      const audioContext = new AudioContext();
       audioContextRef.current = audioContext;
+      sampleRateRef.current = audioContext.sampleRate;
 
       const source = audioContext.createMediaStreamSource(stream);
       const processor = audioContext.createScriptProcessor(4096, 1, 1);
@@ -172,7 +166,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           audio_event: {
             audio_base_64: base64,
             encoding: 'pcm_s16le',
-            sample_rate: 16000,
+            sample_rate: sampleRateRef.current,
           },
         }));
       };
@@ -192,6 +186,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         } else if (msg.type === 'committed_transcript') {
           const text = msg.text || '';
           addFinalTranscript(text);
+        } else if (msg.type === 'error') {
+          console.error('Scribe realtime error:', msg);
+          setConnectionState('disconnected');
+          isTimerRunningRef.current = false;
         }
       } catch (e) {
         console.error('WS message parse error:', e);
