@@ -271,6 +271,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const handleEnd = useCallback(async () => {
     isTimerRunningRef.current = false;
+    await flushPendingTranscript();
 
     try {
       scribe.disconnect();
@@ -280,22 +281,36 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
     setConnectionState('disconnected');
     onEnd(transcriptRef.current);
-  }, [scribe, onEnd]);
+  }, [flushPendingTranscript, scribe, onEnd]);
 
-  const togglePause = useCallback(() => {
+  const togglePause = useCallback(async () => {
     if (connectionState === 'paused') {
       isTimerRunningRef.current = true;
       setConnectionState('listening');
       // Re-connect if needed
       if (!scribe.isConnected) {
-        handleStartRecording();
+        await handleStartRecording();
       }
-    } else {
-      isTimerRunningRef.current = false;
-      setConnectionState('paused');
-      try { scribe.disconnect(); } catch {}
+      return;
     }
-  }, [connectionState, scribe, handleStartRecording]);
+
+    isTimerRunningRef.current = false;
+    await flushPendingTranscript();
+    setConnectionState('paused');
+    try {
+      scribe.disconnect();
+    } catch {}
+  }, [connectionState, flushPendingTranscript, scribe, handleStartRecording]);
+
+  const handleSpeakerSwitch = useCallback(async (speaker: 'a' | 'b') => {
+    if (speaker === activeSpeakerRef.current) return;
+
+    if (connectionState === 'listening' && interimTextRef.current.trim()) {
+      await flushPendingTranscript();
+    }
+
+    setActiveSpeaker(speaker);
+  }, [connectionState, flushPendingTranscript]);
 
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', border: 'hsl(350 100% 65%)', text: 'hsl(350 60% 35%)' }
