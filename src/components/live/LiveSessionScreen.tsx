@@ -29,11 +29,12 @@ interface LiveSessionScreenProps {
   nameB: string;
   sessionId: string;
   language: string;
+  maxDurationSeconds?: number;
   onEnd: (transcript: TranscriptEntry[]) => void;
   onBack: () => void;
 }
 
-const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSeconds = 600, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
