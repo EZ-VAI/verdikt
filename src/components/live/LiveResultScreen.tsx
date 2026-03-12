@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Home } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface ResultSection {
   title: string;
