@@ -94,6 +94,28 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
 
+  const setDebugPatch = useCallback((patch: Partial<PipelineDebugState>) => {
+    setPipelineDebug(prev => ({ ...prev, ...patch }));
+  }, []);
+
+  const resetPipelineDebug = useCallback(() => {
+    audioChunkCountRef.current = 0;
+    transcriptCountRef.current = 0;
+    transcriptSavedRef.current = 0;
+    audioDetectedRef.current = false;
+    setPipelineDebug({
+      micPermission: 'idle',
+      recordingStarted: false,
+      backendConnected: false,
+      elevenlabsConnected: false,
+      audioChunksCaptured: 0,
+      audioDetected: false,
+      transcriptReceived: 0,
+      transcriptSaved: 0,
+      lastError: null,
+    });
+  }, []);
+
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
     const sec = s % 60;
