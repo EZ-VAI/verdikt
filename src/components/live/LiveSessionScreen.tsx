@@ -142,7 +142,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     return true;
   }, [sessionId, setDebugPatch]);
 
-  const addFinalTranscript = useCallback((text: string) => {
+  const addFinalTranscript = useCallback(async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     const entry: TranscriptEntry = {
@@ -153,7 +153,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     };
     setTranscript(prev => [...prev, entry]);
     setInterimText('');
-    saveTurnToDb(entry);
+    await saveTurnToDb(entry);
   }, [saveTurnToDb]);
 
   const connectScribe = useCallback(async () => {
