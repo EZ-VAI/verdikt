@@ -344,9 +344,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       </div>
 
       {/* Conversation area */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2">
         {transcript.length === 0 && !interimText && (
-          <div className="flex-1 flex items-center justify-center h-full">
+          <div className="flex items-center justify-center py-8">
             <p className="text-sm text-muted-foreground/50 text-center">
               {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
             </p>
@@ -404,7 +404,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       </div>
 
       {/* Bottom controls */}
-      <div className="px-4 pb-4 pt-2 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+      <div className="px-4 pb-4 pt-3 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
         {/* Reminder hint */}
         <p className="text-[11px] text-muted-foreground text-center mb-2">
           Tap the person's name before they speak
