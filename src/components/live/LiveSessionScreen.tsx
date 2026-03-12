@@ -361,12 +361,24 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     }
   }, [connectScribe]);
 
-  const handleEnd = useCallback(() => {
+  const handleEnd = useCallback(async () => {
+    isTimerRunningRef.current = false;
+
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      try {
+        wsRef.current.send(JSON.stringify({ type: 'flush' }));
+        await new Promise(resolve => setTimeout(resolve, 700));
+      } catch (e: any) {
+        setDebugPatch({ lastError: `Flush failed: ${e?.message ?? 'Unknown error'}` });
+      }
+    }
+
     closeWs();
     cleanupAudio();
     setConnectionState('disconnected');
+    setDebugPatch({ recordingStarted: false });
     onEnd(transcriptRef.current);
-  }, [closeWs, cleanupAudio, onEnd]);
+  }, [closeWs, cleanupAudio, onEnd, setDebugPatch]);
 
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', border: 'hsl(350 100% 65%)', text: 'hsl(350 60% 35%)' }
