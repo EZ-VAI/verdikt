@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MoreVertical, PlusSquare, X, Smartphone, ChevronRight } from 'lucide-react';
-import step1Img from '@/assets/install-guide/step1-share.jpeg';
-import step2Img from '@/assets/install-guide/step2-menu.png';
-import step3Img from '@/assets/install-guide/step3-add-home.png';
-import step4Img from '@/assets/install-guide/step4-confirm.png';
+import step1Img from '@/assets/install-guide/step1-menu.png';
+import step2Img from '@/assets/install-guide/step2-share.png';
+import step3Img from '@/assets/install-guide/step3-viewmore.jpg';
+import step4Img from '@/assets/install-guide/step4-addhome.jpg';
+import step5Img from '@/assets/install-guide/step5-confirm.jpg';
 
 const VISIT_COUNT_KEY = 'verdikt-pwa-visit-count';
 const DISMISS_COUNT_KEY = 'verdikt-pwa-dismiss-count';
@@ -109,7 +110,7 @@ const InstallPrompt = () => {
         >
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleDismiss} />
           <motion.div
-            className="relative w-full max-w-sm mx-4 mb-6 p-6 rounded-2xl bg-card border border-border overflow-hidden"
+            className="relative w-full max-w-sm mx-4 mb-6 p-6 rounded-2xl bg-card border border-border overflow-y-auto max-h-[85vh]"
             style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.2)' }}
             initial={{ y: 200, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -141,24 +142,30 @@ const InstallPrompt = () => {
                 <ImageGuideStep
                   number={1}
                   image={step1Img}
-                  instruction='Tap the Share button at the bottom of Safari'
-                  caption="Look for the share icon in your browser bar"
+                  instruction='Tap the ••• menu at the bottom-right of Safari'
+                  caption="It's the three dots next to the address bar"
                 />
                 <ImageGuideStep
                   number={2}
                   image={step2Img}
                   instruction='Tap "Share" from the menu that appears'
-                  caption="It's at the top of the popup menu"
+                  caption="It's the first option with the share icon"
                 />
                 <ImageGuideStep
                   number={3}
                   image={step3Img}
-                  instruction='Scroll down and tap "Add to Home Screen"'
-                  caption="You may need to scroll to find it"
+                  instruction='Tap "View More" in the share sheet'
+                  caption="Look for the down arrow at the bottom row"
                 />
                 <ImageGuideStep
                   number={4}
                   image={step4Img}
+                  instruction='Scroll down and tap "Add to Home Screen"'
+                  caption="It's near the bottom of the list"
+                />
+                <ImageGuideStep
+                  number={5}
+                  image={step5Img}
                   instruction='Tap "Add" in the top-right corner — done!'
                   caption="Verdikt will appear on your home screen"
                 />
