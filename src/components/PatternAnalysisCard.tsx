@@ -51,7 +51,7 @@ const PatternAnalysisCard = ({
     }
   };
 
-  // Teaser state - not enough verdicts
+  // Not enough verdicts
   if (needsMore > 0) {
     const progress = ((5 - needsMore) / 5) * 100;
     return (
@@ -79,6 +79,61 @@ const PatternAnalysisCard = ({
         <p className="text-xs text-muted-foreground mt-2">
           {verdictCount}/5
         </p>
+      </motion.div>
+    );
+  }
+
+  // Ready but not yet revealed - show CTA button
+  if (!patterns && !loading) {
+    return (
+      <motion.div
+        className="relative overflow-hidden rounded-3xl p-5 mb-6 cursor-pointer active:scale-[0.98] transition-transform"
+        style={{
+          background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary-glow) / 0.08))',
+          border: '1px solid hsl(var(--border))',
+        }}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        onClick={onReveal}
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-display font-bold text-foreground mb-1">
+              {lang === 'zh' ? '你们的吵架套路' : 'Your Pattern'}
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              {lang === 'zh' ? '点击查看 AI 分析你们的争吵模式' : 'Tap to reveal your argument patterns'}
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0">
+            <span className="text-lg">🔍</span>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground mt-3">
+          {lang === 'zh' ? `基于${verdictCount}次裁决` : `Based on ${verdictCount} verdicts`}
+        </p>
+      </motion.div>
+    );
+  }
+
+  // Loading state
+  if (loading) {
+    return (
+      <motion.div
+        className="relative overflow-hidden rounded-3xl p-5 mb-6"
+        style={{
+          background: 'linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--primary-glow) / 0.1))',
+          border: '1px solid hsl(var(--border))',
+        }}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <div className="flex items-center justify-center gap-2 py-4">
+          <Loader2 className="w-5 h-5 animate-spin text-primary" />
+          <span className="text-sm text-muted-foreground font-body">
+            {lang === 'zh' ? '正在分析你们的模式...' : 'Analyzing your patterns...'}
+          </span>
+        </div>
       </motion.div>
     );
   }
