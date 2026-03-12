@@ -21,8 +21,6 @@ interface LiveSessionScreenProps {
   onBack: () => void;
 }
 
-const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-
 const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
@@ -38,6 +36,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const sampleRateRef = useRef(16000);
   const isPausedRef = useRef(false);
   const transcriptRef = useRef<TranscriptEntry[]>([]);
 
