@@ -134,8 +134,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       setConnectionState('listening');
 
       // Set up audio capture
-      const audioContext = new AudioContext({ sampleRate: 16000 });
+      const audioContext = new AudioContext();
       audioContextRef.current = audioContext;
+      sampleRateRef.current = audioContext.sampleRate;
 
       const source = audioContext.createMediaStreamSource(stream);
       const processor = audioContext.createScriptProcessor(4096, 1, 1);
@@ -165,7 +166,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           audio_event: {
             audio_base_64: base64,
             encoding: 'pcm_s16le',
-            sample_rate: 16000,
+            sample_rate: sampleRateRef.current,
           },
         }));
       };
