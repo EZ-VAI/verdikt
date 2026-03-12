@@ -24,6 +24,8 @@ type Platform = 'ios' | 'android' | 'desktop';
 function detectPlatform(): Platform {
   const ua = navigator.userAgent;
   if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+  // iPad desktop mode reports as Macintosh — detect via touch + Mac combo
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'ios';
   if (/android/i.test(ua)) return 'android';
   return 'desktop';
 }
