@@ -17,15 +17,17 @@ const LiveVerdikt = () => {
   const [step, setStep] = useState<Step>('start');
   const [nameA, setNameA] = useState('Person A');
   const [nameB, setNameB] = useState('Person B');
+  const [sessionLang, setSessionLang] = useState('en');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [result, setResult] = useState<LiveVerdictResult | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const handleStart = async (a: string, b: string) => {
+  const handleStart = async (a: string, b: string, language: string) => {
     setNameA(a);
     setNameB(b);
+    setSessionLang(language);
 
     // Create live_sessions row
     const { data, error } = await supabase
@@ -131,6 +133,7 @@ const LiveVerdikt = () => {
     setSessionId(null);
     setNameA('Person A');
     setNameB('Person B');
+    setSessionLang('en');
   };
 
   return (
@@ -144,7 +147,7 @@ const LiveVerdikt = () => {
         )}
         {step === 'session' && sessionId && (
           <motion.div key="session" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-screen">
-            <LiveSessionScreen nameA={nameA} nameB={nameB} sessionId={sessionId} onEnd={handleSessionEnd} onBack={() => setStep('start')} />
+            <LiveSessionScreen nameA={nameA} nameB={nameB} sessionId={sessionId} language={sessionLang} onEnd={handleSessionEnd} onBack={() => setStep('start')} />
           </motion.div>
         )}
         {step === 'review' && (

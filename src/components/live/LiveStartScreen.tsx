@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mic, ArrowRight, ArrowLeft, Users } from 'lucide-react';
+import { Mic, ArrowRight, ArrowLeft, Users, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { LANGUAGES, Lang } from '@/lib/i18n';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface LiveStartScreenProps {
-  onStart: (nameA: string, nameB: string) => void;
+  onStart: (nameA: string, nameB: string, language: string) => void;
 }
 
 const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
   const [nameA, setNameA] = useState('');
   const [nameB, setNameB] = useState('');
+  const { lang } = useLanguage();
+  const [selectedLang, setSelectedLang] = useState<string>(lang);
   const navigate = useNavigate();
 
   return (
@@ -77,6 +81,37 @@ const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
         </div>
       </motion.div>
 
+      {/* Language selection */}
+      <motion.div
+        className="w-full max-w-sm mb-4"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.25, duration: 0.5 }}
+      >
+        <div className="rounded-2xl p-4 bg-card shadow-sm border border-border/50">
+          <div className="flex items-center gap-2 mb-2.5">
+            <Globe className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-semibold text-muted-foreground">What language will you speak?</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {LANGUAGES.map(l => (
+              <button
+                key={l.code}
+                onClick={() => setSelectedLang(l.code)}
+                className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all ${
+                  selectedLang === l.code
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-secondary/60 text-muted-foreground hover:bg-secondary'
+                }`}
+              >
+                <span className="mr-1">{l.flag}</span>
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+
       {/* Helper text */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -90,7 +125,7 @@ const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
 
       {/* CTA */}
       <motion.button
-        onClick={() => onStart(nameA || 'Person A', nameB || 'Person B')}
+        onClick={() => onStart(nameA || 'Person A', nameB || 'Person B', selectedLang)}
         className="w-full max-w-sm py-4 rounded-2xl font-bold text-lg text-primary-foreground shadow-lg transition-all active:scale-[0.98]"
         style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
         initial={{ opacity: 0, y: 20 }}
