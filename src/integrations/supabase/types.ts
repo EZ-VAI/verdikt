@@ -57,6 +57,7 @@ export type Database = {
           judge_id: string | null
           mode: string
           other_half_perspective: string | null
+          reasoning: string | null
           share_token: string
           side_a_avatar: number | null
           side_a_name: string | null
@@ -88,6 +89,7 @@ export type Database = {
           judge_id?: string | null
           mode?: string
           other_half_perspective?: string | null
+          reasoning?: string | null
           share_token?: string
           side_a_avatar?: number | null
           side_a_name?: string | null
@@ -119,6 +121,7 @@ export type Database = {
           judge_id?: string | null
           mode?: string
           other_half_perspective?: string | null
+          reasoning?: string | null
           share_token?: string
           side_a_avatar?: number | null
           side_a_name?: string | null

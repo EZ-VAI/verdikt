@@ -78,8 +78,9 @@ Rules:
 Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
-3. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
-4. No category scores needed — return empty array`;
+3. Reasoning: Write 2-3 casual sentences explaining WHY you landed on that split. Be specific about what tipped the scale. Sound like a friend explaining, not a report.
+4. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
+5. No category scores needed — return empty array`;
   }
 
   return `${coreDirective}
@@ -93,8 +94,9 @@ Rules for ALL text output:
 Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.
-3. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
-4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).`;
+3. Reasoning: Write 7-8 casual sentences explaining WHY you made this verdict. Walk through your thought process like a friend breaking it down. Be specific — reference what each person said or did. Sound warm and real, not clinical.
+4. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
+5. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).`;
 }
 
 serve(async (req) => {
@@ -231,6 +233,7 @@ STRICT RULES:
               side_a_percentage: { type: "number", description: "How RIGHT side A is (0-100). Higher = more right." },
               side_b_percentage: { type: "number", description: "How RIGHT side B is (0-100). Higher = more right." },
               explanation: { type: "string", description: "Exactly 3 short sentences separated by newlines, each max 15 words" },
+              reasoning: { type: "string", description: "Casual explanation of why this verdict was reached" },
               advice: { type: "string", description: "Exactly 1 casual sentence, max 20 words" },
               category_scores: {
                 type: "array",
@@ -247,7 +250,7 @@ STRICT RULES:
                 description: "3-5 categorical argument breakdowns (empty for quick mode)"
               },
             },
-            required: ["side_a_percentage", "side_b_percentage", "explanation", "advice", "category_scores"],
+            required: ["side_a_percentage", "side_b_percentage", "explanation", "reasoning", "advice", "category_scores"],
             additionalProperties: false,
           }
         }
@@ -273,6 +276,7 @@ STRICT RULES:
       side_a_percentage: sideA,
       side_b_percentage: sideB,
       explanation: judgment.explanation,
+      reasoning: judgment.reasoning,
       advice: judgment.advice,
       category_scores: judgment.category_scores,
       status: 'judged',
