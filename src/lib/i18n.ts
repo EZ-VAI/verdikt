@@ -354,6 +354,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': '平局了',
     'result.show_them': '拿去怼TA',
     'result.the_take': '重点来了',
+    'result.heres_why': '判的理由',
+    'result.why_verdict': '为什么这么判',
     'result.story_label': '的故事',
     'result.verdict_title': '裁决',
     'result.verdict_subtitle': '本咪觉得吧...',
