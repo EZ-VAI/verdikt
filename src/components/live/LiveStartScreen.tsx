@@ -12,6 +12,8 @@ interface LiveStartScreenProps {
 const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
   const [nameA, setNameA] = useState('');
   const [nameB, setNameB] = useState('');
+  const { lang } = useLanguage();
+  const [selectedLang, setSelectedLang] = useState<string>(lang);
   const navigate = useNavigate();
 
   return (
