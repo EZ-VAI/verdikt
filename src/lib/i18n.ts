@@ -682,6 +682,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_talk': 'Discussion Sérieuse',
     'home.real_desc': 'Silence radio · longue distance · réfléchir ensemble',
     'home.opening': 'Ouverture...',
+    'home.live_verdikt': 'Verdikt en Direct',
+    'home.live_desc': 'Parlez-en en direct — le chat écoute en temps réel',
     'write.title': 'Votre Version',
     'write.subtitle': "Dites-nous ce qui s'est passé",
     'write.name': 'Votre nom',
