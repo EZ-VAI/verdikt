@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Home } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface ResultSection {
   title: string;
@@ -53,6 +54,7 @@ const TagChip = ({ label, variant }: { label: string; variant: 'fact' | 'assumpt
 };
 
 const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenProps) => {
+  const navigate = useNavigate();
   const cardStyle = 'rounded-2xl p-5 bg-card shadow-sm border border-border/30 mb-4';
   const titleStyle = 'text-base font-bold text-foreground mb-3';
 
@@ -68,11 +70,13 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
       {/* Header */}
       <div className="px-4 py-4 border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="flex items-center justify-between max-w-lg mx-auto">
-          <button onClick={onRestart} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground">
-            <ArrowLeft className="w-4 h-4" /> Back
+          <button onClick={() => navigate('/')} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground">
+            <ArrowLeft className="w-4 h-4" /> Home
           </button>
           <h2 className="text-base font-bold text-foreground">Live Verdikt</h2>
-          <div className="w-12" />
+          <button onClick={onRestart} className="flex items-center gap-1 text-sm font-semibold text-primary">
+            <RotateCcw className="w-3.5 h-3.5" /> New
+          </button>
         </div>
       </div>
 

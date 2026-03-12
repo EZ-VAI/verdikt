@@ -144,7 +144,7 @@ const LiveVerdikt = () => {
         )}
         {step === 'session' && sessionId && (
           <motion.div key="session" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-screen">
-            <LiveSessionScreen nameA={nameA} nameB={nameB} sessionId={sessionId} onEnd={handleSessionEnd} />
+            <LiveSessionScreen nameA={nameA} nameB={nameB} sessionId={sessionId} onEnd={handleSessionEnd} onBack={() => setStep('start')} />
           </motion.div>
         )}
         {step === 'review' && (

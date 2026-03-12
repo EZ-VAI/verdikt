@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pause, Play, Mic, MicOff, WifiOff } from 'lucide-react';
+import { Pause, Play, Mic, MicOff, WifiOff, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -18,11 +18,12 @@ interface LiveSessionScreenProps {
   nameB: string;
   sessionId: string;
   onEnd: (transcript: TranscriptEntry[]) => void;
+  onBack: () => void;
 }
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
-const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
@@ -297,7 +298,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
     <div className="h-screen flex flex-col bg-background">
       {/* Top status bar */}
       <div className="px-4 py-3 flex items-center justify-between border-b border-border/50 bg-card/80 backdrop-blur-sm">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <button onClick={onBack} className="p-1.5 rounded-lg hover:bg-secondary/60 transition-colors">
+            <ArrowLeft className="w-4 h-4 text-muted-foreground" />
+          </button>
           <StatusIcon />
           <span className="text-sm font-semibold text-foreground">
             {statusLabel()}
