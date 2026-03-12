@@ -137,51 +137,30 @@ const InstallPrompt = () => {
             </div>
 
             {platform === 'ios' ? (
-              <div className="space-y-3">
-                <GuideStep
+              <div className="space-y-4">
+                <ScreenshotStep
                   number={1}
-                  visual={
-                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted/60 border border-border">
-                      <Share className="w-5 h-5 text-[#007AFF]" />
-                      <span className="text-sm font-bold text-foreground">Share</span>
-                    </div>
-                  }
-                  instruction="Tap the Share button at the bottom of Safari"
-                  hint={
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                      <ArrowUp className="w-3 h-3" /> It's the square with an arrow pointing up
-                    </span>
-                  }
+                  instruction='Tap the "Install App" button on the home screen'
+                  screenshot={step1Img}
+                  alt="Verdikt home screen showing Install App button"
                 />
-                <GuideStep
+                <ScreenshotStep
                   number={2}
-                  visual={
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
-                      <ChevronRight className="w-5 h-5 text-foreground" />
-                      <span className="text-sm font-bold text-foreground">View More</span>
-                    </div>
-                  }
-                  instruction='Scroll to the bottom and tap "View More" to see all options'
+                  instruction='Tap the "Share" button in Safari\'s menu'
+                  screenshot={step2Img}
+                  alt="Safari share button highlighted"
                 />
-                <GuideStep
+                <ScreenshotStep
                   number={3}
-                  visual={
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
-                      <PlusSquare className="w-5 h-5 text-foreground" />
-                      <span className="text-sm font-bold text-foreground">Add to Home Screen</span>
-                    </div>
-                  }
-                  instruction='Find and tap "Add to Home Screen"'
+                  instruction='Scroll down and tap "Add to Home Screen"'
+                  screenshot={step3Img}
+                  alt="Share sheet showing Add to Home Screen option"
                 />
-                <GuideStep
+                <ScreenshotStep
                   number={4}
-                  visual={
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
-                      <span className="text-base">✅</span>
-                      <span className="text-sm font-bold text-primary">Add</span>
-                    </div>
-                  }
                   instruction='Tap "Add" in the top-right corner — done!'
+                  screenshot={step4Img}
+                  alt="Add to Home Screen confirmation dialog"
                 />
               </div>
             ) : (
