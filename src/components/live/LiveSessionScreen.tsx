@@ -23,7 +23,7 @@ interface LiveSessionScreenProps {
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
-const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
