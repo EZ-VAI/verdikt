@@ -772,6 +772,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': 'Égalité.',
     'result.show_them': 'Montrez-leur.',
     'result.the_take': "L'Analyse",
+    'result.heres_why': 'Voilà pourquoi',
+    'result.why_verdict': 'Pourquoi ce verdict',
     'result.story_label': ' — son histoire',
     'result.verdict_title': 'Verdict',
     'result.verdict_subtitle': 'Voici ce que nous pensons.',
