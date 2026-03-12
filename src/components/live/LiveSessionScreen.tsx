@@ -53,10 +53,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
 
-  // Timer
+  // Timer - only runs when listening
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      if (!isPausedRef.current) setElapsed(e => e + 1);
+      if (isTimerRunningRef.current) setElapsed(e => e + 1);
     }, 1000);
     return () => clearInterval(timerRef.current);
   }, []);
