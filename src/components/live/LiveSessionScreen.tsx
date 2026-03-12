@@ -41,6 +41,12 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
 
   const { lang } = useLanguage();
 
+  // Map app language to ElevenLabs language codes
+  const scribeLanguageCode: Record<string, string> = {
+    en: 'en', zh: 'zh', es: 'es', fr: 'fr',
+    ja: 'ja', ko: 'ko', de: 'de', pt: 'pt',
+  };
+
   // Keep refs in sync
   useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
@@ -122,7 +128,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
     }
 
     // Connect WebSocket
-    const ws = new WebSocket(`wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v2_realtime&token=${token}&language_code=en`);
+    const ws = new WebSocket(`wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v2_realtime&token=${token}&language_code=${scribeLanguageCode[lang] || 'en'}`);
     wsRef.current = ws;
 
     ws.onopen = () => {
