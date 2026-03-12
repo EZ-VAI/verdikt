@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Pause, Play, Mic } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LANGUAGES } from '@/lib/i18n';
+import { supabase } from '@/integrations/supabase/client';
 
 export interface TranscriptEntry {
   id: string;
@@ -14,10 +15,11 @@ export interface TranscriptEntry {
 interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
+  sessionId: string;
   onEnd: (transcript: TranscriptEntry[]) => void;
 }
 
-const LiveSessionScreen = ({ nameA, nameB, onEnd }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
@@ -54,6 +56,16 @@ const LiveSessionScreen = ({ nameA, nameB, onEnd }: LiveSessionScreenProps) => {
     return `${m}:${sec.toString().padStart(2, '0')}`;
   };
 
+  const saveTurnToDb = useCallback(async (entry: TranscriptEntry) => {
+    await supabase.from('transcript_turns').insert({
+      session_id: sessionId,
+      speaker: entry.speaker,
+      speaker_source: 'manual',
+      text: entry.text,
+      is_final: entry.final,
+    });
+  }, [sessionId]);
+
   const startRecognition = useCallback(async () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return;
@@ -83,6 +95,8 @@ const LiveSessionScreen = ({ nameA, nameB, onEnd }: LiveSessionScreenProps) => {
           };
           setTranscript(prev => [...prev, entry]);
           setInterimText('');
+          // Save to DB
+          saveTurnToDb(entry);
         } else {
           interim = text;
         }
@@ -92,7 +106,6 @@ const LiveSessionScreen = ({ nameA, nameB, onEnd }: LiveSessionScreenProps) => {
 
     recognition.onerror = () => setIsListening(false);
     recognition.onend = () => {
-      // Auto-restart if not paused
       if (!isPaused && recognitionRef.current) {
         try { recognition.start(); } catch { }
       } else {
@@ -105,7 +118,7 @@ const LiveSessionScreen = ({ nameA, nameB, onEnd }: LiveSessionScreenProps) => {
       recognition.start();
       setIsListening(true);
     } catch { }
-  }, [lang, isPaused]);
+  }, [lang, isPaused, saveTurnToDb]);
 
   // Start listening on mount
   useEffect(() => {

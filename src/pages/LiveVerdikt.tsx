@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 import LiveStartScreen from '@/components/live/LiveStartScreen';
 import LiveSessionScreen, { type TranscriptEntry } from '@/components/live/LiveSessionScreen';
 import TranscriptReviewScreen from '@/components/live/TranscriptReviewScreen';
@@ -16,27 +17,70 @@ const LiveVerdikt = () => {
   const [step, setStep] = useState<Step>('start');
   const [nameA, setNameA] = useState('Person A');
   const [nameB, setNameB] = useState('Person B');
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [result, setResult] = useState<LiveVerdictResult | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const handleStart = (a: string, b: string) => {
+  const handleStart = async (a: string, b: string) => {
     setNameA(a);
     setNameB(b);
+
+    // Create live_sessions row
+    const { data, error } = await supabase
+      .from('live_sessions')
+      .insert({ name_a: a, name_b: b, status: 'active' })
+      .select('id')
+      .single();
+
+    if (error || !data) {
+      toast({ title: 'Failed to start session', variant: 'destructive' });
+      return;
+    }
+
+    setSessionId(data.id);
     setStep('session');
   };
 
-  const handleSessionEnd = (entries: TranscriptEntry[]) => {
+  const handleSessionEnd = async (entries: TranscriptEntry[]) => {
     setTranscript(entries);
+
+    // Mark session as ended
+    if (sessionId) {
+      await supabase
+        .from('live_sessions')
+        .update({ status: 'review', ended_at: new Date().toISOString() })
+        .eq('id', sessionId);
+    }
+
     setStep('review');
   };
 
   const handleGenerate = async () => {
     setStep('loading');
 
-    // Build transcript text
-    const transcriptText = transcript
+    // Fetch transcript turns from DB
+    let turns = transcript;
+    if (sessionId) {
+      const { data } = await supabase
+        .from('transcript_turns')
+        .select('*')
+        .eq('session_id', sessionId)
+        .eq('is_final', true)
+        .order('created_at', { ascending: true });
+
+      if (data && data.length > 0) {
+        turns = data.map(t => ({
+          id: t.id,
+          speaker: t.speaker as 'a' | 'b',
+          text: t.text,
+          final: t.is_final,
+        }));
+      }
+    }
+
+    const transcriptText = turns
       .map(e => `[${e.speaker === 'a' ? nameA : nameB}]: ${e.text}`)
       .join('\n');
 
@@ -64,6 +108,15 @@ const LiveVerdikt = () => {
 
       const data = await resp.json();
       setResult(data);
+
+      // Mark session as completed
+      if (sessionId) {
+        await supabase
+          .from('live_sessions')
+          .update({ status: 'completed' })
+          .eq('id', sessionId);
+      }
+
       setStep('result');
     } catch {
       toast({ title: 'Something went wrong generating the verdikt.', variant: 'destructive' });
@@ -75,6 +128,7 @@ const LiveVerdikt = () => {
     setStep('start');
     setTranscript([]);
     setResult(null);
+    setSessionId(null);
     setNameA('Person A');
     setNameB('Person B');
   };
@@ -88,9 +142,9 @@ const LiveVerdikt = () => {
             <LiveStartScreen onStart={handleStart} />
           </motion.div>
         )}
-        {step === 'session' && (
+        {step === 'session' && sessionId && (
           <motion.div key="session" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-screen">
-            <LiveSessionScreen nameA={nameA} nameB={nameB} onEnd={handleSessionEnd} />
+            <LiveSessionScreen nameA={nameA} nameB={nameB} sessionId={sessionId} onEnd={handleSessionEnd} />
           </motion.div>
         )}
         {step === 'review' && (
@@ -99,6 +153,7 @@ const LiveVerdikt = () => {
               transcript={transcript}
               nameA={nameA}
               nameB={nameB}
+              sessionId={sessionId}
               onGenerate={handleGenerate}
               onBack={() => setStep('session')}
             />
