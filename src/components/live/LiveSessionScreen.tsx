@@ -186,6 +186,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         } else if (msg.type === 'committed_transcript') {
           const text = msg.text || '';
           addFinalTranscript(text);
+        } else if (msg.type === 'error') {
+          console.error('Scribe realtime error:', msg);
+          setConnectionState('disconnected');
+          isTimerRunningRef.current = false;
         }
       } catch (e) {
         console.error('WS message parse error:', e);
