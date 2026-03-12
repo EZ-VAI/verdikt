@@ -122,7 +122,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
     }
 
     // Connect WebSocket
-    const ws = new WebSocket(`wss://api.elevenlabs.io/v1/speech-to-text/ws?model_id=scribe_v2_realtime&token=${token}&language_code=en`);
+    const ws = new WebSocket(`wss://api.elevenlabs.io/v1/speech-to-text/realtime?model_id=scribe_v2_realtime&token=${token}&language_code=en`);
     wsRef.current = ws;
 
     ws.onopen = () => {
