@@ -162,7 +162,36 @@ const InstallPrompt = () => {
               </p>
             </div>
 
-             {platform === 'ios' ? (
+             {isInAppBrowser() ? (
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary flex items-center justify-center mt-1">
+                    <span className="text-xs font-display font-extrabold text-primary-foreground">!</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-body font-semibold text-foreground leading-snug mb-2">
+                      You're in an in-app browser — open in your real browser first
+                    </p>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Apps like Instagram, Facebook, and TikTok use a built-in browser that can't install PWAs. Tap below to open in Safari or Chrome.
+                    </p>
+                    <button
+                      onClick={() => openInSystemBrowser()}
+                      className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-display font-bold text-sm text-primary-foreground"
+                      style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      Open in browser
+                    </button>
+                  </div>
+                </div>
+                <div className="border-t border-border pt-3">
+                  <p className="text-xs text-muted-foreground text-center">
+                    Then follow the install steps in your browser
+                  </p>
+                </div>
+              </div>
+            ) : platform === 'ios' ? (
               detectIOSBrowser() === 'chrome' ? (
                 <div className="space-y-4">
                   <ImageGuideStep
