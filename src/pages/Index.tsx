@@ -16,6 +16,7 @@ import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
+import liveVerdiktIcon from '@/assets/live-verdikt-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
@@ -256,6 +257,30 @@ const Index = () => {
               </p>
               <p className="text-sm mt-0.5 text-muted-foreground">
                 {t('home.real_desc')}
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Live Verdikt */}
+          <motion.button
+            onClick={() => navigate('/live')}
+            disabled={loading !== null}
+            className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
+            style={cardStyle}
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' }}
+            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
+          >
+            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+              <img src={liveVerdiktIcon} alt={t('home.live_verdikt')} className="w-full h-full object-cover" />
+            </div>
+            <div className="flex-1">
+              <p className="font-bold text-xl text-foreground">
+                {t('home.live_verdikt')}
+              </p>
+              <p className="text-sm mt-0.5 text-muted-foreground">
+                {t('home.live_desc')}
               </p>
             </div>
           </motion.button>
