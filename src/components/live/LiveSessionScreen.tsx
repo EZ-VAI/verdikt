@@ -123,14 +123,24 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   };
 
   const saveTurnToDb = useCallback(async (entry: TranscriptEntry) => {
-    await supabase.from('transcript_turns').insert({
+    const { error } = await supabase.from('transcript_turns').insert({
       session_id: sessionId,
       speaker: entry.speaker,
       speaker_source: 'manual',
       text: entry.text,
       is_final: entry.final,
     });
-  }, [sessionId]);
+
+    if (error) {
+      setDebugPatch({ lastError: `Transcript save failed: ${error.message}` });
+      console.error('Failed to save transcript turn:', error);
+      return false;
+    }
+
+    transcriptSavedRef.current += 1;
+    setDebugPatch({ transcriptSaved: transcriptSavedRef.current });
+    return true;
+  }, [sessionId, setDebugPatch]);
 
   const addFinalTranscript = useCallback((text: string) => {
     const trimmed = text.trim();
