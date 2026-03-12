@@ -10,9 +10,17 @@ interface LiveStartScreenProps {
 const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
   const [nameA, setNameA] = useState('');
   const [nameB, setNameB] = useState('');
+  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-5 py-10">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-5 py-10 relative">
+      {/* Back button */}
+      <button
+        onClick={() => navigate('/')}
+        className="absolute top-5 left-5 p-2 rounded-xl bg-secondary/60 hover:bg-secondary transition-colors"
+      >
+        <ArrowLeft className="w-5 h-5 text-foreground" />
+      </button>
       {/* Hero */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
