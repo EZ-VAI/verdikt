@@ -418,7 +418,12 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
                 transition={{ duration: 1, repeat: Infinity }}
               />
             )}
-            <span className="text-sm font-mono font-bold text-foreground">{formatTime(elapsed)}</span>
+            <span className={`text-sm font-mono font-bold ${
+              elapsed >= maxDurationSeconds - 60 ? 'text-destructive' : 'text-foreground'
+            }`}>
+              {formatTime(elapsed)}
+              <span className="text-muted-foreground font-normal"> / {formatTime(maxDurationSeconds)}</span>
+            </span>
           </div>
           <button
             onClick={handleEnd}
