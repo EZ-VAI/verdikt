@@ -223,7 +223,7 @@ const InstallPrompt = () => {
                       <span className="text-sm font-bold text-foreground">Share</span>
                     </div>
                   }
-                  instruction='Click the Share button (⬆) in Safari\'s toolbar'
+                  instruction={"Click the Share button (⬆) in Safari's toolbar"}
                 />
                 <GuideStep
                   number={2}
