@@ -482,3 +482,4 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 };
 
 export default LiveSessionScreen;
+
