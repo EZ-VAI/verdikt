@@ -1324,6 +1324,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.you_tied': 'Unentschieden.',
     'result.show_them': 'Zeig es ihnen.',
     'result.the_take': 'Die Analyse',
+    'result.heres_why': 'Darum',
+    'result.why_verdict': 'Warum dieses Urteil',
     'result.story_label': 's Geschichte',
     'result.verdict_title': 'Urteil',
     'result.verdict_subtitle': 'Das denken wir.',
