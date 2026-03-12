@@ -94,8 +94,9 @@ Rules for ALL text output:
 Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.
-3. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
-4. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).`;
+3. Reasoning: Write 7-8 casual sentences explaining WHY you made this verdict. Walk through your thought process like a friend breaking it down. Be specific — reference what each person said or did. Sound warm and real, not clinical.
+4. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
+5. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).`;
 }
 
 serve(async (req) => {
