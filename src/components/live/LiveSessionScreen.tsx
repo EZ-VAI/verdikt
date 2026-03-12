@@ -175,9 +175,11 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
         if (msg.type === 'partial_transcript') {
           const text = msg.text || '';
           if (text.trim()) {
-              setInterimText(text);
-            }
+            setInterimText(text);
           }
+        } else if (msg.type === 'committed_transcript') {
+          const text = msg.text || '';
+          addFinalTranscript(text);
         }
       } catch (e) {
         console.error('WS message parse error:', e);
