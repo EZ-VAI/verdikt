@@ -269,6 +269,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const statusLabel = () => {
     switch (connectionState) {
+      case 'idle': return 'Ready to start';
       case 'connecting': return 'Connecting...';
       case 'listening': return 'Verdikt is listening';
       case 'paused': return 'Paused';
