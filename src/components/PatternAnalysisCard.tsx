@@ -17,6 +17,8 @@ interface PatternAnalysisCardProps {
   needsMore: number;
   isPremium: boolean;
   userId: string;
+  loading?: boolean;
+  onReveal?: () => void;
   onRefresh?: (data: PatternData) => void;
 }
 
@@ -26,6 +28,8 @@ const PatternAnalysisCard = ({
   needsMore,
   isPremium,
   userId,
+  loading = false,
+  onReveal,
   onRefresh,
 }: PatternAnalysisCardProps) => {
   const { t, lang } = useLanguage();
