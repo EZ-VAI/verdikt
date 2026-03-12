@@ -17,6 +17,7 @@ const LiveVerdikt = () => {
   const [step, setStep] = useState<Step>('start');
   const [nameA, setNameA] = useState('Person A');
   const [nameB, setNameB] = useState('Person B');
+  const [sessionLang, setSessionLang] = useState('en');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [result, setResult] = useState<LiveVerdictResult | null>(null);
