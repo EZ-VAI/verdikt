@@ -193,6 +193,19 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
 
+  // Safety flush: commit pending interim text periodically while recording
+  useEffect(() => {
+    if (connectionState !== 'listening') return;
+
+    const interval = setInterval(() => {
+      if (interimTextRef.current.trim()) {
+        void flushPendingTranscript();
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [connectionState, flushPendingTranscript]);
+
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
     const sec = s % 60;
