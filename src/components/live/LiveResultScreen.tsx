@@ -54,6 +54,7 @@ const TagChip = ({ label, variant }: { label: string; variant: 'fact' | 'assumpt
 };
 
 const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenProps) => {
+  const navigate = useNavigate();
   const cardStyle = 'rounded-2xl p-5 bg-card shadow-sm border border-border/30 mb-4';
   const titleStyle = 'text-base font-bold text-foreground mb-3';
 
