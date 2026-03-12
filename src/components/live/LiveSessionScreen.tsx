@@ -532,6 +532,38 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           Tap the person's name before they speak
         </p>
 
+        <div className="mb-2 rounded-xl border border-border/60 bg-secondary/40 px-3 py-2">
+          <p className="text-[11px] font-semibold text-foreground mb-1">Live STT Debug</p>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+            <span className="text-muted-foreground">Mic permission</span>
+            <span className="text-foreground">{pipelineDebug.micPermission}</span>
+
+            <span className="text-muted-foreground">Recording started</span>
+            <span className="text-foreground">{pipelineDebug.recordingStarted ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">Backend connected</span>
+            <span className="text-foreground">{pipelineDebug.backendConnected ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">ElevenLabs connected</span>
+            <span className="text-foreground">{pipelineDebug.elevenlabsConnected ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">Audio chunks</span>
+            <span className="text-foreground">{pipelineDebug.audioChunksCaptured}</span>
+
+            <span className="text-muted-foreground">Audio detected</span>
+            <span className="text-foreground">{pipelineDebug.audioDetected ? 'yes' : 'no'}</span>
+
+            <span className="text-muted-foreground">Transcripts received</span>
+            <span className="text-foreground">{pipelineDebug.transcriptReceived}</span>
+
+            <span className="text-muted-foreground">Transcripts saved</span>
+            <span className="text-foreground">{pipelineDebug.transcriptSaved}</span>
+          </div>
+          {pipelineDebug.lastError && (
+            <p className="mt-1 text-[11px] text-destructive break-words">{pipelineDebug.lastError}</p>
+          )}
+        </div>
+
         {/* Speaker toggle */}
         <div className="flex gap-2 mb-1.5">
           {(['a', 'b'] as const).map(s => {
