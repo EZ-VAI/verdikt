@@ -340,14 +340,16 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         </div>
       </div>
 
-      {/* Middle transcript region */}
-      <div className="flex-1 min-h-0 px-3 pt-2 pb-1.5">
+      {/* Middle transcript region — conditional layout */}
+      <div className={hasContent ? 'flex-1 min-h-0 px-3 pt-2 pb-1.5' : 'px-3 pt-3 pb-2'}>
         <div
           ref={scrollRef}
-          className="h-full overflow-y-auto rounded-2xl border border-border/60 bg-card/40 px-3 py-2 space-y-2"
+          className={`overflow-y-auto rounded-2xl border border-border/60 bg-card/40 px-3 py-2 space-y-2 ${
+            hasContent ? 'h-full' : 'h-[clamp(220px,35vh,320px)]'
+          }`}
         >
           {transcript.length === 0 && !interimText && (
-            <div className="pt-1">
+            <div className="h-full flex items-center justify-center">
               <p className="text-xs text-muted-foreground/60 text-center">
                 {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
               </p>
@@ -404,6 +406,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           )}
         </div>
       </div>
+
+      {/* Spacer pushes controls down in empty state */}
+      {!hasContent && <div className="flex-1" />}
 
       {/* Bottom controls */}
       <div className="sticky bottom-0 shrink-0 px-4 pb-2 pt-1.5 bg-card/95 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
