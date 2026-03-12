@@ -346,7 +346,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       {/* Conversation area */}
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2">
         {transcript.length === 0 && !interimText && (
-          <div className="flex-1 flex items-center justify-center h-full">
+          <div className="flex items-center justify-center py-8">
             <p className="text-sm text-muted-foreground/50 text-center">
               {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
             </p>
