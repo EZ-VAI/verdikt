@@ -341,11 +341,11 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         </div>
       </div>
 
-      {/* Conversation area - compact, doesn't greedily fill space when empty */}
-      <div ref={scrollRef} className={`overflow-y-auto px-4 py-2 space-y-2 ${transcript.length > 0 || interimText ? 'flex-1 min-h-0' : ''}`}>
+      {/* Conversation area */}
+      <div ref={scrollRef} className={`overflow-y-auto px-4 py-1.5 space-y-1.5 ${transcript.length > 0 || interimText ? 'flex-1 min-h-0' : 'max-h-[20vh]'}`}>
         {transcript.length === 0 && !interimText && (
-          <div className="py-4">
-            <p className="text-sm text-muted-foreground/50 text-center">
+          <div className="py-2">
+            <p className="text-xs text-muted-foreground/50 text-center">
               {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
             </p>
           </div>
@@ -363,13 +363,13 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
                 className={`flex ${isA ? 'justify-start' : 'justify-end'}`}
               >
                 <div
-                  className="max-w-[80%] rounded-2xl px-4 py-2.5 border"
+                  className="max-w-[80%] rounded-2xl px-3 py-2 border"
                   style={{ background: colors.bg, borderColor: colors.border + '40' }}
                 >
                   <p className="text-[10px] font-bold mb-0.5" style={{ color: colors.border }}>
                     {isA ? nameA : nameB}
                   </p>
-                  <p className="text-sm leading-relaxed" style={{ color: colors.text }}>
+                  <p className="text-sm leading-snug" style={{ color: colors.text }}>
                     {entry.text}
                   </p>
                 </div>
@@ -386,7 +386,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
             className={`flex ${activeSpeaker === 'a' ? 'justify-start' : 'justify-end'}`}
           >
             <div
-              className="max-w-[80%] rounded-2xl px-4 py-2.5 border border-dashed"
+              className="max-w-[80%] rounded-2xl px-3 py-2 border border-dashed"
               style={{
                 background: speakerColor(activeSpeaker).bg,
                 borderColor: speakerColor(activeSpeaker).border + '30',
@@ -400,9 +400,6 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           </motion.div>
         )}
       </div>
-
-      {/* Spacer only when transcript is empty - pushes controls toward middle */}
-      {transcript.length === 0 && !interimText && <div className="flex-1" />}
 
       {/* Bottom controls */}
       <div className="px-4 pb-3 pt-2 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
