@@ -197,7 +197,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         recordingStarted: false,
         lastError: `Backend token fetch failed: ${e?.message ?? 'Unknown error'}`,
       });
-      cleanupAudio();
+      mediaStreamRef.current?.getTracks().forEach(t => t.stop());
+      mediaStreamRef.current = null;
       return;
     }
 
