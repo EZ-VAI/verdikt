@@ -168,9 +168,15 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
-    } catch {
+      setDebugPatch({ micPermission: 'granted' });
+    } catch (err: any) {
       setConnectionState('mic_denied');
       isTimerRunningRef.current = false;
+      setDebugPatch({
+        micPermission: 'denied',
+        recordingStarted: false,
+        lastError: `Mic permission denied: ${err?.message ?? 'Unknown error'}`,
+      });
       return;
     }
 
