@@ -213,6 +213,44 @@ const InstallPrompt = () => {
                   />
                 </div>
               )
+            ) : platform === 'macos_safari' ? (
+              <div className="space-y-3">
+                <GuideStep
+                  number={1}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <Share2 className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">Share</span>
+                    </div>
+                  }
+                  instruction='Click the Share button (⬆) in Safari\'s toolbar'
+                />
+                <GuideStep
+                  number={2}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/60 border border-border">
+                      <PlusSquare className="w-5 h-5 text-foreground" />
+                      <span className="text-sm font-bold text-foreground">Add to Dock</span>
+                    </div>
+                  }
+                  instruction='Click "Add to Dock" from the dropdown'
+                  hint={
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                      <ChevronRight className="w-3 h-3" /> Requires macOS Sonoma (14) or later
+                    </span>
+                  }
+                />
+                <GuideStep
+                  number={3}
+                  visual={
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                      <span className="text-base">✅</span>
+                      <span className="text-sm font-bold text-primary">Add</span>
+                    </div>
+                  }
+                  instruction="Click Add to confirm — that's it!"
+                />
+              </div>
             ) : (
               <div className="space-y-3">
                 <GuideStep
@@ -223,7 +261,7 @@ const InstallPrompt = () => {
                       <span className="text-sm font-bold text-foreground">⋮ Menu</span>
                     </div>
                   }
-                  instruction="Tap the 3-dot menu in your browser's top-right corner"
+                  instruction="Click the 3-dot menu in your browser's top-right corner"
                 />
                 <GuideStep
                   number={2}
@@ -248,7 +286,7 @@ const InstallPrompt = () => {
                       <span className="text-sm font-bold text-primary">Install</span>
                     </div>
                   }
-                  instruction="Tap Install to confirm — that's it!"
+                  instruction="Click Install to confirm — that's it!"
                 />
               </div>
             )}
