@@ -21,6 +21,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_talk': 'Real Talk',
     'home.real_desc': 'For deeper relationship issues and hard conversations',
     'home.opening': 'Opening...',
+    'home.live_verdikt': 'Live Verdikt',
+    'home.live_desc': 'Talk it out live — the cat listens in real time',
     'write.title': 'Your Side',
     'write.subtitle': 'Tell us what happened',
     'write.name': 'Your name',
