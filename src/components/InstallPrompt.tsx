@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MoreVertical, PlusSquare, X, Smartphone, ChevronRight } from 'lucide-react';
-import step1Img from '@/assets/install-guide/step1-share.jpeg';
-import step2Img from '@/assets/install-guide/step2-menu.png';
-import step3Img from '@/assets/install-guide/step3-add-home.png';
-import step4Img from '@/assets/install-guide/step4-confirm.png';
+import step1Img from '@/assets/install-guide/step1-menu.png';
+import step2Img from '@/assets/install-guide/step2-share.png';
+import step3Img from '@/assets/install-guide/step3-viewmore.jpg';
+import step4Img from '@/assets/install-guide/step4-addhome.jpg';
+import step5Img from '@/assets/install-guide/step5-confirm.jpg';
 
 const VISIT_COUNT_KEY = 'verdikt-pwa-visit-count';
 const DISMISS_COUNT_KEY = 'verdikt-pwa-dismiss-count';
