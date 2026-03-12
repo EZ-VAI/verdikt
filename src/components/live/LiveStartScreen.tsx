@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mic, ArrowRight, ArrowLeft, Users } from 'lucide-react';
+import { Mic, ArrowRight, ArrowLeft, Users, Globe } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { LANGUAGES, Lang } from '@/lib/i18n';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface LiveStartScreenProps {
-  onStart: (nameA: string, nameB: string) => void;
+  onStart: (nameA: string, nameB: string, language: string) => void;
 }
 
 const LiveStartScreen = ({ onStart }: LiveStartScreenProps) => {
