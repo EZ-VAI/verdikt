@@ -249,7 +249,7 @@ STRICT RULES:
                 description: "3-5 categorical argument breakdowns (empty for quick mode)"
               },
             },
-            required: ["side_a_percentage", "side_b_percentage", "explanation", "advice", "category_scores"],
+            required: ["side_a_percentage", "side_b_percentage", "explanation", "reasoning", "advice", "category_scores"],
             additionalProperties: false,
           }
         }
