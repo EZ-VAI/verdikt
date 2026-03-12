@@ -28,6 +28,7 @@ interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
   sessionId: string;
+  language: string;
   onEnd: (transcript: TranscriptEntry[]) => void;
   onBack: () => void;
 }
