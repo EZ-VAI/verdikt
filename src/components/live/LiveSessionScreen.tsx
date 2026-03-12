@@ -402,13 +402,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       </div>
 
       {/* Bottom controls */}
-      <div className="px-4 pb-3 pt-2 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
-        <p className="text-[11px] text-muted-foreground text-center mb-1.5">
+      <div className="px-4 pb-2 pt-1.5 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+        <p className="text-[11px] text-muted-foreground text-center mb-1">
           Tap the person's name before they speak
         </p>
-
-        {/* Speaker toggle */}
-        <div className="flex gap-2 mb-2">
           {(['a', 'b'] as const).map(s => {
             const isActive = activeSpeaker === s;
             const colors = speakerColor(s);
