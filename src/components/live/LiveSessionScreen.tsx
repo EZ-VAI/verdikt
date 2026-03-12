@@ -497,32 +497,6 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
           Tap the person's name before they speak
         </p>
 
-        {/* Debug panel */}
-        <div className="mb-2 rounded-xl border border-border/60 bg-secondary/40 px-3 py-2">
-          <p className="text-[11px] font-semibold text-foreground mb-1">Live STT Debug</p>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-            <span className="text-muted-foreground">Mic permission</span>
-            <span className="text-foreground">{pipelineDebug.micPermission}</span>
-
-            <span className="text-muted-foreground">Backend token</span>
-            <span className="text-foreground">{pipelineDebug.backendConnected ? 'yes' : 'no'}</span>
-
-            <span className="text-muted-foreground">Scribe connected</span>
-            <span className="text-foreground">{pipelineDebug.scribeConnected ? 'yes' : 'no'}</span>
-
-            <span className="text-muted-foreground">Partials received</span>
-            <span className="text-foreground">{pipelineDebug.partialCount}</span>
-
-            <span className="text-muted-foreground">Committed received</span>
-            <span className="text-foreground">{pipelineDebug.committedCount}</span>
-
-            <span className="text-muted-foreground">Transcripts saved</span>
-            <span className="text-foreground">{pipelineDebug.transcriptSaved}</span>
-          </div>
-          {pipelineDebug.lastError && (
-            <p className="mt-1 text-[11px] text-destructive break-words">{pipelineDebug.lastError}</p>
-          )}
-        </div>
 
         {/* Speaker toggle */}
         <div className="flex gap-2 mb-1.5">
