@@ -64,25 +64,9 @@ const CaseHistory = () => {
       setIsPremium(premium);
       setLoading(false);
 
-      // Fetch pattern analysis
-      if (judgedCases.length >= 1) {
-        setPatternLoading(true);
-        try {
-          const { data: patternResult, error } = await supabase.functions.invoke('analyze-patterns', {
-            body: { userId: user.id, lang },
-          });
-          
-          if (!error && patternResult) {
-            setPatternData(patternResult.patterns);
-            setPatternVerdictCount(patternResult.verdictCount || judgedCases.length);
-            setPatternNeedsMore(patternResult.needsMore || 0);
-          }
-        } catch (e) {
-          console.error('Failed to fetch patterns:', e);
-        } finally {
-          setPatternLoading(false);
-        }
-      }
+      // Set verdict count for pattern card teaser
+      setPatternVerdictCount(judgedCases.length);
+      setPatternNeedsMore(Math.max(0, 5 - judgedCases.length));
     };
     load();
   }, [user, authLoading, lang]);
@@ -179,14 +163,32 @@ const CaseHistory = () => {
           </motion.div>
         ) : (
           <div className="space-y-5">
-            {/* Pattern Analysis Card - always show (teaser if <5 verdicts) */}
-            {!patternLoading && user && (
+            {/* Pattern Analysis Card */}
+            {user && (
               <PatternAnalysisCard
                 patterns={patternData}
                 verdictCount={patternVerdictCount}
                 needsMore={patternNeedsMore}
                 isPremium={isPremium}
                 userId={user.id}
+                loading={patternLoading}
+                onReveal={async () => {
+                  setPatternLoading(true);
+                  try {
+                    const { data: patternResult, error } = await supabase.functions.invoke('analyze-patterns', {
+                      body: { userId: user.id, lang },
+                    });
+                    if (!error && patternResult) {
+                      setPatternData(patternResult.patterns);
+                      setPatternVerdictCount(patternResult.verdictCount || cases.length);
+                      setPatternNeedsMore(patternResult.needsMore || 0);
+                    }
+                  } catch (e) {
+                    console.error('Failed to fetch patterns:', e);
+                  } finally {
+                    setPatternLoading(false);
+                  }
+                }}
                 onRefresh={(newPatterns) => setPatternData(newPatterns)}
               />
             )}
