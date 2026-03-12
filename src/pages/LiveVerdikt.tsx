@@ -17,7 +17,7 @@ const LiveVerdikt = () => {
   const [nameA, setNameA] = useState('Person A');
   const [nameB, setNameB] = useState('Person B');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
-  const [result, setResult] = useState<LiveVerdiktResult | null>(null);
+  const [result, setResult] = useState<LiveVerdictResult | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
 
