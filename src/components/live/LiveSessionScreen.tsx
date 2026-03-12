@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pause, Play, Mic, MicOff, WifiOff, ArrowLeft } from 'lucide-react';
+import { Pause, Play, Mic, MicOff, WifiOff, ArrowLeft, Square } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -11,7 +11,7 @@ export interface TranscriptEntry {
   final: boolean;
 }
 
-type ConnectionState = 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
+type ConnectionState = 'idle' | 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
 
 interface LiveSessionScreenProps {
   nameA: string;
@@ -27,8 +27,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
-  const [connectionState, setConnectionState] = useState<ConnectionState>('connecting');
+  const [connectionState, setConnectionState] = useState<ConnectionState>('idle');
   const [elapsed, setElapsed] = useState(0);
+  const isTimerRunningRef = useRef(false);
 
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -52,10 +53,10 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   useEffect(() => { activeSpeakerRef.current = activeSpeaker; }, [activeSpeaker]);
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
 
-  // Timer
+  // Timer - only runs when listening
   useEffect(() => {
     timerRef.current = setInterval(() => {
-      if (!isPausedRef.current) setElapsed(e => e + 1);
+      if (isTimerRunningRef.current) setElapsed(e => e + 1);
     }, 1000);
     return () => clearInterval(timerRef.current);
   }, []);
@@ -97,6 +98,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const connectScribe = useCallback(async () => {
     setConnectionState('connecting');
+    isPausedRef.current = false;
+    isTimerRunningRef.current = true;
 
     // Get mic access
     let stream: MediaStream;
@@ -105,6 +108,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       mediaStreamRef.current = stream;
     } catch {
       setConnectionState('mic_denied');
+      isTimerRunningRef.current = false;
       return;
     }
 
@@ -125,6 +129,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     } catch (e) {
       console.error('Failed to get scribe token:', e);
       setConnectionState('disconnected');
+      isTimerRunningRef.current = false;
       return;
     }
 
@@ -222,27 +227,31 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
     wsRef.current = null;
   }, []);
 
-  // Connect on mount
+  // Do NOT auto-connect on mount; user clicks Start
   useEffect(() => {
-    connectScribe();
     return () => {
       closeWs();
       cleanupAudio();
     };
   }, []);
 
+  const handleStartRecording = useCallback(() => {
+    connectScribe();
+  }, [connectScribe]);
+
   const togglePause = useCallback(() => {
     if (isPausedRef.current) {
       // Resume
       isPausedRef.current = false;
+      isTimerRunningRef.current = true;
       setConnectionState('listening');
-      // If WS is closed, reconnect
       if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
         connectScribe();
       }
     } else {
       // Pause
       isPausedRef.current = true;
+      isTimerRunningRef.current = false;
       setConnectionState('paused');
     }
   }, [connectScribe]);
@@ -260,6 +269,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
   const statusLabel = () => {
     switch (connectionState) {
+      case 'idle': return 'Ready to start';
       case 'connecting': return 'Connecting...';
       case 'listening': return 'Verdikt is listening';
       case 'paused': return 'Paused';
@@ -269,6 +279,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   };
 
   const StatusIcon = () => {
+    if (connectionState === 'idle') return <Mic className="w-3.5 h-3.5 text-muted-foreground" />;
     if (connectionState === 'listening') {
       return (
         <motion.div
@@ -293,6 +304,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   };
 
   const isPaused = connectionState === 'paused';
+  const isIdle = connectionState === 'idle';
+  const isRecording = connectionState === 'listening';
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -308,8 +321,25 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono text-muted-foreground">{formatTime(elapsed)}</span>
-          <button onClick={handleEnd} className="text-xs font-bold text-primary">End</button>
+          {/* More prominent timer */}
+          <div className="flex items-center gap-1.5 bg-secondary/80 px-3 py-1.5 rounded-xl">
+            {isRecording && (
+              <motion.div
+                className="w-1.5 h-1.5 rounded-full bg-destructive"
+                animate={{ opacity: [1, 0.3, 1] }}
+                transition={{ duration: 1, repeat: Infinity }}
+              />
+            )}
+            <span className="text-sm font-mono font-bold text-foreground">{formatTime(elapsed)}</span>
+          </div>
+          {/* More prominent End button */}
+          <button
+            onClick={handleEnd}
+            className="flex items-center gap-1.5 bg-destructive/10 hover:bg-destructive/20 text-destructive px-3 py-1.5 rounded-xl font-bold text-sm transition-colors"
+          >
+            <Square className="w-3 h-3 fill-current" />
+            End
+          </button>
         </div>
       </div>
 
@@ -318,7 +348,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         {transcript.length === 0 && !interimText && (
           <div className="flex-1 flex items-center justify-center h-full">
             <p className="text-sm text-muted-foreground/50 text-center">
-              Your live conversation will appear here.
+              {isIdle ? 'Tap Start Recording below to begin.' : 'Your live conversation will appear here.'}
             </p>
           </div>
         )}
@@ -403,21 +433,38 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
 
         {/* Action buttons */}
         <div className="flex gap-2">
-          <button
-            onClick={togglePause}
-            className="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
-          >
-            {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-            {isPaused ? 'Resume' : 'Pause'}
-          </button>
-          <button
-            onClick={handleEnd}
-            disabled={transcript.length === 0}
-            className="flex-[2] py-3 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
-            style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
-          >
-            Generate Verdikt
-          </button>
+          {isIdle ? (
+            /* Start Recording button */
+            <motion.button
+              onClick={handleStartRecording}
+              className="flex-1 py-3.5 rounded-2xl font-bold text-base text-primary-foreground shadow-lg transition-all active:scale-[0.97]"
+              style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <span className="flex items-center justify-center gap-2">
+                <Mic className="w-5 h-5" />
+                Start Recording
+              </span>
+            </motion.button>
+          ) : (
+            <>
+              <button
+                onClick={togglePause}
+                className="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+              >
+                {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                {isPaused ? 'Resume' : 'Pause'}
+              </button>
+              <button
+                onClick={handleEnd}
+                disabled={transcript.length === 0}
+                className="flex-[2] py-3 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
+                style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+              >
+                Generate Verdikt
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
