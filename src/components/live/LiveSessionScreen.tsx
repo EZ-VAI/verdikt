@@ -279,6 +279,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
   };
 
   const StatusIcon = () => {
+    if (connectionState === 'idle') return <Mic className="w-3.5 h-3.5 text-muted-foreground" />;
     if (connectionState === 'listening') {
       return (
         <motion.div
