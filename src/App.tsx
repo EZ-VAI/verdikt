@@ -44,6 +44,7 @@ const App = () => (
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/live" element={<LiveVerdikt />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
