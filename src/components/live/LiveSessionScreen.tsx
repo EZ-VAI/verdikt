@@ -404,9 +404,14 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
       </div>
 
       {/* Bottom controls */}
-      <div className="px-4 pb-6 pt-3 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+      <div className="px-4 pb-4 pt-2 bg-card/90 backdrop-blur-sm border-t border-border/50 safe-area-bottom">
+        {/* Reminder hint */}
+        <p className="text-[11px] text-muted-foreground text-center mb-2">
+          Tap the person's name before they speak
+        </p>
+
         {/* Speaker toggle */}
-        <div className="flex gap-2 mb-3">
+        <div className="flex gap-2 mb-2">
           {(['a', 'b'] as const).map(s => {
             const isActive = activeSpeaker === s;
             const colors = speakerColor(s);
@@ -414,7 +419,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
               <motion.button
                 key={s}
                 onClick={() => setActiveSpeaker(s)}
-                className="flex-1 py-3 rounded-2xl font-bold text-sm transition-all border-2"
+                className="flex-1 py-2.5 rounded-2xl font-bold text-sm transition-all border-2"
                 style={{
                   background: isActive ? colors.border : 'transparent',
                   color: isActive ? 'white' : colors.border,
@@ -424,7 +429,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
               >
                 <span className="flex items-center justify-center gap-1.5">
                   {isActive && <Mic className="w-3.5 h-3.5" />}
-                  {s === 'a' ? nameA : nameB} speaking
+                  {s === 'a' ? nameA : nameB}
                 </span>
               </motion.button>
             );
@@ -434,15 +439,14 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
         {/* Action buttons */}
         <div className="flex gap-2">
           {isIdle ? (
-            /* Start Recording button */
             <motion.button
               onClick={handleStartRecording}
-              className="flex-1 py-3.5 rounded-2xl font-bold text-base text-primary-foreground shadow-lg transition-all active:scale-[0.97]"
+              className="flex-1 py-3 rounded-2xl font-bold text-sm text-primary-foreground shadow-lg transition-all active:scale-[0.97]"
               style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
               whileTap={{ scale: 0.97 }}
             >
               <span className="flex items-center justify-center gap-2">
-                <Mic className="w-5 h-5" />
+                <Mic className="w-4 h-4" />
                 Start Recording
               </span>
             </motion.button>
@@ -450,7 +454,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
             <>
               <button
                 onClick={togglePause}
-                className="flex-1 py-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                className="flex-1 py-2.5 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
               >
                 {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                 {isPaused ? 'Resume' : 'Pause'}
@@ -458,7 +462,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd, onBack }: LiveSessi
               <button
                 onClick={handleEnd}
                 disabled={transcript.length === 0}
-                className="flex-[2] py-3 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
+                className="flex-[2] py-2.5 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
                 style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
               >
                 Generate Verdikt
