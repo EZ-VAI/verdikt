@@ -156,9 +156,11 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
         const base64 = btoa(binary);
 
         ws.send(JSON.stringify({
-          type: 'audio',
+          type: 'input_audio_chunk',
           audio_event: {
             audio_base_64: base64,
+            encoding: 'pcm_s16le',
+            sample_rate: 16000,
           },
         }));
       };
@@ -170,12 +172,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, onEnd }: LiveSessionScreen
     ws.onmessage = (event) => {
       try {
         const msg = JSON.parse(event.data);
-        if (msg.type === 'transcript') {
-          if (msg.transcript_event) {
-            const text = msg.transcript_event.transcript || '';
-            if (msg.transcript_event.is_final) {
-              addFinalTranscript(text);
-            } else {
+        if (msg.type === 'partial_transcript') {
+          const text = msg.text || '';
+          if (text.trim()) {
               setInterimText(text);
             }
           }

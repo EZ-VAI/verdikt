@@ -17,9 +17,9 @@ serve(async (req) => {
     }
 
     const response = await fetch(
-      "https://api.elevenlabs.io/v1/speech-to-text/get-websocket-token",
+      "https://api.elevenlabs.io/v1/single-use-token/realtime_scribe",
       {
-        method: "GET",
+        method: "POST",
         headers: {
           "xi-api-key": ELEVENLABS_API_KEY,
         },
