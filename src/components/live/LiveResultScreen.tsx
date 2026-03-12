@@ -70,11 +70,13 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
       {/* Header */}
       <div className="px-4 py-4 border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="flex items-center justify-between max-w-lg mx-auto">
-          <button onClick={onRestart} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground">
-            <ArrowLeft className="w-4 h-4" /> Back
+          <button onClick={() => navigate('/')} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground">
+            <ArrowLeft className="w-4 h-4" /> Home
           </button>
           <h2 className="text-base font-bold text-foreground">Live Verdikt</h2>
-          <div className="w-12" />
+          <button onClick={onRestart} className="flex items-center gap-1 text-sm font-semibold text-primary">
+            <RotateCcw className="w-3.5 h-3.5" /> New
+          </button>
         </div>
       </div>
 
