@@ -16,6 +16,7 @@ import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
+import liveVerdiktIcon from '@/assets/live-verdikt-icon.png';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
