@@ -195,7 +195,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
 
-  // Safety flush: commit pending interim text periodically while recording
+  // Safety flush: commit pending interim text every 3 seconds while recording
   useEffect(() => {
     if (connectionState !== 'listening') return;
 
@@ -203,7 +203,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, onEnd, onBack }:
       if (interimTextRef.current.trim()) {
         void flushPendingTranscript();
       }
-    }, 5000);
+    }, 3000);
 
     return () => clearInterval(interval);
   }, [connectionState, flushPendingTranscript]);
