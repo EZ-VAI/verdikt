@@ -11,7 +11,7 @@ export interface TranscriptEntry {
   final: boolean;
 }
 
-type ConnectionState = 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
+type ConnectionState = 'idle' | 'connecting' | 'listening' | 'paused' | 'disconnected' | 'mic_denied';
 
 interface LiveSessionScreenProps {
   nameA: string;
