@@ -43,7 +43,7 @@ export const JUDGE_AVATARS: JudgeAvatar[] = [
     id: 'royal',
     src: judgeRoyal,
     name: 'Wowuwu',
-    premium: true,
+    premium: false,
     personality: 'Passive aggressive, backhanded compliments, thinks everyone is beneath her.',
     exampleLine: 'Interesting attempt. Partner B tried, I suppose.',
   },
