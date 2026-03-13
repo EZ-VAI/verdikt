@@ -599,13 +599,23 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
             </motion.button>
           ) : (
             <>
-              <button
-                onClick={togglePause}
-                className="flex-1 py-2 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
-              >
-                {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                {isPaused ? 'Resume' : 'Pause'}
-              </button>
+              {canRestart ? (
+                <button
+                  onClick={handleRestart}
+                  className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-muted-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Restart
+                </button>
+              ) : (
+                <button
+                  onClick={togglePause}
+                  className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                >
+                  {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                  {isPaused ? 'Resume' : 'Pause'}
+                </button>
+              )}
               <button
                 onClick={handleEnd}
                 disabled={transcript.length === 0 && !interimText.trim()}
