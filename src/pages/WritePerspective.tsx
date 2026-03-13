@@ -470,7 +470,10 @@ const WritePerspective = () => {
                 <label className="text-xs font-body font-bold text-muted-foreground">
                   {isQuick ? t('write.quick_take') : t('write.story_label')}
                 </label>
-                <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
+                <VoiceInputButton
+                  onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)}
+                  onInterim={setInterimVoice}
+                />
               </div>
               <div className="relative overflow-hidden">
                 <textarea
