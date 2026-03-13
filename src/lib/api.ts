@@ -76,7 +76,7 @@ export async function updateCaseTrueIntent(caseId: string, trueIntent: string) {
   if (error) throw error;
 }
 
-export async function requestJudgment(caseId: string, judgeId?: string) {
+export async function requestJudgment(caseId: string, judgeId?: string, language?: string) {
   const updateData: any = { status: 'judging' };
   if (judgeId) updateData.judge_id = judgeId;
   await supabase.from('cases').update(updateData).eq('id', caseId);
@@ -87,7 +87,7 @@ export async function requestJudgment(caseId: string, judgeId?: string) {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
     },
-    body: JSON.stringify({ caseId }),
+    body: JSON.stringify({ caseId, language: language || 'en' }),
   });
   if (!resp.ok) throw new Error('Failed to get judgment');
   return resp.json();
