@@ -202,7 +202,16 @@ const LiveVerdikt = () => {
 
   // Show login wall on start screen for guests
   const showLoginWall = !authLoading && !user && step === 'start';
-  const isAtLimit = monthlyUsage !== null && monthlyUsage >= MAX_LIVE_PER_MONTH;
+  const [isPremium, setIsPremium] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('profiles').select('is_premium').eq('id', user.id).single().then(({ data }) => {
+      setIsPremium(data?.is_premium === true);
+    });
+  }, [user]);
+
+  const isAtLimit = !isPremium && monthlyUsage !== null && monthlyUsage >= MAX_LIVE_PER_MONTH;
 
   return (
     <>
