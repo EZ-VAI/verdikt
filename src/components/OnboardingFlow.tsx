@@ -14,11 +14,11 @@ const STEPS = [
     subtitle: 'Pick whichever fits best',
     key: 'primary_use_case',
     options: [
-      { label: 'Relationships', value: 'relationships', icon: '💕' },
-      { label: 'Friends', value: 'friends', icon: '🤝' },
-      { label: 'Roommates', value: 'roommates', icon: '🏠' },
-      { label: 'Family', value: 'family', icon: '👨‍👩‍👧' },
-      { label: 'Everything', value: 'everything', icon: '✨' },
+      { label: 'Relationships', value: 'relationships' },
+      { label: 'Friends', value: 'friends' },
+      { label: 'Roommates', value: 'roommates' },
+      { label: 'Family', value: 'family' },
+      { label: 'Everything', value: 'everything' },
     ],
   },
   {
