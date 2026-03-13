@@ -215,7 +215,9 @@ const LiveVerdikt = () => {
     });
   }, [user]);
 
-  const isAtLimit = !isPremium && monthlyUsage !== null && monthlyUsage >= MAX_LIVE_PER_MONTH;
+  const currentLimit = isPremium ? PREMIUM_LIVE_PER_MONTH : FREE_LIVE_PER_MONTH;
+  const isAtLimit = monthlyUsage !== null && monthlyUsage >= currentLimit;
+  const maxDuration = isPremium ? PREMIUM_MAX_DURATION : FREE_MAX_DURATION;
 
   return (
     <>
