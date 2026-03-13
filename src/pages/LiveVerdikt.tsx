@@ -231,7 +231,7 @@ const LiveVerdikt = () => {
               <LiveStartScreen
                 onStart={handleStart}
                 usageCount={monthlyUsage ?? 0}
-                usageLimit={MAX_LIVE_PER_MONTH}
+                usageLimit={currentLimit}
                 isAtLimit={isAtLimit}
               />
             )}
