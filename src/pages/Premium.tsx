@@ -9,13 +9,10 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import SEO from '@/components/SEO';
 
 const FEATURES = [
-  { icon: '⚖️', title: 'Unlimited Quick Settle and Real Talk', desc: 'No daily caps. Argue freely.' },
-  { icon: '🐱', title: 'All 6 judges', desc: 'Mubabawu, Wulalamu, Polipupu, Wowuwu, Bakaku, Wachuchu' },
-  { icon: '👀', title: "See your partner's full story", desc: 'Read exactly what they submitted.' },
+  { icon: '📊', title: 'Pattern Analysis', desc: 'AI-powered insights across your case history. Spot recurring triggers and growth.' },
+  { icon: '🎙️', title: '20 Live Verdikts / month', desc: 'Free users get 3. Premium gets 20 live sessions per month.' },
+  { icon: '⏱️', title: '30-minute conversations', desc: 'Extended live session length — up from 10 minutes.' },
   { icon: '📖', title: 'Complete verdict history', desc: 'Every case, from day one.' },
-  { icon: '⏪', title: 'Verdict replay', desc: 'Re-read original submissions with timestamps.' },
-  { icon: '📊', title: 'Monthly report card', desc: 'Who won more. The data speaks.' },
-  { icon: '✏️', title: 'Custom judge name', desc: 'Rename your judge. Make it personal.' },
   { icon: '📄', title: 'PDF verdict memoir', desc: 'Export your entire case history.' },
   { icon: '🏆', title: 'Milestone cards', desc: 'Celebrate surviving each other.' },
 ];

@@ -199,17 +199,9 @@ const Settings = () => {
           {showJudgePicker && (
             <div className="px-4 py-4 bg-muted/30">
               <JudgeAvatarPicker
-                isPremium={isPremium}
-                onLockedTap={(judge) => setLockedJudge(judge)}
+                isPremium={true}
+                onLockedTap={() => {}}
               />
-              {!isPremium && (
-                <button
-                  onClick={() => navigate('/premium')}
-                  className="mt-3 w-full text-center text-[11px] font-display font-bold text-primary hover:underline"
-                >
-                  See all Premium features →
-                </button>
-              )}
             </div>
           )}
           <SettingsRow

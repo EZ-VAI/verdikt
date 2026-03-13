@@ -244,7 +244,7 @@ const LiveVerdikt = () => {
               nameB={nameB}
               sessionId={sessionId}
               language={sessionLang}
-              maxDurationSeconds={600}
+              maxDurationSeconds={maxDuration}
               onEnd={handleSessionEnd}
               onBack={() => setStep('start')}
             />
