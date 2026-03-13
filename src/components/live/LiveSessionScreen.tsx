@@ -565,7 +565,6 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
             Tap the person's name before they speak
           </p>
         )}
-        </p>
 
 
         {/* Speaker toggle */}
