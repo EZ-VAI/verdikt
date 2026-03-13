@@ -14,7 +14,7 @@ import SEO from '@/components/SEO';
 type Step = 'start' | 'session' | 'review' | 'loading' | 'result';
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-const MAX_LIVE_PER_MONTH = 3;
+const MAX_LIVE_PER_MONTH = 5;
 
 const LiveVerdikt = () => {
   const [step, setStep] = useState<Step>('start');
