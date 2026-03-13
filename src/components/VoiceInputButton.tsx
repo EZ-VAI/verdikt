@@ -6,6 +6,7 @@ import { LANGUAGES } from '@/lib/i18n';
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
+  onInterim?: (text: string) => void;
   disabled?: boolean;
 }
 
