@@ -109,8 +109,7 @@ const LiveVerdikt = () => {
       return;
     }
 
-    // Increment usage
-    await incrementUsage();
+    // Usage is now deferred — incremented at 90s via onUsageCommit
 
     setSessionId(data.id);
     setStep('session');
