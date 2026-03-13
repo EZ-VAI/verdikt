@@ -26,11 +26,11 @@ const STEPS = [
     subtitle: "No wrong answers here",
     key: 'desired_outcome',
     options: [
-      { label: 'Clarity', value: 'clarity', icon: '🔍' },
-      { label: 'Fairness', value: 'fairness', icon: '⚖️' },
-      { label: 'Better replies', value: 'better_replies', icon: '💬' },
-      { label: 'Conflict repair', value: 'conflict_repair', icon: '🩹' },
-      { label: 'Closure', value: 'closure', icon: '🎯' },
+      { label: 'Clarity', value: 'clarity' },
+      { label: 'Fairness', value: 'fairness' },
+      { label: 'Better replies', value: 'better_replies' },
+      { label: 'Conflict repair', value: 'conflict_repair' },
+      { label: 'Closure', value: 'closure' },
     ],
   },
   {
