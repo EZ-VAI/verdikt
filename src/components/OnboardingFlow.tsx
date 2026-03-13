@@ -38,10 +38,10 @@ const STEPS = [
     subtitle: 'You can always change this later',
     key: 'preferred_input_mode',
     options: [
-      { label: 'Type both sides', value: 'type_both', icon: '⌨️' },
-      { label: 'Upload a conversation', value: 'upload', icon: '📎' },
-      { label: 'Talk live', value: 'talk_live', icon: '🎙️' },
-      { label: 'Not sure yet', value: 'not_sure', icon: '🤷' },
+      { label: 'Type both sides', value: 'type_both' },
+      { label: 'Upload a conversation', value: 'upload' },
+      { label: 'Talk live', value: 'talk_live' },
+      { label: 'Not sure yet', value: 'not_sure' },
     ],
   },
 ] as const;
