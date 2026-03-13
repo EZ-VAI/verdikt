@@ -30,6 +30,7 @@ import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { safeGoBack } from '@/lib/navigation';
 
 type Step = 'intake' | 'briefing' | 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
