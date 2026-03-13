@@ -59,7 +59,7 @@ export const JUDGE_AVATARS: JudgeAvatar[] = [
     id: 'witch',
     src: judgeWitch,
     name: 'Wachuchu',
-    premium: true,
+    premium: false,
     personality: 'Unhinged, chaotic, verdict could go anywhere, references vibes and cosmic energy.',
     exampleLine: 'The vibes have been assessed. Wachuchu has felt things.',
   },
