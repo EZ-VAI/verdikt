@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, RotateCcw, Home } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Home, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PercentageBar from '@/components/PercentageBar';
 
 interface ResultSection {
   title: string;
@@ -14,6 +15,7 @@ export interface LiveVerdictResult {
   personBMeans: string[];
   mainConflict: string[];
   strongerOnFacts: { summary: string; leader: string };
+  winner?: { personAPercent: number; personBPercent: number; winnerSide: string; summary: string };
   emotionalTriggers: string[];
   whatToSayNext: string[];
   tags: Record<string, string[]>;
