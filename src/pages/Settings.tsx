@@ -35,19 +35,23 @@ const Settings = () => {
   const { toast } = useToast();
   const { t, lang } = useLanguage();
   const { user, signOut } = useAuth();
-  const [isPremium, setIsPremium] = useState(() => getPremiumTestOverride() ?? false);
+  const [isPremium, setIsPremium] = useState(false);
   const [lockedJudge, setLockedJudge] = useState<JudgeAvatar | null>(null);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   const [showJudgePicker, setShowJudgePicker] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
 
   useEffect(() => {
+    if (!user) {
+      setIsPremium(false);
+      return;
+    }
     const override = getPremiumTestOverride();
     if (override !== null) {
       setIsPremium(override);
       return;
     }
-    if (user) checkPremiumStatus(user.id).then(setIsPremium);
+    checkPremiumStatus(user.id).then(setIsPremium);
   }, [user]);
 
   const togglePremium = async () => {
