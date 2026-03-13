@@ -51,7 +51,7 @@ export const JUDGE_AVATARS: JudgeAvatar[] = [
     id: 'noir',
     src: judgeNoir,
     name: 'Bakaku',
-    premium: true,
+    premium: false,
     personality: 'Overly logical, breaks everything down analytically, slightly robotic.',
     exampleLine: 'Data suggests Partner A. Confidence level: 87.3%.',
   },
