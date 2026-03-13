@@ -65,6 +65,16 @@ Analyze the conversation and provide a structured verdict.`;
                     },
                     required: ["summary", "leader"],
                   },
+                  winner: {
+                    type: "object",
+                    properties: {
+                      personAPercent: { type: "number", description: "Percentage (0-100) of how right Person A is overall." },
+                      personBPercent: { type: "number", description: "Percentage (0-100) of how right Person B is overall. Must sum to 100 with personAPercent." },
+                      winnerSide: { type: "string", description: "Either 'a', 'b', or 'tie'" },
+                      summary: { type: "string", description: "A warm, 1-2 sentence summary of the overall verdict, e.g. 'Both of you have valid points, but...' Be encouraging." },
+                    },
+                    required: ["personAPercent", "personBPercent", "winnerSide", "summary"],
+                  },
                   emotionalTriggers: {
                     type: "array",
                     items: { type: "string" },
@@ -86,7 +96,7 @@ Analyze the conversation and provide a structured verdict.`;
                     description: "Tags that apply to Person B's statements.",
                   },
                 },
-                required: ["personAMeans", "personBMeans", "mainConflict", "strongerOnFacts", "emotionalTriggers", "whatToSayNext", "tagsPersonA", "tagsPersonB"],
+                required: ["personAMeans", "personBMeans", "mainConflict", "strongerOnFacts", "winner", "emotionalTriggers", "whatToSayNext", "tagsPersonA", "tagsPersonB"],
                 additionalProperties: false,
               },
             },
@@ -126,6 +136,7 @@ Analyze the conversation and provide a structured verdict.`;
       personBMeans: parsed.personBMeans || [],
       mainConflict: parsed.mainConflict || [],
       strongerOnFacts: parsed.strongerOnFacts || { summary: "", leader: "balanced" },
+      winner: parsed.winner || { personAPercent: 50, personBPercent: 50, winnerSide: "tie", summary: "" },
       emotionalTriggers: parsed.emotionalTriggers || [],
       whatToSayNext: parsed.whatToSayNext || [],
       tags: {

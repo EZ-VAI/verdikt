@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, RotateCcw, Home } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Home, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PercentageBar from '@/components/PercentageBar';
 
 interface ResultSection {
   title: string;
@@ -14,6 +15,7 @@ export interface LiveVerdictResult {
   personBMeans: string[];
   mainConflict: string[];
   strongerOnFacts: { summary: string; leader: string };
+  winner?: { personAPercent: number; personBPercent: number; winnerSide: string; summary: string };
   emotionalTriggers: string[];
   whatToSayNext: string[];
   tags: Record<string, string[]>;
@@ -81,8 +83,28 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
       </div>
 
       <div className="px-4 py-5 max-w-lg mx-auto pb-24">
-        {/* What each person means */}
-        <ScrollReveal>
+        {/* Winner section */}
+        {result.winner && (
+          <ScrollReveal>
+            <div className={cardStyle}>
+              <div className="flex items-center gap-2 mb-3">
+                <Trophy className="w-4 h-4 text-primary" />
+                <h3 className={titleStyle + ' mb-0'}>The Verdict</h3>
+              </div>
+              <PercentageBar
+                sideAPercent={result.winner.personAPercent}
+                sideBPercent={result.winner.personBPercent}
+                sideAName={nameA}
+                sideBName={nameB}
+                highlightWinner
+              />
+              {result.winner.summary && (
+                <p className="text-sm text-foreground/80 leading-relaxed mt-3">{result.winner.summary}</p>
+              )}
+            </div>
+          </ScrollReveal>
+        )}
+        <ScrollReveal delay={0.05}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>What each person means</h3>
             <div className="space-y-3">
@@ -116,7 +138,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Main conflict */}
-        <ScrollReveal delay={0.05}>
+        <ScrollReveal delay={0.1}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>Main conflict</h3>
             {result.mainConflict.map((item, i) => (
@@ -128,7 +150,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Who is stronger on facts */}
-        <ScrollReveal delay={0.1}>
+        <ScrollReveal delay={0.15}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>Who is stronger on facts</h3>
             <div className="rounded-xl px-4 py-3" style={{
@@ -140,7 +162,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Emotional triggers */}
-        <ScrollReveal delay={0.15}>
+        <ScrollReveal delay={0.2}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>Emotional triggers</h3>
             <div className="flex flex-wrap gap-2">
@@ -154,7 +176,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* What to say next */}
-        <ScrollReveal delay={0.2}>
+        <ScrollReveal delay={0.25}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>What to say next</h3>
             <div className="space-y-2">
@@ -180,7 +202,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Restart */}
-        <ScrollReveal delay={0.25}>
+        <ScrollReveal delay={0.3}>
           <button
             onClick={onRestart}
             className="w-full py-3.5 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-2 transition-all active:scale-[0.97]"

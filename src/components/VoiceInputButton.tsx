@@ -30,10 +30,9 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
 
     // Request microphone permission explicitly first
     // This is critical for partner B users who open via shared link
+    let permStream: MediaStream | null = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      // Stop the stream immediately — we just needed the permission grant
-      stream.getTracks().forEach(track => track.stop());
+      permStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err: any) {
       if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         toast({ title: 'Microphone access denied. Please allow mic access in your browser settings.', variant: 'destructive' });
@@ -89,8 +88,15 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
     try {
       recognition.start();
       setListening(true);
+      // Release the permission stream after recognition has started
+      if (permStream) {
+        permStream.getTracks().forEach(track => track.stop());
+      }
     } catch (e) {
       console.error('Failed to start speech recognition:', e);
+      if (permStream) {
+        permStream.getTracks().forEach(track => track.stop());
+      }
       toast({ title: 'Could not start voice input. Try again.', variant: 'destructive' });
     }
   }, [listening, onTranscript, toast, lang]);
