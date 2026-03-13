@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -11,7 +11,7 @@ interface OnboardingFlowProps {
 const STEPS = [
   {
     title: "You'd use Verdikt mostly for…",
-    subtitle: 'Pick whichever fits best',
+    subtitle: 'Pick all that apply',
     key: 'primary_use_case',
     options: [
       { label: 'Relationships', value: 'relationships' },
@@ -23,7 +23,7 @@ const STEPS = [
   },
   {
     title: 'What do you want most from Verdikt?',
-    subtitle: "No wrong answers here",
+    subtitle: 'Pick all that apply',
     key: 'desired_outcome',
     options: [
       { label: 'Clarity', value: 'clarity' },
@@ -35,7 +35,7 @@ const STEPS = [
   },
   {
     title: 'How do you want to use Verdikt?',
-    subtitle: 'You can always change this later',
+    subtitle: 'Pick all that apply',
     key: 'preferred_input_mode',
     options: [
       { label: 'Type both sides', value: 'type_both' },
@@ -50,19 +50,29 @@ const ONBOARDING_FLOW_KEY = 'verdikt-onboarding-flow-done';
 
 const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const [currentStep, setCurrentStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [direction, setDirection] = useState(1);
   const { user } = useAuth();
 
-  const handleSelect = async (value: string) => {
-    const stepKey = STEPS[currentStep].key;
-    const newAnswers = { ...answers, [stepKey]: value };
-    setAnswers(newAnswers);
+  const stepKey = STEPS[currentStep].key;
+  const currentSelections = answers[stepKey] || [];
+
+  const toggleOption = (value: string) => {
+    const current = answers[stepKey] || [];
+    const updated = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    setAnswers({ ...answers, [stepKey]: updated });
+  };
+
+  const handleContinue = async () => {
+    if (currentSelections.length === 0) return;
 
     if (currentStep < STEPS.length - 1) {
       setDirection(1);
       setCurrentStep(currentStep + 1);
     } else {
+      // Save and complete
       try {
         const deviceId = localStorage.getItem('verdikt-device-id') || crypto.randomUUID();
         localStorage.setItem('verdikt-device-id', deviceId);
@@ -70,9 +80,9 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         await (supabase.from as any)('user_onboarding_preferences').insert({
           user_id: user?.id || null,
           device_id: deviceId,
-          primary_use_case: newAnswers.primary_use_case,
-          desired_outcome: newAnswers.desired_outcome,
-          preferred_input_mode: newAnswers.preferred_input_mode,
+          primary_use_case: (answers.primary_use_case || []).join(','),
+          desired_outcome: (answers.desired_outcome || []).join(','),
+          preferred_input_mode: (answers.preferred_input_mode || []).join(','),
         });
       } catch {
         // Non-critical
@@ -187,10 +197,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         >
           <h1
             className="text-[26px] font-extrabold leading-tight mb-2"
-            style={{
-              fontFamily: 'Nunito, sans-serif',
-              color: '#2C1810',
-            }}
+            style={{ fontFamily: 'Nunito, sans-serif', color: '#2C1810' }}
           >
             {step.title}
           </h1>
@@ -204,11 +211,11 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
           <div className="flex flex-wrap gap-3">
             {step.options.map((opt, idx) => {
-              const isSelected = answers[step.key] === opt.value;
+              const isSelected = currentSelections.includes(opt.value);
               return (
                 <motion.button
                   key={opt.value}
-                  onClick={() => handleSelect(opt.value)}
+                  onClick={() => toggleOption(opt.value)}
                   className="relative px-5 py-3.5 rounded-2xl text-[15px] font-bold transition-all overflow-hidden"
                   style={{
                     fontFamily: 'Nunito, sans-serif',
@@ -236,7 +243,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                       style={{
                         background: 'linear-gradient(135deg, rgba(255,255,255,0.15), transparent)',
                       }}
-                      layoutId="selected-glow"
                       transition={{ duration: 0.3 }}
                     />
                   )}
@@ -247,9 +253,32 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         </motion.div>
       </AnimatePresence>
 
+      {/* Continue button */}
+      <AnimatePresence>
+        {currentSelections.length > 0 && (
+          <motion.button
+            onClick={handleContinue}
+            className="mt-6 w-full py-4 rounded-2xl text-[16px] font-extrabold flex items-center justify-center gap-2"
+            style={{
+              fontFamily: 'Nunito, sans-serif',
+              background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
+              color: 'white',
+              boxShadow: '0 6px 24px rgba(255,65,108,0.3)',
+            }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            {currentStep < STEPS.length - 1 ? 'Continue' : "Let's go"}
+            <ArrowRight className="w-5 h-5" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* Bottom Verdikt branding */}
       <motion.p
-        className="text-center text-xs font-bold mt-6 mb-2"
+        className="text-center text-xs font-bold mt-4 mb-2"
         style={{
           background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
           WebkitBackgroundClip: 'text',
