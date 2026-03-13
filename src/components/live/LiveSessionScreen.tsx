@@ -239,7 +239,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
 
   const handleStartRecording = useCallback(async () => {
     setConnectionState('connecting');
-    isTimerRunningRef.current = true;
+    // Timer will start when scribe connects (via the isConnected effect)
     partialCountRef.current = 0;
     committedCountRef.current = 0;
     transcriptSavedRef.current = 0;
