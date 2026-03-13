@@ -53,6 +53,7 @@ const PartnerInputStep = ({
 }: PartnerInputStepProps) => {
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
+  const [interimVoice, setInterimVoice] = useState('');
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [copied, setCopied] = useState(false);
