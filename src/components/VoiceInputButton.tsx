@@ -66,10 +66,16 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
           interim = text;
         }
       }
+      // Show interim text live as user speaks
+      if (onInterim) {
+        onInterim(interim);
+      }
       // Send final transcript chunks as they arrive
       if (finalTranscript.trim()) {
         onTranscript(finalTranscript.trim());
         finalTranscript = '';
+        // Clear interim when final arrives
+        if (onInterim) onInterim('');
       }
     };
 
