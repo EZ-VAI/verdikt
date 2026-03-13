@@ -42,12 +42,16 @@ const Settings = () => {
   const [showReactions, setShowReactions] = useState(false);
 
   useEffect(() => {
+    if (!user) {
+      setIsPremium(false);
+      return;
+    }
     const override = getPremiumTestOverride();
     if (override !== null) {
       setIsPremium(override);
       return;
     }
-    if (user) checkPremiumStatus(user.id).then(setIsPremium);
+    checkPremiumStatus(user.id).then(setIsPremium);
   }, [user]);
 
   const togglePremium = async () => {
