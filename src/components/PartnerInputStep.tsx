@@ -53,6 +53,7 @@ const PartnerInputStep = ({
 }: PartnerInputStepProps) => {
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
+  const [interimVoice, setInterimVoice] = useState('');
   const [reviewData, setReviewData] = useState<ReviewData | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -351,11 +352,15 @@ const PartnerInputStep = ({
               </label>
               <VoiceInputButton
                 onTranscript={(text) => setPartnerStory((prev) => prev + (prev ? ' ' : '') + text)}
+                onInterim={setInterimVoice}
               />
             </div>
             <textarea
-              value={partnerStory}
-              onChange={(e) => setPartnerStory(e.target.value)}
+              value={interimVoice ? partnerStory + (partnerStory ? ' ' : '') + interimVoice : partnerStory}
+              onChange={(e) => {
+                setPartnerStory(e.target.value);
+                setInterimVoice('');
+              }}
               placeholder={isQuick ? t('partner.quick_placeholder') : t('partner.story_placeholder')}
               className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-36'}`}
             />

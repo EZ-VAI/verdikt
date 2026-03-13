@@ -45,6 +45,7 @@ const WritePerspective = () => {
   const [caseData, setCaseData] = useState<any>(null);
   const [name, setName] = useState('');
   const [story, setStory] = useState('');
+  const [interimVoice, setInterimVoice] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [suggestion, setSuggestion] = useState('');
@@ -469,13 +470,17 @@ const WritePerspective = () => {
                 <label className="text-xs font-body font-bold text-muted-foreground">
                   {isQuick ? t('write.quick_take') : t('write.story_label')}
                 </label>
-                <VoiceInputButton onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)} />
+                <VoiceInputButton
+                  onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)}
+                  onInterim={setInterimVoice}
+                />
               </div>
               <div className="relative overflow-hidden">
                 <textarea
-                  value={story}
+                  value={interimVoice ? story + (story ? ' ' : '') + interimVoice : story}
                   onChange={(e) => {
                     setStory(e.target.value);
+                    setInterimVoice('');
                     setIsTyping(true);
                     if (typingTimeout.current) clearTimeout(typingTimeout.current);
                     typingTimeout.current = setTimeout(() => setIsTyping(false), 1500);

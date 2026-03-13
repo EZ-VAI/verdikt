@@ -6,10 +6,11 @@ import { LANGUAGES } from '@/lib/i18n';
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
+  onInterim?: (text: string) => void;
   disabled?: boolean;
 }
 
-const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => {
+const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButtonProps) => {
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
@@ -65,10 +66,16 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
           interim = text;
         }
       }
+      // Show interim text live as user speaks
+      if (onInterim) {
+        onInterim(interim);
+      }
       // Send final transcript chunks as they arrive
       if (finalTranscript.trim()) {
         onTranscript(finalTranscript.trim());
         finalTranscript = '';
+        // Clear interim when final arrives
+        if (onInterim) onInterim('');
       }
     };
 
@@ -82,7 +89,10 @@ const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => 
       }
     };
 
-    recognition.onend = () => setListening(false);
+    recognition.onend = () => {
+      setListening(false);
+      if (onInterim) onInterim('');
+    };
 
     recognitionRef.current = recognition;
     try {
