@@ -351,6 +351,7 @@ const PartnerInputStep = ({
               </label>
               <VoiceInputButton
                 onTranscript={(text) => setPartnerStory((prev) => prev + (prev ? ' ' : '') + text)}
+                onInterim={setInterimVoice}
               />
             </div>
             <textarea

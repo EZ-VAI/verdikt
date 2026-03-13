@@ -477,9 +477,10 @@ const WritePerspective = () => {
               </div>
               <div className="relative overflow-hidden">
                 <textarea
-                  value={story}
+                  value={interimVoice ? story + (story ? ' ' : '') + interimVoice : story}
                   onChange={(e) => {
                     setStory(e.target.value);
+                    setInterimVoice('');
                     setIsTyping(true);
                     if (typingTimeout.current) clearTimeout(typingTimeout.current);
                     typingTimeout.current = setTimeout(() => setIsTyping(false), 1500);
