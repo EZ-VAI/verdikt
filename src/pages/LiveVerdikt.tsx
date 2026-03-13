@@ -156,7 +156,7 @@ const LiveVerdikt = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ transcript: transcriptText, nameA, nameB }),
+        body: JSON.stringify({ transcript: transcriptText, nameA, nameB, language: sessionLang }),
       });
 
       if (resp.status === 429) {
