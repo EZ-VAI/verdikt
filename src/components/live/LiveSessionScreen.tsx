@@ -24,6 +24,8 @@ interface PipelineDebugState {
   lastError: string | null;
 }
 
+const RESTART_CUTOFF_SECONDS = 90;
+
 interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
@@ -32,6 +34,8 @@ interface LiveSessionScreenProps {
   maxDurationSeconds?: number;
   onEnd: (transcript: TranscriptEntry[]) => void;
   onBack: () => void;
+  onRestart: () => void;
+  onUsageCommit: () => void;
 }
 
 const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSeconds = 600, onEnd, onBack }: LiveSessionScreenProps) => {
