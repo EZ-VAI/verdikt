@@ -109,8 +109,7 @@ const LiveVerdikt = () => {
       return;
     }
 
-    // Increment usage
-    await incrementUsage();
+    // Usage is now deferred — incremented at 90s via onUsageCommit
 
     setSessionId(data.id);
     setStep('session');
@@ -247,6 +246,17 @@ const LiveVerdikt = () => {
               maxDurationSeconds={maxDuration}
               onEnd={handleSessionEnd}
               onBack={() => setStep('start')}
+              onRestart={() => {
+                // Clean up session and go back to start without counting usage
+                if (sessionId) {
+                  supabase.from('live_sessions').delete().eq('id', sessionId);
+                  supabase.from('transcript_turns').delete().eq('session_id', sessionId);
+                }
+                setSessionId(null);
+                setTranscript([]);
+                setStep('start');
+              }}
+              onUsageCommit={incrementUsage}
             />
           </motion.div>
         )}

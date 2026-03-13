@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pause, Play, Mic, MicOff, WifiOff, ArrowLeft, Square } from 'lucide-react';
+import { Pause, Play, Mic, MicOff, WifiOff, ArrowLeft, Square, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useScribe, CommitStrategy } from '@elevenlabs/react';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +24,8 @@ interface PipelineDebugState {
   lastError: string | null;
 }
 
+const RESTART_CUTOFF_SECONDS = 90;
+
 interface LiveSessionScreenProps {
   nameA: string;
   nameB: string;
@@ -32,9 +34,11 @@ interface LiveSessionScreenProps {
   maxDurationSeconds?: number;
   onEnd: (transcript: TranscriptEntry[]) => void;
   onBack: () => void;
+  onRestart: () => void;
+  onUsageCommit: () => void;
 }
 
-const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSeconds = 600, onEnd, onBack }: LiveSessionScreenProps) => {
+const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSeconds = 600, onEnd, onBack, onRestart, onUsageCommit }: LiveSessionScreenProps) => {
   const [activeSpeaker, setActiveSpeaker] = useState<'a' | 'b'>('a');
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [interimText, setInterimText] = useState('');
@@ -51,6 +55,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   });
 
   const isTimerRunningRef = useRef(false);
+  const usageCommittedRef = useRef(false);
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
@@ -171,22 +176,23 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
   useEffect(() => { interimTextRef.current = interimText; }, [interimText]);
 
-  // Watch scribe.isConnected to update connectionState
+  // Watch scribe.isConnected to update connectionState AND control timer
   useEffect(() => {
     if (scribe.isConnected) {
       setConnectionState('listening');
+      isTimerRunningRef.current = true;
       setDebugPatch({ scribeConnected: true });
       return;
     }
 
     setDebugPatch({ scribeConnected: false });
+    isTimerRunningRef.current = false;
     setConnectionState(prev => (
       prev === 'connecting' || prev === 'listening' ? 'disconnected' : prev
     ));
   }, [scribe.isConnected, setDebugPatch]);
 
-  // Timer + auto-end at max duration
-
+  // Timer + auto-end at max duration + usage commit at 90s
   useEffect(() => {
     timerRef.current = setInterval(() => {
       if (isTimerRunningRef.current) {
@@ -195,12 +201,17 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
           if (next >= maxDurationSeconds) {
             handleEndRef.current();
           }
+          // Commit usage at 90 seconds
+          if (next >= RESTART_CUTOFF_SECONDS && !usageCommittedRef.current) {
+            usageCommittedRef.current = true;
+            onUsageCommit();
+          }
           return next;
         });
       }
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [maxDurationSeconds]);
+  }, [maxDurationSeconds, onUsageCommit]);
 
   // Auto-scroll
   useEffect(() => {
@@ -228,7 +239,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
 
   const handleStartRecording = useCallback(async () => {
     setConnectionState('connecting');
-    isTimerRunningRef.current = true;
+    // Timer will start when scribe connects (via the isConnected effect)
     partialCountRef.current = 0;
     committedCountRef.current = 0;
     transcriptSavedRef.current = 0;
@@ -411,6 +422,20 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const isIdle = connectionState === 'idle';
   const isRecording = connectionState === 'listening';
   const hasContent = transcript.length > 0 || !!interimText;
+  const canRestart = elapsed < RESTART_CUTOFF_SECONDS && !isIdle;
+
+  const handleRestart = useCallback(async () => {
+    isTimerRunningRef.current = false;
+    try { scribe.disconnect(); } catch {}
+    setConnectionState('idle');
+    setTranscript([]);
+    transcriptRef.current = [];
+    setInterimText('');
+    interimTextRef.current = '';
+    setElapsed(0);
+    usageCommittedRef.current = false;
+    onRestart();
+  }, [scribe, onRestart]);
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -574,13 +599,23 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
             </motion.button>
           ) : (
             <>
-              <button
-                onClick={togglePause}
-                className="flex-1 py-2 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
-              >
-                {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                {isPaused ? 'Resume' : 'Pause'}
-              </button>
+              {canRestart ? (
+                <button
+                  onClick={handleRestart}
+                  className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-muted-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Restart
+                </button>
+              ) : (
+                <button
+                  onClick={togglePause}
+                  className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                >
+                  {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                  {isPaused ? 'Resume' : 'Pause'}
+                </button>
+              )}
               <button
                 onClick={handleEnd}
                 disabled={transcript.length === 0 && !interimText.trim()}
