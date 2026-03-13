@@ -10,7 +10,7 @@ interface VoiceInputButtonProps {
   disabled?: boolean;
 }
 
-const VoiceInputButton = ({ onTranscript, disabled }: VoiceInputButtonProps) => {
+const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButtonProps) => {
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
