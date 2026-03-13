@@ -399,11 +399,11 @@ const WritePerspective = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button onClick={() => {
-            if (step === 'topic') safeGoBack(navigate);
+            if (step === 'topic') setStep('intake');
             else if (step === 'avatar') {
               if (!isA) setStep('briefing');
               else if (isQuick && caseData?.topic === null) setStep('topic');
-              else safeGoBack(navigate);
+              else setStep('intake');
             }
             else if (step === 'write') setStep('avatar');
             else if (step === 'intent') setStep('write');
