@@ -55,6 +55,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   });
 
   const isTimerRunningRef = useRef(false);
+  const usageCommittedRef = useRef(false);
   const activeSpeakerRef = useRef<'a' | 'b'>('a');
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
