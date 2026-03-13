@@ -7,6 +7,7 @@ import LegalFooter from '@/components/LegalFooter';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
+import OnboardingFlow, { ONBOARDING_FLOW_KEY } from '@/components/OnboardingFlow';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import PeaceStreakPill from '@/components/PeaceStreakPill';
 import { createCase, getAllCases } from '@/lib/api';
@@ -31,6 +32,7 @@ const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const [limitModal, setLimitModal] = useState<{ open: boolean; reason: 'quick_limit' | 'real_talk_limit' }>({ open: false, reason: 'quick_limit' });
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
+  const [showOnboardingFlow, setShowOnboardingFlow] = useState(() => !localStorage.getItem(ONBOARDING_FLOW_KEY));
   const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
@@ -146,11 +148,20 @@ const Index = () => {
     setShowOnboarding(false);
   };
 
+  const handleOnboardingFlowComplete = () => {
+    setShowOnboardingFlow(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO />
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {!showOnboarding && showOnboardingFlow && (
+          <OnboardingFlow onComplete={handleOnboardingFlowComplete} />
+        )}
       </AnimatePresence>
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />

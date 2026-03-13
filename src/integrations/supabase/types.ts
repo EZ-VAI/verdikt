@@ -58,6 +58,8 @@ export type Database = {
           mode: string
           other_half_perspective: string | null
           reasoning: string | null
+          relationship_type: string | null
+          session_goal: string | null
           share_token: string
           side_a_avatar: number | null
           side_a_name: string | null
@@ -90,6 +92,8 @@ export type Database = {
           mode?: string
           other_half_perspective?: string | null
           reasoning?: string | null
+          relationship_type?: string | null
+          session_goal?: string | null
           share_token?: string
           side_a_avatar?: number | null
           side_a_name?: string | null
@@ -122,6 +126,8 @@ export type Database = {
           mode?: string
           other_half_perspective?: string | null
           reasoning?: string | null
+          relationship_type?: string | null
+          session_goal?: string | null
           share_token?: string
           side_a_avatar?: number | null
           side_a_name?: string | null
@@ -427,6 +433,36 @@ export type Database = {
           real_talk_count?: number
           usage_date?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      user_onboarding_preferences: {
+        Row: {
+          created_at: string
+          desired_outcome: string
+          device_id: string | null
+          id: string
+          preferred_input_mode: string
+          primary_use_case: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          desired_outcome: string
+          device_id?: string | null
+          id?: string
+          preferred_input_mode: string
+          primary_use_case: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          desired_outcome?: string
+          device_id?: string | null
+          id?: string
+          preferred_input_mode?: string
+          primary_use_case?: string
+          user_id?: string | null
         }
         Relationships: []
       }

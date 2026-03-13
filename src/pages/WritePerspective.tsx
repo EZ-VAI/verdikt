@@ -13,6 +13,7 @@ import AvatarPicker from '@/components/AvatarPicker';
 import LanguagePicker from '@/components/LanguagePicker';
 import TopicPicker from '@/components/TopicPicker';
 import ContentSafetyScreen from '@/components/ContentSafetyScreen';
+import SessionIntake from '@/components/SessionIntake';
 import ShortInputWarning from '@/components/ShortInputWarning';
 import CatTypingPeek from '@/components/CatTypingPeek';
 import CatLongTextReaction from '@/components/CatLongTextReaction';
@@ -29,9 +30,10 @@ import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { safeGoBack } from '@/lib/navigation';
 
-type Step = 'briefing' | 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
+type Step = 'intake' | 'briefing' | 'topic' | 'avatar' | 'write' | 'intent' | 'review' | 'partner';
 
 const WritePerspective = () => {
   const { token, side } = useParams<{ token: string; side: string }>();
@@ -95,12 +97,8 @@ const WritePerspective = () => {
         // Partner B hasn't submitted yet — show briefing first
         setStep('briefing');
       } else {
-        const caseMode = (data as any).mode;
-        if (caseMode === 'quick' && !(data as any).topic) {
-          setStep('topic');
-        } else {
-          setStep('avatar');
-        }
+        // Side A — show intake first
+        setStep('intake');
       }
       setName(isA ? data.side_a_name || '' : data.side_b_name || '');
       setPartnerName(isA ? data.side_b_name || '' : data.side_a_name || '');
@@ -312,6 +310,32 @@ const WritePerspective = () => {
     return <ContentSafetyScreen />;
   }
 
+  // Intake step — full-screen takeover for Side A
+  if (step === 'intake') {
+    return (
+      <SessionIntake
+        onComplete={async (data) => {
+          // Save to case
+          if (caseData?.id) {
+            try {
+              await supabase
+                .from('cases')
+                .update({ relationship_type: data.relationshipType, session_goal: data.sessionGoal } as any)
+                .eq('id', caseData.id);
+            } catch { /* non-critical */ }
+          }
+          const caseMode = (caseData as any)?.mode;
+          if (caseMode === 'quick' && !(caseData as any)?.topic) {
+            setStep('topic');
+          } else {
+            setStep('avatar');
+          }
+        }}
+        onBack={() => safeGoBack(navigate)}
+      />
+    );
+  }
+
   // Briefing step — full-screen takeover for Partner B
   if (step === 'briefing') {
     return (
@@ -376,11 +400,11 @@ const WritePerspective = () => {
           animate={{ opacity: 1, y: 0 }}
         >
           <button onClick={() => {
-            if (step === 'topic') safeGoBack(navigate);
+            if (step === 'topic') setStep('intake');
             else if (step === 'avatar') {
               if (!isA) setStep('briefing');
               else if (isQuick && caseData?.topic === null) setStep('topic');
-              else safeGoBack(navigate);
+              else setStep('intake');
             }
             else if (step === 'write') setStep('avatar');
             else if (step === 'intent') setStep('write');
