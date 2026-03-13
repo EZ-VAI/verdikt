@@ -148,6 +148,10 @@ const Index = () => {
     setShowOnboarding(false);
   };
 
+  const handleOnboardingFlowComplete = () => {
+    setShowOnboardingFlow(false);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO />
