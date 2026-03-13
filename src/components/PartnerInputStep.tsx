@@ -356,8 +356,11 @@ const PartnerInputStep = ({
               />
             </div>
             <textarea
-              value={partnerStory}
-              onChange={(e) => setPartnerStory(e.target.value)}
+              value={interimVoice ? partnerStory + (partnerStory ? ' ' : '') + interimVoice : partnerStory}
+              onChange={(e) => {
+                setPartnerStory(e.target.value);
+                setInterimVoice('');
+              }}
               placeholder={isQuick ? t('partner.quick_placeholder') : t('partner.story_placeholder')}
               className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-36'}`}
             />
