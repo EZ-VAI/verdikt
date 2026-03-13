@@ -27,7 +27,7 @@ export const JUDGE_AVATARS: JudgeAvatar[] = [
     id: 'classic',
     src: judgeClassic,
     name: 'Wulalamu',
-    premium: true,
+    premium: false,
     personality: 'Wise, slow, speaks in short cryptic sentences. Every verdict sounds like ancient wisdom.',
     exampleLine: 'Both have spoken. The answer was always known.',
   },
