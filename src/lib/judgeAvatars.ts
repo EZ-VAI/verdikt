@@ -35,7 +35,7 @@ export const JUDGE_AVATARS: JudgeAvatar[] = [
     id: 'officer',
     src: judgeOfficer,
     name: 'Polipupu',
-    premium: true,
+    premium: false,
     personality: 'Blunt, zero patience, states facts and moves on. No fluff whatsoever.',
     exampleLine: 'Partner A is wrong. Case closed.',
   },
