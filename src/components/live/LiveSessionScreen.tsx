@@ -96,8 +96,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     const trimmed = text.trim();
     if (!trimmed) return;
 
+    // Deduplicate: skip if last entry from same speaker has identical or containing text
     const last = transcriptRef.current[transcriptRef.current.length - 1];
-    if (last?.speaker === speaker && last.text === trimmed) {
+    if (last?.speaker === speaker && (last.text === trimmed || last.text.includes(trimmed) || trimmed.includes(last.text))) {
       setInterimText('');
       interimTextRef.current = '';
       return;
@@ -341,15 +342,30 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     } catch {}
   }, [connectionState, flushPendingTranscript, scribe, handleStartRecording]);
 
-  const handleSpeakerSwitch = useCallback(async (speaker: 'a' | 'b') => {
+  const handleSpeakerSwitch = useCallback((speaker: 'a' | 'b') => {
     if (speaker === activeSpeakerRef.current) return;
 
-    if (connectionState === 'listening' && interimTextRef.current.trim()) {
-      await flushPendingTranscript();
+    const previousSpeaker = activeSpeakerRef.current;
+
+    // Immediately capture any pending interim text under the PREVIOUS speaker
+    // before updating activeSpeakerRef, to avoid mis-attribution
+    const pending = interimTextRef.current.trim();
+    if (pending && connectionState === 'listening') {
+      appendFinalEntry(pending, previousSpeaker);
+      // Clear interim so the committed callback won't duplicate it
+      setInterimText('');
+      interimTextRef.current = '';
     }
 
+    // Now switch speaker
     setActiveSpeaker(speaker);
-  }, [connectionState, flushPendingTranscript]);
+
+    // Fire-and-forget: tell scribe to commit so its buffer resets,
+    // but ignore the callback result since we already saved the text
+    if (scribe.isConnected && typeof scribe.commit === 'function') {
+      try { scribe.commit(); } catch {}
+    }
+  }, [connectionState, appendFinalEntry, scribe]);
 
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', border: 'hsl(350 100% 65%)', text: 'hsl(350 60% 35%)' }
