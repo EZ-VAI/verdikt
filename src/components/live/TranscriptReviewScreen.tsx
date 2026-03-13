@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Edit3, ArrowRight, Loader2, Check, X, Pencil } from 'lucide-react';
+import { Edit3, ArrowRight, Loader2, Check, X, Pencil, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TranscriptEntry } from './LiveSessionScreen';
 
