@@ -136,6 +136,7 @@ Analyze the conversation and provide a structured verdict.`;
       personBMeans: parsed.personBMeans || [],
       mainConflict: parsed.mainConflict || [],
       strongerOnFacts: parsed.strongerOnFacts || { summary: "", leader: "balanced" },
+      winner: parsed.winner || { personAPercent: 50, personBPercent: 50, winnerSide: "tie", summary: "" },
       emotionalTriggers: parsed.emotionalTriggers || [],
       whatToSayNext: parsed.whatToSayNext || [],
       tags: {
