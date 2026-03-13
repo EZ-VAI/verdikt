@@ -14,7 +14,10 @@ import SEO from '@/components/SEO';
 type Step = 'start' | 'session' | 'review' | 'loading' | 'result';
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-const MAX_LIVE_PER_MONTH = 5;
+const FREE_LIVE_PER_MONTH = 3;
+const PREMIUM_LIVE_PER_MONTH = 20;
+const FREE_MAX_DURATION = 600; // 10 minutes
+const PREMIUM_MAX_DURATION = 1800; // 30 minutes
 
 const LiveVerdikt = () => {
   const [step, setStep] = useState<Step>('start');
@@ -81,11 +84,12 @@ const LiveVerdikt = () => {
   const handleStart = async (a: string, b: string, language: string) => {
     if (!user) return;
 
-  // Check monthly limit (premium users bypass)
+    // Check monthly limit (premium users get 20, free users get 3)
     const { data: profile } = await supabase.from('profiles').select('is_premium').eq('id', user.id).single();
-    const isPremium = profile?.is_premium === true;
-    if (!isPremium && monthlyUsage !== null && monthlyUsage >= MAX_LIVE_PER_MONTH) {
-      toast({ title: `You've used all ${MAX_LIVE_PER_MONTH} live sessions this month.`, variant: 'destructive' });
+    const userIsPremium = profile?.is_premium === true;
+    const limit = userIsPremium ? PREMIUM_LIVE_PER_MONTH : FREE_LIVE_PER_MONTH;
+    if (monthlyUsage !== null && monthlyUsage >= limit) {
+      toast({ title: `You've used all ${limit} live sessions this month.`, variant: 'destructive' });
       return;
     }
 
@@ -211,7 +215,9 @@ const LiveVerdikt = () => {
     });
   }, [user]);
 
-  const isAtLimit = !isPremium && monthlyUsage !== null && monthlyUsage >= MAX_LIVE_PER_MONTH;
+  const currentLimit = isPremium ? PREMIUM_LIVE_PER_MONTH : FREE_LIVE_PER_MONTH;
+  const isAtLimit = monthlyUsage !== null && monthlyUsage >= currentLimit;
+  const maxDuration = isPremium ? PREMIUM_MAX_DURATION : FREE_MAX_DURATION;
 
   return (
     <>
@@ -225,7 +231,7 @@ const LiveVerdikt = () => {
               <LiveStartScreen
                 onStart={handleStart}
                 usageCount={monthlyUsage ?? 0}
-                usageLimit={MAX_LIVE_PER_MONTH}
+                usageLimit={currentLimit}
                 isAtLimit={isAtLimit}
               />
             )}
@@ -238,7 +244,7 @@ const LiveVerdikt = () => {
               nameB={nameB}
               sessionId={sessionId}
               language={sessionLang}
-              maxDurationSeconds={600}
+              maxDurationSeconds={maxDuration}
               onEnd={handleSessionEnd}
               onBack={() => setStep('start')}
             />
