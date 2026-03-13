@@ -27,11 +27,11 @@ const INTAKE_STEPS = [
     subtitle: 'Pick your priority for this session',
     key: 'sessionGoal',
     options: [
-      { label: "Who's more right", value: 'whos_right', icon: '⚡' },
-      { label: 'Understand both sides', value: 'understand', icon: '🔍' },
-      { label: 'Calm things down', value: 'calm_down', icon: '🕊️' },
-      { label: 'What to say next', value: 'what_to_say', icon: '💬' },
-      { label: 'Decide if this is worth fixing', value: 'worth_fixing', icon: '🎯' },
+      { label: "Who's more right", value: 'whos_right' },
+      { label: 'Understand both sides', value: 'understand' },
+      { label: 'Calm things down', value: 'calm_down' },
+      { label: 'What to say next', value: 'what_to_say' },
+      { label: 'Decide if this is worth fixing', value: 'worth_fixing' },
     ],
   },
 ] as const;
