@@ -96,7 +96,7 @@ Analyze the conversation and provide a structured verdict.`;
                     description: "Tags that apply to Person B's statements.",
                   },
                 },
-                required: ["personAMeans", "personBMeans", "mainConflict", "strongerOnFacts", "emotionalTriggers", "whatToSayNext", "tagsPersonA", "tagsPersonB"],
+                required: ["personAMeans", "personBMeans", "mainConflict", "strongerOnFacts", "winner", "emotionalTriggers", "whatToSayNext", "tagsPersonA", "tagsPersonB"],
                 additionalProperties: false,
               },
             },
