@@ -552,8 +552,19 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
 
       {/* Bottom controls */}
       <div className={hasContent ? 'sticky bottom-0 shrink-0 px-4 pb-2 pt-1.5 bg-card/95 backdrop-blur-sm border-t border-border/50 safe-area-bottom' : 'shrink-0 px-4 pb-2 pt-1.5'}>
-        <p className="text-[11px] text-muted-foreground text-center mb-1">
-          Tap the person's name before they speak
+        {connectionState === 'connecting' ? (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-[11px] text-amber-500 dark:text-amber-400 text-center mb-1 font-semibold"
+          >
+            ⏳ Connecting… please don't speak yet
+          </motion.p>
+        ) : (
+          <p className="text-[11px] text-muted-foreground text-center mb-1">
+            Tap the person's name before they speak
+          </p>
+        )}
         </p>
 
 
