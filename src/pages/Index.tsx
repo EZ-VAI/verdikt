@@ -32,6 +32,7 @@ const Index = () => {
   const [loading, setLoading] = useState<'quick' | 'real' | null>(null);
   const [limitModal, setLimitModal] = useState<{ open: boolean; reason: 'quick_limit' | 'real_talk_limit' }>({ open: false, reason: 'quick_limit' });
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
+  const [showOnboardingFlow, setShowOnboardingFlow] = useState(() => !localStorage.getItem(ONBOARDING_FLOW_KEY));
   const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
