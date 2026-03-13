@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Edit3, ArrowRight, Loader2, Check, X, Pencil } from 'lucide-react';
+import { Edit3, ArrowRight, Loader2, Check, X, Pencil, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TranscriptEntry } from './LiveSessionScreen';
 
@@ -81,6 +81,17 @@ const TranscriptReviewScreen = ({ transcript: initialTranscript, nameA, nameB, s
     setEditText('');
   };
 
+  const deleteBubble = async (id: string) => {
+    setTranscript(prev => prev.filter(t => t.id !== id));
+    if (sessionId) {
+      await supabase
+        .from('transcript_turns')
+        .delete()
+        .eq('id', id);
+    }
+    if (editingId === id) cancelEdit();
+  };
+
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', accent: 'hsl(350 100% 65%)' }
     : { bg: 'hsl(258 60% 95%)', accent: 'hsl(258 65% 71%)' };
@@ -153,6 +164,13 @@ const TranscriptReviewScreen = ({ transcript: initialTranscript, nameA, nameB, s
                     </span>
                     {isEditing ? (
                       <div className="flex items-center gap-1">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); deleteBubble(entry.id); }}
+                          className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                        </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); saveEdit(); }}
                           className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center"
