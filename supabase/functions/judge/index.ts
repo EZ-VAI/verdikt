@@ -33,6 +33,54 @@ const JUDGE_PERSONAS: Record<string, { name: string; personality: string }> = {
   },
 };
 
+const languageNames: Record<string, string> = {
+  en: "English",
+  zh: "Mandarin Chinese (简体中文)",
+  es: "Spanish",
+  fr: "French",
+  ja: "Japanese",
+  ko: "Korean",
+  de: "German",
+  pt: "Portuguese",
+};
+
+const culturalContext: Record<string, string> = {
+  zh: `You are a native Mandarin Chinese speaker. Think, reason, and write entirely in Chinese.
+Use idioms, slang, and references that resonate with Chinese Gen-Z (Z世代).
+Consider Chinese cultural values like 面子 (face), 孝顺 (filial respect), and modern relationship dynamics in China.
+Use casual internet-era Chinese (e.g. 摆烂, 破防, 整顿, emo) where appropriate.
+Do NOT translate from English — think natively in Chinese from the start.`,
+  ja: `You are a native Japanese speaker. Think, reason, and write entirely in Japanese.
+Consider Japanese cultural context like 空気を読む (reading the room), 本音と建前 (true feelings vs public stance), and modern relationship dynamics.
+Use natural conversational Japanese, not stiff keigo.`,
+  ko: `You are a native Korean speaker. Think, reason, and write entirely in Korean.
+Consider Korean cultural context like 눈치 (social awareness), 정 (deep emotional bonds), and modern Korean relationship dynamics.
+Use natural 반말-style casual Korean where appropriate.`,
+  es: `You are a native Spanish speaker. Think, reason, and write entirely in Spanish.
+Consider Latin/Spanish cultural warmth, family dynamics, and expressive communication styles.
+Use natural colloquial Spanish.`,
+  fr: `You are a native French speaker. Think, reason, and write entirely in French.
+Consider French cultural directness, relationship philosophies, and emotional expression styles.
+Use casual tu-form French, not formal vous.`,
+  de: `You are a native German speaker. Think, reason, and write entirely in German.
+Consider German directness, communication styles, and relationship expectations.
+Use casual du-form German, not formal Sie.`,
+  pt: `You are a native Portuguese speaker. Think, reason, and write entirely in Portuguese.
+Consider Brazilian/Portuguese cultural warmth, expressiveness, and relationship dynamics.
+Use casual colloquial Portuguese.`,
+};
+
+function buildLanguageInstruction(lang: string): string {
+  if (lang === "en") return "";
+  const langName = languageNames[lang] || "English";
+  const cultural = culturalContext[lang] || "";
+  return `\n\nLANGUAGE REQUIREMENT (CRITICAL):
+${cultural}
+The stories are in ${langName}. Your ENTIRE output — every field, every sentence — MUST be written in ${langName}.
+Do NOT think in English and translate. Reason natively in ${langName} from the very first thought.
+Use culturally relevant references, humor, and emotional framing that a native ${langName} speaker would naturally use.`;
+}
+
 const aiCall = async (LOVABLE_API_KEY: string, messages: any[], tools: any[], toolName: string) => {
   const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
@@ -60,8 +108,13 @@ const aiCall = async (LOVABLE_API_KEY: string, messages: any[], tools: any[], to
   return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
 };
 
-function buildJudgePrompt(isQuick: boolean, persona: { name: string; personality: string }): string {
-  const coreDirective = `You are the most honest friend in the group chat. You've heard both sides. You have an opinion and you're not afraid to say it. Write like a real person texting — short sentences, no formal language, no bullet points disguised as analysis. If someone is clearly wrong, say it plainly. If it's genuinely complicated, admit that too, but don't hide behind balanced language. Never use words like: 'demonstrates', 'indicates', 'perspective', 'communication patterns', 'navigating', 'dynamic', 'context'. These are AI words. Use: 'did', 'said', 'wanted', 'ignored', 'forgot', 'lied', 'tried'. One sentence per point. Max 3 points. Sound like a person, not a report. NOTE: Stories may come from voice input — they can be messy, informal, full of filler words and slang. Focus on the substance, not the grammar.`;
+function buildJudgePrompt(isQuick: boolean, persona: { name: string; personality: string }, lang: string): string {
+  const langInstruction = buildLanguageInstruction(lang);
+  const langName = languageNames[lang] || "English";
+  const isNonEnglish = lang !== "en";
+  const langSuffix = isNonEnglish ? ` Write in ${langName}.` : "";
+
+  const coreDirective = `You are the most honest friend in the group chat. You've heard both sides. You have an opinion and you're not afraid to say it. Write like a real person texting — short sentences, no formal language, no bullet points disguised as analysis. If someone is clearly wrong, say it plainly. If it's genuinely complicated, admit that too, but don't hide behind balanced language. Never use words like: 'demonstrates', 'indicates', 'perspective', 'communication patterns', 'navigating', 'dynamic', 'context'. These are AI words. Use: 'did', 'said', 'wanted', 'ignored', 'forgot', 'lied', 'tried'. One sentence per point. Max 3 points. Sound like a person, not a report. NOTE: Stories may come from voice input — they can be messy, informal, full of filler words and slang. Focus on the substance, not the grammar.${langInstruction}`;
 
   const personaInstruction = `Your name is ${persona.name}. Your personality flavor: ${persona.personality}. Apply this personality to your tone, but never compromise the directness and fairness above.`;
 
@@ -77,9 +130,9 @@ Rules:
 
 Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
-2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.
-3. Reasoning: Write 2-3 casual sentences explaining WHY you landed on that split. Be specific about what tipped the scale. Sound like a friend explaining, not a report.
-4. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.
+2. Explanation: Write exactly 3 separate short sentences (not bullets). Each sentence is a standalone finding, max 15 words each.${langSuffix}
+3. Reasoning: Write 2-3 casual sentences explaining WHY you landed on that split. Be specific about what tipped the scale. Sound like a friend explaining, not a report.${langSuffix}
+4. Advice: Exactly 1 sentence, max 20 words. Must be a complete sentence ending with a period.${langSuffix}
 5. No category scores needed — return empty array`;
   }
 
@@ -93,17 +146,18 @@ Rules for ALL text output:
 
 Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
-2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.
-3. Reasoning: Write 7-8 casual sentences explaining WHY you made this verdict. Walk through your thought process like a friend breaking it down. Be specific — reference what each person said or did. Sound warm and real, not clinical.
-4. Advice: Exactly 1 sentence, max 20 words. Must end with a period.
-5. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).`;
+2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.${langSuffix}
+3. Reasoning: Write 7-8 casual sentences explaining WHY you made this verdict. Walk through your thought process like a friend breaking it down. Be specific — reference what each person said or did. Sound warm and real, not clinical.${langSuffix}
+4. Advice: Exactly 1 sentence, max 20 words. Must end with a period.${langSuffix}
+5. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).${langSuffix}`;
 }
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const { caseId } = await req.json();
+    const { caseId, language } = await req.json();
+    const lang = language || "en";
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -122,6 +176,11 @@ serve(async (req) => {
     const isQuick = caseData.mode === 'quick';
     const judgeId = caseData.judge_id || 'default';
     const persona = JUDGE_PERSONAS[judgeId] || JUDGE_PERSONAS['default'];
+
+    const isNonEnglish = lang !== "en";
+    const langName = languageNames[lang] || "English";
+    const langSuffix = isNonEnglish ? ` Respond ENTIRELY in ${langName}.` : "";
+    const langInstruction = buildLanguageInstruction(lang);
 
     const topicLine = caseData.topic ? `Topic: ${caseData.topic}\n\n` : '';
     const trueIntentLine = caseData.true_intent ? `\n\n[Private context - ${caseData.side_a_name}'s underlying need: "${caseData.true_intent}"]` : '';
@@ -144,19 +203,19 @@ serve(async (req) => {
 - Maximum 4-5 sentences total
 - Write in third person using their names
 - Must be complete sentences ending with periods
-- No bullet points, no headers — just a clean paragraph`
+- No bullet points, no headers — just a clean paragraph${langInstruction}`
           },
-          { role: "user", content: storyContext }
+          { role: "user", content: `${storyContext}${langSuffix}` }
         ],
         [{
           type: "function",
           function: {
             name: "generate_recap",
-            description: "Generate a unified factual recap of both stories",
+            description: `Generate a unified factual recap of both stories.${langSuffix}`,
             parameters: {
               type: "object",
               properties: {
-                recap: { type: "string", description: "4-5 sentence factual recap paragraph" },
+                recap: { type: "string", description: `4-5 sentence factual recap paragraph.${langSuffix}` },
               },
               required: ["recap"],
               additionalProperties: false,
@@ -187,19 +246,19 @@ STRICT RULES:
 - Output 2-3 short sentences about what Partner A's other half might be thinking/feeling
 - Be calm, honest, empathetic. No emojis. No bullet points. No headers.
 - Write as plain sentences, concise and simple.
-- Maximum 30 words total.${intentContext}`
+- Maximum 30 words total.${intentContext}${langInstruction}`
             },
-            { role: "user", content: storyContext }
+            { role: "user", content: `${storyContext}${langSuffix}` }
           ],
           [{
             type: "function",
             function: {
               name: "other_half_perspective",
-              description: "Generate concise sentences about what the partner might be thinking/feeling",
+              description: `Generate concise sentences about what the partner might be thinking/feeling.${langSuffix}`,
               parameters: {
                 type: "object",
                 properties: {
-                  perspective: { type: "string", description: "2-3 short concise sentences, max 30 words total" },
+                  perspective: { type: "string", description: `2-3 short concise sentences, max 30 words total.${langSuffix}` },
                 },
                 required: ["perspective"],
                 additionalProperties: false,
@@ -215,35 +274,35 @@ STRICT RULES:
     }
 
     // Step 3: Judge with persona
-    const systemPrompt = buildJudgePrompt(isQuick, persona);
+    const systemPrompt = buildJudgePrompt(isQuick, persona, lang);
 
     const judgment = await aiCall(LOVABLE_API_KEY,
       [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Judge this quarrel:\n\n${storyContext}` }
+        { role: "user", content: `Judge this quarrel:\n\n${storyContext}${langSuffix}` }
       ],
       [{
         type: "function",
         function: {
           name: "deliver_judgment",
-          description: "Deliver judgment with category breakdowns",
+          description: `Deliver judgment with category breakdowns.${langSuffix}`,
           parameters: {
             type: "object",
             properties: {
               side_a_percentage: { type: "number", description: "How RIGHT side A is (0-100). Higher = more right." },
               side_b_percentage: { type: "number", description: "How RIGHT side B is (0-100). Higher = more right." },
-              explanation: { type: "string", description: "Exactly 3 short sentences separated by newlines, each max 15 words" },
-              reasoning: { type: "string", description: "Casual explanation of why this verdict was reached" },
-              advice: { type: "string", description: "Exactly 1 casual sentence, max 20 words" },
+              explanation: { type: "string", description: `Exactly 3 short sentences separated by newlines, each max 15 words.${langSuffix}` },
+              reasoning: { type: "string", description: `Casual explanation of why this verdict was reached.${langSuffix}` },
+              advice: { type: "string", description: `Exactly 1 casual sentence, max 20 words.${langSuffix}` },
               category_scores: {
                 type: "array",
                 items: {
                   type: "object",
                   properties: {
-                    topic: { type: "string", description: "Short topic name, 2-3 words" },
+                    topic: { type: "string", description: `Short topic name, 2-3 words.${langSuffix}` },
                     side_a_pct: { type: "number" },
                     side_b_pct: { type: "number" },
-                    reason: { type: "string", description: "One sentence, max 12 words" },
+                    reason: { type: "string", description: `One sentence, max 12 words.${langSuffix}` },
                   },
                   required: ["topic", "side_a_pct", "side_b_pct", "reason"],
                 },

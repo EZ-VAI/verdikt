@@ -224,7 +224,7 @@ const JudgmentResult = () => {
     setJudging(true);
     try {
       const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
-      const result = await requestJudgment(caseData.id, savedJudgeId);
+      const result = await requestJudgment(caseData.id, savedJudgeId, lang);
       const merged = { ...caseData, ...result, status: 'judged' };
       setCaseData(merged);
       // Loser-only reveal
