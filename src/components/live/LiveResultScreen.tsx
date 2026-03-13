@@ -138,7 +138,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Main conflict */}
-        <ScrollReveal delay={0.05}>
+        <ScrollReveal delay={0.1}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>Main conflict</h3>
             {result.mainConflict.map((item, i) => (
@@ -150,7 +150,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Who is stronger on facts */}
-        <ScrollReveal delay={0.1}>
+        <ScrollReveal delay={0.15}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>Who is stronger on facts</h3>
             <div className="rounded-xl px-4 py-3" style={{
@@ -162,7 +162,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Emotional triggers */}
-        <ScrollReveal delay={0.15}>
+        <ScrollReveal delay={0.2}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>Emotional triggers</h3>
             <div className="flex flex-wrap gap-2">
@@ -176,7 +176,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* What to say next */}
-        <ScrollReveal delay={0.2}>
+        <ScrollReveal delay={0.25}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>What to say next</h3>
             <div className="space-y-2">
@@ -202,7 +202,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
         </ScrollReveal>
 
         {/* Restart */}
-        <ScrollReveal delay={0.25}>
+        <ScrollReveal delay={0.3}>
           <button
             onClick={onRestart}
             className="w-full py-3.5 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-2 transition-all active:scale-[0.97]"
