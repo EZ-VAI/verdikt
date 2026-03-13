@@ -65,6 +65,16 @@ Analyze the conversation and provide a structured verdict.`;
                     },
                     required: ["summary", "leader"],
                   },
+                  winner: {
+                    type: "object",
+                    properties: {
+                      personAPercent: { type: "number", description: "Percentage (0-100) of how right Person A is overall." },
+                      personBPercent: { type: "number", description: "Percentage (0-100) of how right Person B is overall. Must sum to 100 with personAPercent." },
+                      winnerSide: { type: "string", description: "Either 'a', 'b', or 'tie'" },
+                      summary: { type: "string", description: "A warm, 1-2 sentence summary of the overall verdict, e.g. 'Both of you have valid points, but...' Be encouraging." },
+                    },
+                    required: ["personAPercent", "personBPercent", "winnerSide", "summary"],
+                  },
                   emotionalTriggers: {
                     type: "array",
                     items: { type: "string" },
