@@ -176,15 +176,17 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
   useEffect(() => { interimTextRef.current = interimText; }, [interimText]);
 
-  // Watch scribe.isConnected to update connectionState
+  // Watch scribe.isConnected to update connectionState AND control timer
   useEffect(() => {
     if (scribe.isConnected) {
       setConnectionState('listening');
+      isTimerRunningRef.current = true;
       setDebugPatch({ scribeConnected: true });
       return;
     }
 
     setDebugPatch({ scribeConnected: false });
+    isTimerRunningRef.current = false;
     setConnectionState(prev => (
       prev === 'connecting' || prev === 'listening' ? 'disconnected' : prev
     ));
