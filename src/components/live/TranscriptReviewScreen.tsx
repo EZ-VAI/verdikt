@@ -165,6 +165,13 @@ const TranscriptReviewScreen = ({ transcript: initialTranscript, nameA, nameB, s
                     {isEditing ? (
                       <div className="flex items-center gap-1">
                         <button
+                          onClick={(e) => { e.stopPropagation(); deleteBubble(entry.id); }}
+                          className="w-6 h-6 rounded-full bg-destructive/10 flex items-center justify-center"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                        </button>
+                        <button
                           onClick={(e) => { e.stopPropagation(); saveEdit(); }}
                           className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center"
                         >
