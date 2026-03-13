@@ -13,13 +13,13 @@ const INTAKE_STEPS = [
     subtitle: 'This helps Verdikt understand the vibe',
     key: 'relationshipType',
     options: [
-      { label: 'Romantic partner', value: 'romantic', icon: '💗' },
-      { label: 'Ex / situationship', value: 'ex_situationship', icon: '💔' },
-      { label: 'Friends', value: 'friends', icon: '🤝' },
-      { label: 'Roommates', value: 'roommates', icon: '🏠' },
-      { label: 'Family', value: 'family', icon: '👨‍👩‍👧' },
-      { label: 'Coworkers', value: 'coworkers', icon: '💼' },
-      { label: 'Other', value: 'other', icon: '🌀' },
+      { label: 'Romantic partner', value: 'romantic' },
+      { label: 'Ex / situationship', value: 'ex_situationship' },
+      { label: 'Friends', value: 'friends' },
+      { label: 'Roommates', value: 'roommates' },
+      { label: 'Family', value: 'family' },
+      { label: 'Coworkers', value: 'coworkers' },
+      { label: 'Other', value: 'other' },
     ],
   },
   {
@@ -27,11 +27,11 @@ const INTAKE_STEPS = [
     subtitle: 'Pick your priority for this session',
     key: 'sessionGoal',
     options: [
-      { label: "Who's more right", value: 'whos_right', icon: '⚡' },
-      { label: 'Understand both sides', value: 'understand', icon: '🔍' },
-      { label: 'Calm things down', value: 'calm_down', icon: '🕊️' },
-      { label: 'What to say next', value: 'what_to_say', icon: '💬' },
-      { label: 'Decide if this is worth fixing', value: 'worth_fixing', icon: '🎯' },
+      { label: "Who's more right", value: 'whos_right' },
+      { label: 'Understand both sides', value: 'understand' },
+      { label: 'Calm things down', value: 'calm_down' },
+      { label: 'What to say next', value: 'what_to_say' },
+      { label: 'Decide if this is worth fixing', value: 'worth_fixing' },
     ],
   },
 ] as const;
@@ -177,7 +177,6 @@ const SessionIntake = ({ onComplete, onBack }: SessionIntakeProps) => {
                   whileTap={{ scale: 0.95 }}
                   whileHover={{ scale: 1.03, boxShadow: '0 4px 16px rgba(255,65,108,0.15)' }}
                 >
-                  <span className="mr-1.5">{opt.icon}</span>
                   {opt.label}
                   {isSelected && (
                     <motion.div

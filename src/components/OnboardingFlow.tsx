@@ -14,11 +14,11 @@ const STEPS = [
     subtitle: 'Pick whichever fits best',
     key: 'primary_use_case',
     options: [
-      { label: 'Relationships', value: 'relationships', icon: '💕' },
-      { label: 'Friends', value: 'friends', icon: '🤝' },
-      { label: 'Roommates', value: 'roommates', icon: '🏠' },
-      { label: 'Family', value: 'family', icon: '👨‍👩‍👧' },
-      { label: 'Everything', value: 'everything', icon: '✨' },
+      { label: 'Relationships', value: 'relationships' },
+      { label: 'Friends', value: 'friends' },
+      { label: 'Roommates', value: 'roommates' },
+      { label: 'Family', value: 'family' },
+      { label: 'Everything', value: 'everything' },
     ],
   },
   {
@@ -26,11 +26,11 @@ const STEPS = [
     subtitle: "No wrong answers here",
     key: 'desired_outcome',
     options: [
-      { label: 'Clarity', value: 'clarity', icon: '🔍' },
-      { label: 'Fairness', value: 'fairness', icon: '⚖️' },
-      { label: 'Better replies', value: 'better_replies', icon: '💬' },
-      { label: 'Conflict repair', value: 'conflict_repair', icon: '🩹' },
-      { label: 'Closure', value: 'closure', icon: '🎯' },
+      { label: 'Clarity', value: 'clarity' },
+      { label: 'Fairness', value: 'fairness' },
+      { label: 'Better replies', value: 'better_replies' },
+      { label: 'Conflict repair', value: 'conflict_repair' },
+      { label: 'Closure', value: 'closure' },
     ],
   },
   {
@@ -38,10 +38,10 @@ const STEPS = [
     subtitle: 'You can always change this later',
     key: 'preferred_input_mode',
     options: [
-      { label: 'Type both sides', value: 'type_both', icon: '⌨️' },
-      { label: 'Upload a conversation', value: 'upload', icon: '📎' },
-      { label: 'Talk live', value: 'talk_live', icon: '🎙️' },
-      { label: 'Not sure yet', value: 'not_sure', icon: '🤷' },
+      { label: 'Type both sides', value: 'type_both' },
+      { label: 'Upload a conversation', value: 'upload' },
+      { label: 'Talk live', value: 'talk_live' },
+      { label: 'Not sure yet', value: 'not_sure' },
     ],
   },
 ] as const;
@@ -229,7 +229,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                   whileTap={{ scale: 0.95 }}
                   whileHover={{ scale: 1.03, boxShadow: '0 4px 16px rgba(255,65,108,0.15)' }}
                 >
-                  <span className="mr-1.5">{opt.icon}</span>
                   {opt.label}
                   {isSelected && (
                     <motion.div
