@@ -229,7 +229,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                   whileTap={{ scale: 0.95 }}
                   whileHover={{ scale: 1.03, boxShadow: '0 4px 16px rgba(255,65,108,0.15)' }}
                 >
-                  <span className="mr-1.5">{opt.icon}</span>
                   {opt.label}
                   {isSelected && (
                     <motion.div
