@@ -96,12 +96,8 @@ const WritePerspective = () => {
         // Partner B hasn't submitted yet — show briefing first
         setStep('briefing');
       } else {
-        const caseMode = (data as any).mode;
-        if (caseMode === 'quick' && !(data as any).topic) {
-          setStep('topic');
-        } else {
-          setStep('avatar');
-        }
+        // Side A — show intake first
+        setStep('intake');
       }
       setName(isA ? data.side_a_name || '' : data.side_b_name || '');
       setPartnerName(isA ? data.side_b_name || '' : data.side_a_name || '');
