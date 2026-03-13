@@ -309,6 +309,32 @@ const WritePerspective = () => {
     return <ContentSafetyScreen />;
   }
 
+  // Intake step — full-screen takeover for Side A
+  if (step === 'intake') {
+    return (
+      <SessionIntake
+        onComplete={async (data) => {
+          // Save to case
+          if (caseData?.id) {
+            try {
+              await supabase
+                .from('cases')
+                .update({ relationship_type: data.relationshipType, session_goal: data.sessionGoal } as any)
+                .eq('id', caseData.id);
+            } catch { /* non-critical */ }
+          }
+          const caseMode = (caseData as any)?.mode;
+          if (caseMode === 'quick' && !(caseData as any)?.topic) {
+            setStep('topic');
+          } else {
+            setStep('avatar');
+          }
+        }}
+        onBack={() => safeGoBack(navigate)}
+      />
+    );
+  }
+
   // Briefing step — full-screen takeover for Partner B
   if (step === 'briefing') {
     return (
