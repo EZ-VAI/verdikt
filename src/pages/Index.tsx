@@ -7,6 +7,7 @@ import LegalFooter from '@/components/LegalFooter';
 import LanguagePicker from '@/components/LanguagePicker';
 import UsageLimitModal from '@/components/UsageLimitModal';
 import OnboardingScreen from '@/components/OnboardingScreen';
+import OnboardingFlow, { ONBOARDING_FLOW_KEY } from '@/components/OnboardingFlow';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import PeaceStreakPill from '@/components/PeaceStreakPill';
 import { createCase, getAllCases } from '@/lib/api';
