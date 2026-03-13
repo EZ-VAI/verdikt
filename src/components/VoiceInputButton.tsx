@@ -89,7 +89,10 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
       }
     };
 
-    recognition.onend = () => setListening(false);
+    recognition.onend = () => {
+      setListening(false);
+      if (onInterim) onInterim('');
+    };
 
     recognitionRef.current = recognition;
     try {
