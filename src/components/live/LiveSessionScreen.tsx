@@ -192,8 +192,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     ));
   }, [scribe.isConnected, setDebugPatch]);
 
-  // Timer + auto-end at max duration
-
+  // Timer + auto-end at max duration + usage commit at 90s
   useEffect(() => {
     timerRef.current = setInterval(() => {
       if (isTimerRunningRef.current) {
@@ -202,12 +201,17 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
           if (next >= maxDurationSeconds) {
             handleEndRef.current();
           }
+          // Commit usage at 90 seconds
+          if (next >= RESTART_CUTOFF_SECONDS && !usageCommittedRef.current) {
+            usageCommittedRef.current = true;
+            onUsageCommit();
+          }
           return next;
         });
       }
     }, 1000);
     return () => clearInterval(timerRef.current);
-  }, [maxDurationSeconds]);
+  }, [maxDurationSeconds, onUsageCommit]);
 
   // Auto-scroll
   useEffect(() => {
