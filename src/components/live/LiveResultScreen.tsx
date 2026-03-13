@@ -83,7 +83,27 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
       </div>
 
       <div className="px-4 py-5 max-w-lg mx-auto pb-24">
-        {/* What each person means */}
+        {/* Winner section */}
+        {result.winner && (
+          <ScrollReveal>
+            <div className={cardStyle}>
+              <div className="flex items-center gap-2 mb-3">
+                <Trophy className="w-4 h-4 text-primary" />
+                <h3 className={titleStyle + ' mb-0'}>The Verdict</h3>
+              </div>
+              <PercentageBar
+                sideAPercent={result.winner.personAPercent}
+                sideBPercent={result.winner.personBPercent}
+                sideAName={nameA}
+                sideBName={nameB}
+                highlightWinner
+              />
+              {result.winner.summary && (
+                <p className="text-sm text-foreground/80 leading-relaxed mt-3">{result.winner.summary}</p>
+              )}
+            </div>
+          </ScrollReveal>
+        )}
         <ScrollReveal>
           <div className={cardStyle}>
             <h3 className={titleStyle}>What each person means</h3>
