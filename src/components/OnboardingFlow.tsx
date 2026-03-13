@@ -65,13 +65,13 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         const deviceId = localStorage.getItem('verdikt-device-id') || crypto.randomUUID();
         localStorage.setItem('verdikt-device-id', deviceId);
 
-        await supabase.from('user_onboarding_preferences').insert({
+        await (supabase.from as any)('user_onboarding_preferences').insert({
           user_id: user?.id || null,
           device_id: deviceId,
           primary_use_case: newAnswers.primary_use_case,
           desired_outcome: newAnswers.desired_outcome,
           preferred_input_mode: newAnswers.preferred_input_mode,
-        } as any);
+        });
       } catch {
         // Non-critical
       }

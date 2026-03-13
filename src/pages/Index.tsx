@@ -158,6 +158,11 @@ const Index = () => {
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
       </AnimatePresence>
+      <AnimatePresence>
+        {!showOnboarding && showOnboardingFlow && (
+          <OnboardingFlow onComplete={handleOnboardingFlowComplete} />
+        )}
+      </AnimatePresence>
       <div className="absolute top-4 right-4 z-50">
         <LanguagePicker />
       </div>
