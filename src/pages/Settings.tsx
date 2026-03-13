@@ -35,7 +35,7 @@ const Settings = () => {
   const { toast } = useToast();
   const { t, lang } = useLanguage();
   const { user, signOut } = useAuth();
-  const [isPremium, setIsPremium] = useState(() => getPremiumTestOverride() ?? false);
+  const [isPremium, setIsPremium] = useState(false);
   const [lockedJudge, setLockedJudge] = useState<JudgeAvatar | null>(null);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   const [showJudgePicker, setShowJudgePicker] = useState(false);
