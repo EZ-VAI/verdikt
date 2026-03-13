@@ -104,7 +104,7 @@ const LiveResultScreen = ({ result, nameA, nameB, onRestart }: LiveResultScreenP
             </div>
           </ScrollReveal>
         )}
-        <ScrollReveal>
+        <ScrollReveal delay={0.05}>
           <div className={cardStyle}>
             <h3 className={titleStyle}>What each person means</h3>
             <div className="space-y-3">
