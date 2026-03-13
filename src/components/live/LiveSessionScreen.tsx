@@ -96,8 +96,9 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     const trimmed = text.trim();
     if (!trimmed) return;
 
+    // Deduplicate: skip if last entry from same speaker has identical or containing text
     const last = transcriptRef.current[transcriptRef.current.length - 1];
-    if (last?.speaker === speaker && last.text === trimmed) {
+    if (last?.speaker === speaker && (last.text === trimmed || last.text.includes(trimmed) || trimmed.includes(last.text))) {
       setInterimText('');
       interimTextRef.current = '';
       return;
