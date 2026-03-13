@@ -422,6 +422,20 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const isIdle = connectionState === 'idle';
   const isRecording = connectionState === 'listening';
   const hasContent = transcript.length > 0 || !!interimText;
+  const canRestart = elapsed < RESTART_CUTOFF_SECONDS && !isIdle;
+
+  const handleRestart = useCallback(async () => {
+    isTimerRunningRef.current = false;
+    try { scribe.disconnect(); } catch {}
+    setConnectionState('idle');
+    setTranscript([]);
+    transcriptRef.current = [];
+    setInterimText('');
+    interimTextRef.current = '';
+    setElapsed(0);
+    usageCommittedRef.current = false;
+    onRestart();
+  }, [scribe, onRestart]);
 
   return (
     <div className="h-screen flex flex-col bg-background">
