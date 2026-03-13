@@ -84,11 +84,12 @@ const LiveVerdikt = () => {
   const handleStart = async (a: string, b: string, language: string) => {
     if (!user) return;
 
-  // Check monthly limit (premium users bypass)
+    // Check monthly limit (premium users get 20, free users get 3)
     const { data: profile } = await supabase.from('profiles').select('is_premium').eq('id', user.id).single();
-    const isPremium = profile?.is_premium === true;
-    if (!isPremium && monthlyUsage !== null && monthlyUsage >= MAX_LIVE_PER_MONTH) {
-      toast({ title: `You've used all ${MAX_LIVE_PER_MONTH} live sessions this month.`, variant: 'destructive' });
+    const userIsPremium = profile?.is_premium === true;
+    const limit = userIsPremium ? PREMIUM_LIVE_PER_MONTH : FREE_LIVE_PER_MONTH;
+    if (monthlyUsage !== null && monthlyUsage >= limit) {
+      toast({ title: `You've used all ${limit} live sessions this month.`, variant: 'destructive' });
       return;
     }
 
