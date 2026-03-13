@@ -81,6 +81,17 @@ const TranscriptReviewScreen = ({ transcript: initialTranscript, nameA, nameB, s
     setEditText('');
   };
 
+  const deleteBubble = async (id: string) => {
+    setTranscript(prev => prev.filter(t => t.id !== id));
+    if (sessionId) {
+      await supabase
+        .from('transcript_turns')
+        .delete()
+        .eq('id', id);
+    }
+    if (editingId === id) cancelEdit();
+  };
+
   const speakerColor = (s: 'a' | 'b') => s === 'a'
     ? { bg: 'hsl(350 80% 95%)', accent: 'hsl(350 100% 65%)' }
     : { bg: 'hsl(258 60% 95%)', accent: 'hsl(258 65% 71%)' };
