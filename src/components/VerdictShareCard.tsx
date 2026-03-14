@@ -60,44 +60,44 @@ function drawCardToCanvas(
   ctx.globalAlpha = 1;
 
   const pad = isStory ? 56 : 48;
-  let y = pad;
+  let y = isStory ? 80 : 48;
 
-  // Logo icon
-  const iconSize = isStory ? 72 : 60;
-  const logoGrad = ctx.createLinearGradient(pad, y, pad + iconSize, y + iconSize);
-  logoGrad.addColorStop(0, '#FF416C');
-  logoGrad.addColorStop(1, '#FF6B35');
-  ctx.fillStyle = logoGrad;
-  roundRect(ctx, pad, y, iconSize, iconSize, 16);
-  ctx.fill();
-  // Cat emoji in icon
-  ctx.font = `${isStory ? 40 : 34}px serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillText('🐱', pad + iconSize / 2, y + iconSize / 2 + 2);
+  // Warm cream background
+  const bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
+  bg.addColorStop(0, '#FFFBF5');
+  bg.addColorStop(0.5, '#FFF0E0');
+  bg.addColorStop(1, '#FFE8D6');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
 
-  // "Verdikt" text
-  const textX = pad + iconSize + 16;
+  // Subtle decorative circles
+  ctx.globalAlpha = 0.06;
+  ctx.fillStyle = SIDE_A_COLOR;
+  ctx.beginPath(); ctx.arc(W + 40, -40, 160, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = SIDE_B_COLOR;
+  ctx.beginPath(); ctx.arc(-30, H + 30, 120, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Emotional hook headline
+  const hookLines = [
+    'We asked AI to judge our argument.',
+    'The verdict is in.',
+  ];
+  const hookLine = hookLines[Math.floor(Math.random() * hookLines.length)];
+  ctx.font = `900 ${isStory ? 46 : 36}px Nunito, sans-serif`;
+  ctx.fillStyle = '#2C1810';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = `900 ${isStory ? 36 : 30}px Nunito, sans-serif`;
-  ctx.fillStyle = SIDE_A_COLOR;
-  ctx.fillText('Verdikt', textX, y + 4);
-  ctx.font = `600 ${isStory ? 16 : 14}px Nunito, sans-serif`;
-  ctx.fillStyle = '#999999';
-  ctx.fillText('THE CAT HAS DECIDED', textX, y + (isStory ? 44 : 38));
-
-  y += iconSize + (isStory ? 60 : 40);
+  wrapText(ctx, hookLine, pad, y, W - pad * 2, isStory ? 56 : 44);
+  y += isStory ? 130 : 100;
 
   // Topic
   const topic = caseData?.topic;
   if (topic) {
-    ctx.font = `700 ${isStory ? 20 : 18}px Nunito, sans-serif`;
-    ctx.fillStyle = SIDE_A_COLOR;
-    ctx.letterSpacing = '1px';
+    ctx.font = `700 ${isStory ? 18 : 16}px Nunito, sans-serif`;
+    ctx.fillStyle = '#CCBBAA';
     ctx.fillText(`Re: ${topic}`.toUpperCase(), pad, y);
-    y += isStory ? 40 : 32;
+    y += isStory ? 36 : 28;
   }
 
   // IRON LAW: normalize percentages
