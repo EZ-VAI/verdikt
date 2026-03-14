@@ -106,6 +106,8 @@ const JudgmentResult = () => {
   const [caseData, setCaseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [judging, setJudging] = useState(false);
+  const judgingStartRef = useRef<number>(0);
+  const pendingResultRef = useRef<any>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [_showPartnerFeelings, _setShowPartnerFeelings] = useState(false);
   const [showShareCard, setShowShareCard] = useState(false);
