@@ -17,7 +17,8 @@ interface DramaticRevealProps {
 const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
   const { lang } = useLanguage();
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
-  
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，都给我坐下。' : 'Both of you. Sit down.')
@@ -33,9 +34,9 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
     const t1 = setTimeout(() => setPhase('name'), 1000);
     const t2 = setTimeout(() => setPhase('line'), 2000);
     const t3 = setTimeout(() => setPhase('exit'), 3500);
-    const t4 = setTimeout(onComplete, 4100);
+    const t4 = setTimeout(() => onCompleteRef.current(), 4100);
     return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
-  }, [onComplete]);
+  }, []);
 
   return (
     <AnimatePresence>
