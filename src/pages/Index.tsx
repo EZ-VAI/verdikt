@@ -186,25 +186,15 @@ const Index = () => {
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={judgeId}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.35 }}
-                className="w-full h-full"
-              >
-                <AutoPlayVideo
-                  key={judgeId}
-                  src={getJudgeVideo(judgeId)}
-                  fallbackSrc={getJudgeAvatar(judgeId).src}
-                  fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
-                  className="w-full h-full object-cover pointer-events-none"
-                  style={{}}
-                />
-              </motion.div>
-            </AnimatePresence>
+            <div className="w-full h-full">
+              <AutoPlayVideo
+                src={getJudgeVideo(judgeId)}
+                fallbackSrc={getJudgeAvatar(judgeId).src}
+                fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
+                className="w-full h-full object-cover pointer-events-none"
+                style={judgeId === 'default' ? undefined : { filter: 'brightness(1.1) saturate(1.03)' }}
+              />
+            </div>
           </motion.div>
         </motion.div>
 
