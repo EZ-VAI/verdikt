@@ -355,7 +355,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.someone': '有人',
     'briefing.context': '{name}发起了一次裁决。',
     'briefing.context_suffix': '发起了一次裁决。',
-    'briefing.the_argument': '争的是：',
+    'briefing.the_argument': '关于：',
     'briefing.their_take': '对方说的：',
     'briefing.generic_topic': '对方发起了一个裁决',
     'briefing.explainer': '双方各写各的，互相看不到。提交后AI会分析谁更有道理。',
