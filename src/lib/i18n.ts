@@ -215,7 +215,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'premium.stay': 'Stay with Mubabawu',
     'premium.beta_badge': 'Open Beta',
     'premium.beta_title': 'All premium features are free during beta',
-    'premium.beta_desc': 'We're testing everything out. Enjoy full access while it lasts — no payment needed.',
+    'premium.beta_desc': "We're testing everything out. Enjoy full access while it lasts — no payment needed.",
     'premium.try_judges': 'Try switching the judge',
     'premium.feat_pattern': 'Pattern Analysis',
     'premium.feat_pattern_desc': 'AI-powered insights across your case history. Spot recurring triggers and growth.',
