@@ -166,11 +166,13 @@ const AutoPlayVideo = ({
     };
   }, [isPlaying, forcePlay]);
 
-  const shouldShowVideo = playingSrcKey === srcKey && (isPlaying || hasPlayedOnce);
+  const shouldShowVideo = fallbackSrc
+    ? playingSrcKey === srcKey && (isPlaying || hasPlayedOnce)
+    : true;
 
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
-      <div className="absolute inset-0 z-30" style={{ background: 'transparent' }} />
+      <div className="absolute inset-0 z-30 pointer-events-none" style={{ background: 'transparent' }} />
 
       {fallbackSrc && !shouldShowVideo && (
         <img
@@ -200,6 +202,10 @@ const AutoPlayVideo = ({
         controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
         onCanPlay={(event) => {
           onCanPlay?.(event);
+          forcePlay();
+        }}
+        onLoadedMetadata={(event) => {
+          onLoadedMetadata?.(event);
           forcePlay();
         }}
         onLoadedData={(event) => {
