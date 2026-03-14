@@ -31,13 +31,12 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
     : winnerName;
 
   useEffect(() => {
-    // 0.4s silence → thinking → 1.2s name → 1.2s tagline → exit at 3.4s → complete at 4s
-    // 5.2s total: 0.5s silence → thinking → 1.2s name → 1.8s tagline → 0.7s exit
+    // 0.5s silence → thinking → 1.5s name → 2.5s tagline → 0.8s exit → complete
     const t0 = setTimeout(() => setPhase('thinking'), 500);
-    const t1 = setTimeout(() => setPhase('name'), 1000);
-    const t2 = setTimeout(() => setPhase('line'), 2200);
-    const t3 = setTimeout(() => setPhase('exit'), 4500);
-    const t4 = setTimeout(() => onCompleteRef.current(), 5200);
+    const t1 = setTimeout(() => setPhase('name'), 1200);
+    const t2 = setTimeout(() => setPhase('line'), 2700);
+    const t3 = setTimeout(() => setPhase('exit'), 5500);
+    const t4 = setTimeout(() => onCompleteRef.current(), 6300);
     return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
   }, []);
 
