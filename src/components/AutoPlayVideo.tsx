@@ -87,7 +87,7 @@ const AutoPlayVideo = ({
   }, [isPlaying, forcePlay]);
 
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-full overflow-hidden">
       {/* Only show fallback on first-ever load; never flash poster during judge switching */}
       {fallbackSrc && !hasPlayedOnce && (
         <img
