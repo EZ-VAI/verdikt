@@ -528,7 +528,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'cat.lopsided': '结果明显',
     'verdict.login_cta': '登录看判决理由',
     'verdict.login_email': '或用邮箱登录',
-    'verdict.login_quick': '5秒搞定，记录自动保存',
+    'verdict.login_quick': '快速登录，记录自动保存',
     'verdict.skip_this_time': '先跳过',
     'verdict.benefit_streak': '记录和平天数',
     'verdict.benefit_history': '查看历史裁决',
