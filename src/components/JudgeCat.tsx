@@ -46,7 +46,7 @@ const JudgeCat = ({ size = 'md', animate = true, verdictMood = null }: JudgeCatP
   return (
     <motion.div
       className={`${sizeClasses[size]} ${size === 'sm' ? 'rounded-xl overflow-hidden' : ''} ${size !== 'sm' && isSamoyed ? 'rounded-full overflow-hidden' : ''}`}
-      style={{ backgroundColor: '#F6EBCF' }}
+      style={{ backgroundColor: '#FFFBF5' }}
       animate={animate ? { y: [0, -5, 0] } : {}}
       transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
     >

@@ -184,7 +184,7 @@ const Index = () => {
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
-            style={{ background: '#F6EBCF', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
             <AnimatePresence mode="wait">
               <motion.div
