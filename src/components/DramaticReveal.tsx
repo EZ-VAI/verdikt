@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
-import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
   winnerName: string;
@@ -17,10 +16,24 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   const judgeId = getSavedJudgeId();
   const revealVideo = getJudgeRevealVideo(judgeId);
   const judgeAvatar = getJudgeAvatar(judgeId);
+
+  // Aggressively try to play the video on mount
+  const tryPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.playsInline = true;
+    const p = v.play();
+    if (p?.then) {
+      p.then(() => setVideoReady(true)).catch(() => {});
+    }
+  }, []);
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
