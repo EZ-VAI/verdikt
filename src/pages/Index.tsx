@@ -167,11 +167,12 @@ const Index = () => {
           <OnboardingFlow onComplete={handleOnboardingFlowComplete} />
         )}
       </AnimatePresence>
-      <div className="absolute top-4 right-4 z-50">
-        <LanguagePicker />
-      </div>
-
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
+        {/* Language picker above hero */}
+        <div className="w-full max-w-sm flex justify-end mb-3">
+          <LanguagePicker />
+        </div>
+
         {/* Hero mascot */}
         <motion.div
           className="mb-3"
@@ -183,7 +184,7 @@ const Index = () => {
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
-            style={{ background: '#F6EBCF', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
             <AnimatePresence mode="wait">
               <motion.div
