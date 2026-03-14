@@ -70,7 +70,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const { lang } = useLanguage();
 
   const scribeLanguageCode: Record<string, string> = {
-    en: 'en', zh: 'cmn', es: 'es', fr: 'fr',
+    en: 'en', zh: 'zh', es: 'es', fr: 'fr',
     ja: 'ja', ko: 'ko', de: 'de', pt: 'pt',
   };
 
