@@ -12,6 +12,12 @@ import videoWowuwu from '@/assets/animations/wowuwu.mp4';
 import videoBakaku from '@/assets/animations/bakaku.mp4';
 import videoWachuchu from '@/assets/animations/wachuchu.mp4';
 
+import revealDefault from '@/assets/mubabawu_thinking-2.mp4';
+import revealWulalamu from '@/assets/animations/reveal-wulalamu.mp4';
+import revealPolipupu from '@/assets/animations/reveal-polipupu.mp4';
+import revealBakaku from '@/assets/animations/reveal-bakaku.mp4';
+import revealWachuchu from '@/assets/animations/reveal-wachuchu.mp4';
+
 export const JUDGE_VIDEO_MAP: Record<string, string> = {
   default: videoDefault,
   classic: videoWulalamu,
@@ -21,8 +27,21 @@ export const JUDGE_VIDEO_MAP: Record<string, string> = {
   witch: videoWachuchu,
 };
 
+export const JUDGE_REVEAL_VIDEO_MAP: Record<string, string> = {
+  default: revealDefault,
+  classic: revealWulalamu,
+  officer: revealPolipupu,
+  royal: '', // placeholder — static image fallback
+  noir: revealBakaku,
+  witch: revealWachuchu,
+};
+
 export function getJudgeVideo(id: string): string {
   return JUDGE_VIDEO_MAP[id] || videoWulalamu;
+}
+
+export function getJudgeRevealVideo(id: string): string {
+  return JUDGE_REVEAL_VIDEO_MAP[id] || revealDefault;
 }
 
 export interface JudgeAvatar {

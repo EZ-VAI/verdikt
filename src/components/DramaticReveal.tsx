@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
-import mubabawuThinking from '@/assets/mubabawu_thinking-2.mp4';
-import judgeDefault from '@/assets/judges-clean/judge-default.png';
-import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
+import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
@@ -20,6 +18,10 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
+  const judgeId = getSavedJudgeId();
+  const revealVideo = getJudgeRevealVideo(judgeId);
+  const judgeAvatar = getJudgeAvatar(judgeId);
+
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，都给我坐下。' : 'Both of you. Sit down.')
     : (lang === 'zh' ? '你给我过来。' : 'We need to talk.');
@@ -29,7 +31,6 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
     : loserName;
 
   useEffect(() => {
-    // 0.5s silence → 0.5s thinking cat → name → tagline → exit
     const t0 = setTimeout(() => setPhase('thinking'), 500);
     const t1 = setTimeout(() => setPhase('name'), 1000);
     const t2 = setTimeout(() => setPhase('line'), 2000);
@@ -48,7 +49,7 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6, ease: 'easeInOut' }}
         >
-          {/* Mubabawu video avatar */}
+          {/* Judge reveal animation */}
           <motion.div
             className="w-[140px] h-[140px] overflow-hidden rounded-[32px] mb-8"
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
@@ -56,14 +57,22 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
           >
-            <AutoPlayVideo
-              src={mubabawuThinking}
-              
-              fallbackSrc={judgeDefault}
-              fallbackAlt="Mascot dramatic fallback"
-              className="w-full h-full object-cover pointer-events-none"
-              style={{ mixBlendMode: 'multiply' }}
-            />
+            {revealVideo ? (
+              <AutoPlayVideo
+                src={revealVideo}
+                fallbackSrc={judgeAvatar.src}
+                fallbackAlt={`${judgeAvatar.name} dramatic reveal`}
+                className="w-full h-full object-cover pointer-events-none"
+                style={{ mixBlendMode: 'multiply' }}
+              />
+            ) : (
+              <img
+                src={judgeAvatar.src}
+                alt={judgeAvatar.name}
+                className="w-full h-full object-contain pointer-events-none"
+                draggable={false}
+              />
+            )}
           </motion.div>
 
           {/* Loser name */}
