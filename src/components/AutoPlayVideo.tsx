@@ -40,8 +40,8 @@ const AutoPlayVideo = ({
   }, []);
 
   useEffect(() => {
-    setIsPlaying(false);
-    forcePlay();
+    // Don't reset isPlaying on source change if we've played before — prevents flash
+    if (!hasPlayedOnce) setIsPlaying(false);
 
     const unlockPlayback = () => forcePlay();
 
@@ -110,7 +110,7 @@ const AutoPlayVideo = ({
         disablePictureInPicture
         disableRemotePlayback
         controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
-        poster={fallbackSrc || undefined}
+        poster={hasPlayedOnce ? undefined : (fallbackSrc || undefined)}
         onCanPlay={(event) => {
           onCanPlay?.(event);
           forcePlay();

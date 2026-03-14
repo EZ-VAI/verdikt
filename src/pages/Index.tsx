@@ -1,8 +1,8 @@
 // Judge-reactive hero animation
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download } from 'lucide-react';
+import { Download, Sparkles } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import LegalFooter from '@/components/LegalFooter';
 import LanguagePicker from '@/components/LanguagePicker';
@@ -11,9 +11,10 @@ import OnboardingScreen from '@/components/OnboardingScreen';
 import OnboardingFlow, { ONBOARDING_FLOW_KEY } from '@/components/OnboardingFlow';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import PeaceStreakPill from '@/components/PeaceStreakPill';
+import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange } from '@/lib/judgeAvatars';
+import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS } from '@/lib/judgeAvatars';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
@@ -35,6 +36,7 @@ const Index = () => {
   const [showOnboardingFlow, setShowOnboardingFlow] = useState(() => !localStorage.getItem(ONBOARDING_FLOW_KEY));
   const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
   const [judgeId, setJudgeId] = useState(getSavedJudgeId);
+  const [showJudgePicker, setShowJudgePicker] = useState(false);
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const { user } = useAuth();
@@ -203,6 +205,39 @@ const Index = () => {
             </div>
           </motion.div>
         </motion.div>
+
+        {/* Small judge switcher button */}
+        <motion.button
+          onClick={() => setShowJudgePicker(!showJudgePicker)}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border mb-1"
+          style={{ background: 'hsl(30 60% 97.5%)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.45 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Sparkles className="w-3 h-3 text-primary" />
+          <span className="text-[11px] font-display font-bold text-foreground/70">
+            {getJudgeAvatar(judgeId).name}
+          </span>
+          <span className="text-[10px] text-muted-foreground">▾</span>
+        </motion.button>
+
+        <AnimatePresence>
+          {showJudgePicker && (
+            <motion.div
+              className="w-full max-w-sm mb-2"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <div className="p-3 rounded-2xl border border-border" style={{ background: 'hsl(30 60% 97.5%)' }}>
+                <JudgeAvatarPicker isPremium onLockedTap={() => {}} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Brand name */}
         <motion.h1
