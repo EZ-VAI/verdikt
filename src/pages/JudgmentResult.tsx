@@ -631,7 +631,7 @@ const JudgmentResult = () => {
                 <ScrollReveal delay={0.1}>
                   <div>
                     <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
-                    <div className="flex flex-col" style={{ gap: '10px' }}>
+                    <div className="flex flex-col" style={{ gap: '14px' }}>
                       {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                         <div
                           key={i}
