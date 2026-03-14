@@ -363,7 +363,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.mode_real': '认真谈谈',
     'briefing.cta': '我来说',
     'briefing.footer': 'Verdikt — AI裁决',
-    'briefing.privacy_note': '对方看不到你写的内容',
+    'briefing.privacy_note': '写下你的真实想法',
     'waiting.game_title': '小游戏',
     'waiting.game_desc': '点击出现的目标，刷新最高分！',
     'waiting.game_start': '开始',
