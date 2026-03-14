@@ -374,7 +374,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.waiting_judgment': '等待裁决中...',
     'result.waiting_both': '等待双方都提交...',
     'result.get_verdict': '开始裁决',
-    'result.deliberating': '猫猫在想...',
+    'result.deliberating': '分析中...',
     'result.take_moment': '稍等一下',
     'result.partner_thinking': '对方可能在想什么',
     'result.explanation': '判决理由',
