@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 interface AutoPlayVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
   fallbackSrc?: string;
   fallbackAlt?: string;
-  posterSrc?: string;
 }
 
 const AutoPlayVideo = ({
@@ -12,12 +11,10 @@ const AutoPlayVideo = ({
   onLoadedData,
   fallbackSrc,
   fallbackAlt = 'Animated mascot',
-  posterSrc,
   ...props
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [useFallback, setUseFallback] = useState(false);
 
   const forcePlay = useCallback(() => {
     const video = videoRef.current;
@@ -33,17 +30,13 @@ const AutoPlayVideo = ({
     const playPromise = video.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
-        .then(() => {
-          setIsPlaying(true);
-          setUseFallback(false);
-        })
-        .catch(() => {
-          setUseFallback(true);
-        });
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     }
   }, []);
 
   useEffect(() => {
+    setIsPlaying(false);
     forcePlay();
 
     const unlockPlayback = () => forcePlay();
@@ -66,7 +59,7 @@ const AutoPlayVideo = ({
       window.removeEventListener('pageshow', unlockPlayback);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [forcePlay]);
+  }, [forcePlay, props.src]);
 
   useEffect(() => {
     if (isPlaying) return;
@@ -87,11 +80,12 @@ const AutoPlayVideo = ({
 
   return (
     <div className="relative w-full h-full">
-      {fallbackSrc && useFallback && (
+      {/* Static judge image always rendered behind video – prevents flash */}
+      {fallbackSrc && (
         <img
           src={fallbackSrc}
           alt={fallbackAlt}
-          className="autoplay-fallback-animation w-full h-full object-cover pointer-events-none"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
           draggable={false}
           loading="eager"
         />
@@ -104,7 +98,6 @@ const AutoPlayVideo = ({
         muted
         playsInline
         preload="auto"
-        poster={posterSrc}
         controls={false}
         disablePictureInPicture
         controlsList="nodownload nofullscreen noremoteplayback"
@@ -116,8 +109,8 @@ const AutoPlayVideo = ({
           onLoadedData?.(event);
           forcePlay();
         }}
-        className={`autoplay-video ${className}`.trim()}
-        style={{ visibility: useFallback && !isPlaying ? 'hidden' : 'visible' }}
+        className={`autoplay-video relative z-10 ${className}`.trim()}
+        style={{ opacity: isPlaying ? 1 : 0, transition: 'opacity 0.3s ease' }}
         {...props}
       />
     </div>
