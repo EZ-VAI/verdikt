@@ -123,7 +123,7 @@ const AutoPlayVideo = ({
           onLoadedData?.(event);
           forcePlay();
         }}
-        className={`autoplay-video relative ${className}`.trim()}
+        className={`autoplay-video absolute inset-0 w-full h-full ${className}`.trim()}
         style={{
           ...props.style,
           opacity: !fallbackSrc ? 1 : (isPlaying || hasPlayedOnce ? 1 : 0),
