@@ -14,19 +14,17 @@ interface PartnerBriefingProps {
 }
 
 const SPEECH_BUBBLES_EN = [
-  "Hmm... I've heard one side. Now convince me. 🐱",
-  "Order in the court! Your turn to speak. ⚖️",
-  "The evidence is piling up... what's YOUR story?",
-  "I've got my gavel ready. Don't disappoint me.",
-  "*adjusts tiny glasses* ...Proceed.",
+  "I've heard one side. Now it's your turn.",
+  "The evidence is building. What's your take?",
+  "Your partner has spoken. Time for your side.",
+  "Let's hear your perspective.",
 ];
 
 const SPEECH_BUBBLES_ZH = [
-  "嗯…听了一方的说法，现在轮到你了 🐱",
-  "肃静！请陈述你的观点 ⚖️",
-  "证据越来越多了…你怎么看？",
-  "锤子准备好了，别让我失望。",
-  "*推了推小眼镜*…请继续。",
+  "听了一方的说法，现在轮到你了。",
+  "证据越来越多了，你怎么看？",
+  "对方已经提交了，该你了。",
+  "请陈述你的观点。",
 ];
 
 const PartnerBriefing = ({ partnerAName, topic, mode, onContinue, sideAStory }: PartnerBriefingProps) => {
