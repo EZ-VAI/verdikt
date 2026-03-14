@@ -201,7 +201,7 @@ const Index = () => {
                   fallbackSrc={getJudgeAvatar(judgeId).src}
                   fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
                   className="w-full h-full object-cover pointer-events-none"
-                  style={{ mixBlendMode: 'multiply' }}
+                  style={{}}
                 />
               </motion.div>
             </AnimatePresence>
