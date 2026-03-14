@@ -1,7 +1,8 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { getAvatar } from '@/lib/catAvatars';
-import { Loader2 } from 'lucide-react';
+import { getSavedJudgeId, getJudgeAvatar } from '@/lib/judgeAvatars';
+import AutoPlayVideo from '@/components/AutoPlayVideo';
 import mubabawuThinking from '@/assets/mubabawu_thinking.mp4';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -12,166 +13,168 @@ interface CatFightAnimationProps {
   sideBName?: string;
 }
 
-const FIGHT_WORDS = ['POW!', 'BONK!', 'HISS!', 'MEOW!', 'SCRATCH!', 'BOP!', 'WHAP!', 'NYA~!'];
-
 const CatFightAnimation = ({ sideAAvatar, sideBAvatar, sideAName, sideBName }: CatFightAnimationProps) => {
   const { t } = useLanguage();
-  const [fightWord, setFightWord] = useState(FIGHT_WORDS[0]);
-  const [wordIndex, setWordIndex] = useState(0);
   const catA = getAvatar(sideAAvatar);
   const catB = getAvatar(sideBAvatar);
+  const judge = getJudgeAvatar(getSavedJudgeId());
+
+  // Cycle which side the judge is "reviewing"
+  const [reviewingSide, setReviewingSide] = useState<'left' | 'center' | 'right'>('center');
 
   useEffect(() => {
+    const sequence = ['center', 'left', 'center', 'right', 'center'] as const;
+    let i = 0;
     const interval = setInterval(() => {
-      setWordIndex((prev) => {
-        const next = (prev + 1) % FIGHT_WORDS.length;
-        setFightWord(FIGHT_WORDS[next]);
-        return next;
-      });
-    }, 800);
+      i = (i + 1) % sequence.length;
+      setReviewingSide(sequence[i]);
+    }, 1800);
     return () => clearInterval(interval);
   }, []);
+
+  const isReviewingA = reviewingSide === 'left';
+  const isReviewingB = reviewingSide === 'right';
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col items-center py-8 space-y-4"
+      transition={{ duration: 0.5 }}
+      className="flex flex-col items-center py-10 space-y-6"
     >
-      {/* Fight arena */}
-      <div className="relative w-72 h-44 flex items-center justify-center">
-        {/* Thinking judge cat video */}
-        <motion.div
-          className="absolute inset-0 flex items-center justify-center z-0"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 0.3, scale: 1 }}
-          transition={{ duration: 0.5 }}
-        >
-          <video
-            src={mubabawuThinking}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-24 h-24 object-contain rounded-full"
-          />
-        </motion.div>
-
-        {/* Cat A - attacking from left */}
-        <motion.div
-          className="absolute left-4"
-          animate={{
-            x: [0, 40, 0, 30, 0],
-            y: [0, -15, 5, -10, 0],
-            rotate: [0, 15, -5, 10, 0],
-          }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <div className="relative">
-            <motion.div
-              className="w-20 h-20 rounded-full overflow-hidden border-[3px] border-side-a shadow-lg"
-              animate={{ scale: [1, 1.1, 1] }}
-              transition={{ duration: 0.8, repeat: Infinity }}
-            >
-              <img src={catA.src} alt={catA.name} className="w-full h-full object-cover" />
-            </motion.div>
-            {/* Little stars when hitting */}
-            <motion.span
-              className="absolute -top-2 -right-2 text-lg"
-              animate={{ opacity: [0, 1, 0], scale: [0.5, 1.2, 0.5], rotate: [0, 20, -20] }}
-              transition={{ duration: 0.8, repeat: Infinity, delay: 0.3 }}
-            >
-              ⭐
-            </motion.span>
-          </div>
-          <p className="text-[10px] font-bold text-center mt-1 text-side-a">{sideAName || 'Cat A'}</p>
-        </motion.div>
-
-        {/* Cat B - attacking from right */}
-        <motion.div
-          className="absolute right-4"
-          animate={{
-            x: [0, -40, 0, -30, 0],
-            y: [0, -10, 10, -15, 0],
-            rotate: [0, -15, 5, -10, 0],
-          }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-        >
-          <div className="relative">
-            <motion.div
-              className="w-20 h-20 rounded-full overflow-hidden border-[3px] border-side-b shadow-lg"
-              animate={{ scale: [1, 1.1, 1] }}
-              transition={{ duration: 0.8, repeat: Infinity, delay: 0.4 }}
-            >
-              <img src={catB.src} alt={catB.name} className="w-full h-full object-cover" />
-            </motion.div>
-            <motion.span
-              className="absolute -top-2 -left-2 text-lg"
-              animate={{ opacity: [0, 1, 0], scale: [0.5, 1.2, 0.5], rotate: [0, -20, 20] }}
-              transition={{ duration: 0.8, repeat: Infinity, delay: 0.7 }}
-            >
-              💥
-            </motion.span>
-          </div>
-          <p className="text-[10px] font-bold text-center mt-1 text-side-b">{sideBName || 'Cat B'}</p>
-        </motion.div>
-
-        {/* Fight word bubble */}
-        <AnimatePresence mode="wait">
+      {/* Deliberation scene */}
+      <div className="relative flex items-center justify-center gap-6 w-full max-w-xs">
+        {/* Partner A - left */}
+        <div className="flex flex-col items-center space-y-1.5 z-10">
           <motion.div
-            key={fightWord}
-            className="absolute top-0 z-10"
-            initial={{ opacity: 0, scale: 0, rotate: -10 }}
-            animate={{ opacity: 1, scale: 1, rotate: Math.random() * 20 - 10 }}
-            exit={{ opacity: 0, scale: 0 }}
-            transition={{ type: 'spring', damping: 10, stiffness: 300 }}
-          >
-            <span
-              className="font-display text-2xl font-black px-3 py-1 rounded-xl"
-              style={{
-                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                textShadow: 'none',
-              }}
-            >
-              {fightWord}
-            </span>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Flying particles */}
-        {[...Array(6)].map((_, i) => (
-          <motion.span
-            key={i}
-            className="absolute text-xs"
-            style={{ left: `${30 + Math.random() * 40}%`, top: `${20 + Math.random() * 60}%` }}
+            className="relative"
             animate={{
-              opacity: [0, 1, 0],
-              y: [0, -20 - Math.random() * 20],
-              x: [(Math.random() - 0.5) * 30, (Math.random() - 0.5) * 50],
-              rotate: [0, Math.random() * 360],
+              y: isReviewingA ? [0, -3, 0] : 0,
+              scale: isReviewingA ? 1.05 : 1,
             }}
-            transition={{
-              duration: 1,
-              repeat: Infinity,
-              delay: i * 0.3,
-              ease: 'easeOut',
-            }}
+            transition={{ duration: 1.2, ease: 'easeInOut' }}
           >
-            {['✨', '💢', '🐾', '😾', '⚡', '🙀'][i]}
-          </motion.span>
-        ))}
+            {/* Soft glow when being reviewed */}
+            <motion.div
+              className="absolute -inset-1 rounded-full"
+              style={{
+                background: 'radial-gradient(circle, rgba(255,65,108,0.15) 0%, transparent 70%)',
+              }}
+              animate={{ opacity: isReviewingA ? 1 : 0 }}
+              transition={{ duration: 0.6 }}
+            />
+            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#FFB5C5] shadow-sm bg-white/80">
+              <img src={catA.src} alt={catA.name} className="w-full h-full object-cover" />
+            </div>
+          </motion.div>
+          <span className="text-[10px] font-bold text-muted-foreground">{sideAName || 'A'}</span>
+        </div>
+
+        {/* Judge cat - center, larger */}
+        <div className="flex flex-col items-center space-y-2 z-20">
+          <motion.div
+            className="relative"
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            {/* Subtle thinking sparkle */}
+            <motion.div
+              className="absolute -top-1 -right-1 w-2 h-2 rounded-full"
+              style={{ background: 'rgba(255, 200, 100, 0.8)' }}
+              animate={{
+                opacity: [0, 1, 0],
+                scale: [0.5, 1, 0.5],
+              }}
+              transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
+            />
+            <motion.div
+              className="absolute -top-2 left-1 w-1.5 h-1.5 rounded-full"
+              style={{ background: 'rgba(255, 180, 120, 0.6)' }}
+              animate={{
+                opacity: [0, 0.8, 0],
+                scale: [0.5, 1, 0.5],
+              }}
+              transition={{ duration: 2.5, repeat: Infinity, delay: 1.2 }}
+            />
+
+            <motion.div
+              className="w-24 h-24 rounded-2xl overflow-hidden shadow-md"
+              style={{ backgroundColor: '#FFFBF5' }}
+              animate={{
+                rotate: isReviewingA ? -4 : isReviewingB ? 4 : 0,
+              }}
+              transition={{ duration: 0.8, ease: 'easeInOut' }}
+            >
+              <img src={judge.src} alt={judge.name} className="w-full h-full object-contain" />
+            </motion.div>
+          </motion.div>
+
+          {/* Scan line effect */}
+          <motion.div
+            className="absolute top-1/2 h-[1px] rounded-full"
+            style={{
+              background: 'linear-gradient(90deg, transparent, rgba(255,65,108,0.12), transparent)',
+              width: '110%',
+            }}
+            animate={{
+              opacity: [0, 0.6, 0],
+              x: isReviewingA ? [20, -20] : isReviewingB ? [-20, 20] : [0, 0],
+            }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </div>
+
+        {/* Partner B - right */}
+        <div className="flex flex-col items-center space-y-1.5 z-10">
+          <motion.div
+            className="relative"
+            animate={{
+              y: isReviewingB ? [0, -3, 0] : 0,
+              scale: isReviewingB ? 1.05 : 1,
+            }}
+            transition={{ duration: 1.2, ease: 'easeInOut' }}
+          >
+            {/* Soft glow when being reviewed */}
+            <motion.div
+              className="absolute -inset-1 rounded-full"
+              style={{
+                background: 'radial-gradient(circle, rgba(155,127,232,0.15) 0%, transparent 70%)',
+              }}
+              animate={{ opacity: isReviewingB ? 1 : 0 }}
+              transition={{ duration: 0.6 }}
+            />
+            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#D4C5F9] shadow-sm bg-white/80">
+              <img src={catB.src} alt={catB.name} className="w-full h-full object-cover" />
+            </div>
+          </motion.div>
+          <span className="text-[10px] font-bold text-muted-foreground">{sideBName || 'B'}</span>
+        </div>
       </div>
 
       {/* Text */}
-      <div className="text-center space-y-2">
-        <h2 className="font-display text-xl font-extrabold animate-pulse">
+      <div className="text-center space-y-1.5">
+        <motion.h2
+          className="font-display text-xl font-extrabold text-foreground"
+          animate={{ opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+        >
           {t('result.deliberating')}
-        </h2>
-        <p className="text-sm text-muted-foreground font-body">{t('result.take_moment')}</p>
-        <Loader2 className="w-5 h-5 animate-spin text-primary mx-auto" />
+        </motion.h2>
+        <p className="text-sm text-muted-foreground/70 font-body">
+          Reviewing both sides fairly.
+        </p>
+
+        {/* Minimal dot loader */}
+        <div className="flex items-center justify-center gap-1 pt-2">
+          {[0, 1, 2].map((i) => (
+            <motion.div
+              key={i}
+              className="w-1.5 h-1.5 rounded-full bg-primary/40"
+              animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.1, 0.8] }}
+              transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2, ease: 'easeInOut' }}
+            />
+          ))}
+        </div>
       </div>
     </motion.div>
   );
