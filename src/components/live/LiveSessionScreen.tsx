@@ -557,91 +557,129 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
 
       {/* Bottom controls */}
       <div className={hasContent ? 'sticky bottom-0 shrink-0 px-4 pb-2 pt-1.5 bg-card/95 backdrop-blur-sm border-t border-border/50 safe-area-bottom' : 'shrink-0 px-4 pb-2 pt-1.5'}>
-        {connectionState === 'connecting' ? (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-[11px] text-amber-500 dark:text-amber-400 text-center mb-1 font-semibold"
-          >
-            ⏳ Connecting… please don't speak yet
-          </motion.p>
-        ) : (
-          <p className="text-[11px] text-muted-foreground text-center mb-1">
-            Tap the person's name before they speak
-          </p>
-        )}
 
-
-        {/* Speaker toggle */}
-        <div className="flex gap-2 mb-1.5">
-          {(['a', 'b'] as const).map(s => {
-            const isActive = activeSpeaker === s;
-            const colors = speakerColor(s);
-            return (
-              <motion.button
-                key={s}
-                onClick={() => void handleSpeakerSwitch(s)}
-                className="flex-1 py-2 rounded-2xl font-bold text-sm transition-all border-2"
-                style={{
-                  background: isActive ? colors.border : 'transparent',
-                  color: isActive ? 'white' : colors.border,
-                  borderColor: colors.border,
-                }}
-                whileTap={{ scale: 0.97 }}
-              >
-                <span className="flex items-center justify-center gap-1.5">
-                  {isActive && <Mic className="w-3.5 h-3.5" />}
-                  {s === 'a' ? nameA : nameB}
-                </span>
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* Action buttons */}
-        <div className="flex gap-2">
-          {isIdle ? (
+        {/* Connection failed / disconnected state */}
+        {(connectionState === 'disconnected' || connectionState === 'mic_denied') && transcript.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-4">
+            <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+              {connectionState === 'mic_denied'
+                ? <MicOff className="w-5 h-5 text-destructive" />
+                : <WifiOff className="w-5 h-5 text-destructive" />
+              }
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-bold text-foreground mb-1">
+                {connectionState === 'mic_denied' ? 'Microphone access denied' : 'Connection failed'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-[260px]">
+                {connectionState === 'mic_denied'
+                  ? 'Please allow microphone access in your browser settings and try again.'
+                  : pipelineDebug.lastError?.includes('timed out')
+                    ? 'Connection timed out. Please check your internet and try again.'
+                    : 'Something went wrong. Please try again.'
+                }
+              </p>
+            </div>
             <motion.button
               onClick={handleStartRecording}
-              className="flex-1 py-2.5 rounded-2xl font-bold text-sm text-primary-foreground shadow-lg transition-all active:scale-[0.97]"
+              className="px-6 py-2.5 rounded-2xl font-bold text-sm text-primary-foreground shadow-lg"
               style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
               whileTap={{ scale: 0.97 }}
             >
               <span className="flex items-center justify-center gap-2">
-                <Mic className="w-4 h-4" />
-                Start Recording
+                <RotateCcw className="w-4 h-4" />
+                Retry
               </span>
             </motion.button>
-          ) : (
-            <>
-              {canRestart ? (
-                <button
-                  onClick={handleRestart}
-                  className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-muted-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Restart
-                </button>
-              ) : (
-                <button
-                  onClick={togglePause}
-                  className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
-                >
-                  {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                  {isPaused ? 'Resume' : 'Pause'}
-                </button>
-              )}
-              <button
-                onClick={handleEnd}
-                disabled={transcript.length === 0 && !interimText.trim()}
-                className="flex-[2] py-2 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
-                style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+          </div>
+        ) : (
+          <>
+            {connectionState === 'connecting' ? (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-[11px] text-amber-500 dark:text-amber-400 text-center mb-1 font-semibold"
               >
-                Generate Verdikt
-              </button>
-            </>
-          )}
-        </div>
+                ⏳ Connecting… please don't speak yet
+              </motion.p>
+            ) : (
+              <p className="text-[11px] text-muted-foreground text-center mb-1">
+                Tap the person's name before they speak
+              </p>
+            )}
+
+            {/* Speaker toggle */}
+            <div className="flex gap-2 mb-1.5">
+              {(['a', 'b'] as const).map(s => {
+                const isActive = activeSpeaker === s;
+                const colors = speakerColor(s);
+                return (
+                  <motion.button
+                    key={s}
+                    onClick={() => void handleSpeakerSwitch(s)}
+                    className="flex-1 py-2 rounded-2xl font-bold text-sm transition-all border-2"
+                    style={{
+                      background: isActive ? colors.border : 'transparent',
+                      color: isActive ? 'white' : colors.border,
+                      borderColor: colors.border,
+                    }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <span className="flex items-center justify-center gap-1.5">
+                      {isActive && <Mic className="w-3.5 h-3.5" />}
+                      {s === 'a' ? nameA : nameB}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex gap-2">
+              {isIdle ? (
+                <motion.button
+                  onClick={handleStartRecording}
+                  className="flex-1 py-2.5 rounded-2xl font-bold text-sm text-primary-foreground shadow-lg transition-all active:scale-[0.97]"
+                  style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  <span className="flex items-center justify-center gap-2">
+                    <Mic className="w-4 h-4" />
+                    Start Recording
+                  </span>
+                </motion.button>
+              ) : (
+                <>
+                  {canRestart ? (
+                    <button
+                      onClick={handleRestart}
+                      className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-muted-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Restart
+                    </button>
+                  ) : (
+                    <button
+                      onClick={togglePause}
+                      className="py-2 px-3 rounded-2xl font-semibold text-sm border-2 border-border text-foreground flex items-center justify-center gap-1.5 transition-all active:scale-[0.97]"
+                    >
+                      {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                      {isPaused ? 'Resume' : 'Pause'}
+                    </button>
+                  )}
+                  <button
+                    onClick={handleEnd}
+                    disabled={transcript.length === 0 && !interimText.trim()}
+                    className="flex-[2] py-2 rounded-2xl font-bold text-sm text-primary-foreground shadow-md disabled:opacity-40 transition-all active:scale-[0.97]"
+                    style={{ background: 'linear-gradient(135deg, hsl(350 100% 65%), hsl(24 100% 57%))' }}
+                  >
+                    Generate Verdikt
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
