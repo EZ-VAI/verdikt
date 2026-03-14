@@ -296,17 +296,23 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
       return;
     }
 
-    // Connect via SDK
+    // Connect via SDK with timeout
     try {
-      await scribe.connect({
+      const connectPromise = scribe.connect({
         token,
         microphone: {
           echoCancellation: true,
-          noiseSuppression: true,    // Filter ambient noise
-          autoGainControl: true,     // Boost quiet / distant speakers
-          channelCount: 1,
+          noiseSuppression: true,
+          autoGainControl: true,
         },
       });
+
+      // Race against a 12-second timeout
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Connection timed out after 12s')), 12000)
+      );
+
+      await Promise.race([connectPromise, timeoutPromise]);
     } catch (e: any) {
       console.error('Scribe connect failed:', e);
       setConnectionState('disconnected');
