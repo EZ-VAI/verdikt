@@ -71,14 +71,16 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
           >
-          {/* Always show fallback image behind video */}
-            <img
-              src={judgeAvatar.src}
-              alt={judgeAvatar.name}
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-              draggable={false}
-              style={{ mixBlendMode: 'multiply' }}
-            />
+          {/* Fallback image — hidden once video is confirmed playing */}
+            {!videoReady && (
+              <img
+                src={judgeAvatar.src}
+                alt={judgeAvatar.name}
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                draggable={false}
+                style={{ mixBlendMode: 'multiply' }}
+              />
+            )}
             {/* Video on top — no clip-path verification, just play directly */}
             {revealVideo && (
               <video
