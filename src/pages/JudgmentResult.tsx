@@ -38,7 +38,7 @@ const cardStyle = {
   background: '#FFFFFF',
   borderRadius: '24px',
   boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
-  padding: '20px',
+  padding: '24px',
 };
 
 const sectionTitle = {
@@ -430,7 +430,7 @@ const JudgmentResult = () => {
 
         {/* ========== JUDGED VERDICT ========== */}
         {isJudged && (
-          <div className="flex flex-col" style={{ gap: '16px' }}>
+          <div className="flex flex-col" style={{ gap: '24px' }}>
 
             {/* === Avatars === */}
             {isTie ? (
@@ -631,7 +631,7 @@ const JudgmentResult = () => {
                 <ScrollReveal delay={0.1}>
                   <div>
                     <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
-                    <div className="flex flex-col" style={{ gap: '10px' }}>
+                    <div className="flex flex-col" style={{ gap: '14px' }}>
                       {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                         <div
                           key={i}
@@ -640,7 +640,7 @@ const JudgmentResult = () => {
                             background: '#FFFFFF',
                             borderRadius: '12px',
                             boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-                            padding: '14px 16px',
+                            padding: '16px 18px',
                           }}
                         >
                           <div
