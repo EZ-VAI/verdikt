@@ -1167,6 +1167,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.cta': '내 이야기 하기',
     'briefing.footer': 'Verdikt — 고양이에게 맡겨.',
     'briefing.privacy_note': '상대방은 주제만 볼 수 있어요',
+    'briefing.their_take': '상대방이 한 말:',
     'waiting.game_title': '고양이를 잡아라!',
     'waiting.game_desc': '고양이가 나타나면 탭하세요 — 최고 기록을 깨보세요!',
     'waiting.game_start': '플레이!',
