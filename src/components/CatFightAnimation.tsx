@@ -53,7 +53,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
           src={deliberatingVideo}
           fallbackSrc=""
           fallbackAlt="Deliberating"
-          className="w-full h-full object-cover pointer-events-none"
+          className="w-full h-full object-contain pointer-events-none"
           style={{ mixBlendMode: 'multiply' }}
         />
       </motion.div>

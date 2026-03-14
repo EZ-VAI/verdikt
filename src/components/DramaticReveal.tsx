@@ -64,7 +64,7 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
                 src={revealVideo}
                 fallbackSrc={judgeAvatar.src}
                 fallbackAlt={`${judgeAvatar.name} dramatic reveal`}
-                className="w-full h-full object-cover pointer-events-none"
+                className="w-full h-full object-contain pointer-events-none"
                 style={{ mixBlendMode: 'multiply' }}
               />
             ) : (
