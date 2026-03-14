@@ -302,7 +302,11 @@ video::-internal-media-controls-overlay-cast-button,
 }
 
 video {
-  -webkit-media-controls-play-button: none;
   object-fit: cover;
+}
+
+video::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
 }
 
