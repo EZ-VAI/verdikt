@@ -18,19 +18,55 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const duration = 6500; // 6.5 seconds total
-    const interval = 50; // update every 50ms
+    const duration = 6500;
+    const interval = 50;
     const steps = duration / interval;
     let step = 0;
     const timer = setInterval(() => {
       step++;
-      // Ease-out curve: fast start, graceful slowdown
       const t = step / steps;
       const eased = 1 - Math.pow(1 - t, 2.5);
       setProgress(Math.min(eased * 98, 98));
       if (step >= steps) clearInterval(timer);
     }, interval);
     return () => clearInterval(timer);
+  }, []);
+
+  // Preload the judge's reveal video during deliberation so it's cached for DramaticReveal
+  useEffect(() => {
+    const judgeId = getSavedJudgeId();
+    const revealVideo = getJudgeRevealVideo(judgeId);
+    if (!revealVideo) return;
+
+    // Use a hidden video element to force the browser to download & cache the video
+    const preloadVideo = document.createElement('video');
+    preloadVideo.src = revealVideo;
+    preloadVideo.preload = 'auto';
+    preloadVideo.muted = true;
+    preloadVideo.playsInline = true;
+    preloadVideo.setAttribute('playsinline', 'true');
+    preloadVideo.style.position = 'fixed';
+    preloadVideo.style.top = '-9999px';
+    preloadVideo.style.width = '1px';
+    preloadVideo.style.height = '1px';
+    preloadVideo.style.opacity = '0';
+    preloadVideo.style.pointerEvents = 'none';
+    document.body.appendChild(preloadVideo);
+
+    // Try to start loading
+    preloadVideo.load();
+    // On iOS, actually playing (even silently) helps ensure the data is cached
+    const playTimeout = setTimeout(() => {
+      preloadVideo.play().catch(() => {});
+    }, 500);
+
+    return () => {
+      clearTimeout(playTimeout);
+      preloadVideo.pause();
+      preloadVideo.removeAttribute('src');
+      preloadVideo.load();
+      document.body.removeChild(preloadVideo);
+    };
   }, []);
 
   return (
