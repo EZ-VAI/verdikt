@@ -53,7 +53,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
       >
         <AutoPlayVideo
           src={deliberatingVideo}
-          fallbackSrc=""
+          fallbackSrc={judgeDefault}
           fallbackAlt="Deliberating"
           className="w-full h-full object-cover pointer-events-none"
           style={{ mixBlendMode: 'multiply' }}
