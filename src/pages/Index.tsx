@@ -195,8 +195,8 @@ const Index = () => {
                 className="w-full h-full"
               >
                 <AutoPlayVideo
+                  key={judgeId}
                   src={getJudgeVideo(judgeId)}
-                  posterSrc={mubabawuPoster}
                   fallbackSrc={getJudgeAvatar(judgeId).src}
                   fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
                   className="w-full h-full object-cover pointer-events-none"
