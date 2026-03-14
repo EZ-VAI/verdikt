@@ -58,7 +58,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.how': "How would you like to get your partner's perspective?",
     'partner.reviewed': "Here's their story — reviewed",
     'partner.send_link': 'Send them a link',
-    'partner.send_desc': "They'll write their own side privately",
+    'partner.send_desc': "They'll write their own side",
     'partner.type_it': 'Type their story here',
     'partner.type_desc': 'Pick their avatar & enter their side',
     'partner.name': "Partner's name",
