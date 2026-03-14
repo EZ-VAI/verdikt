@@ -191,7 +191,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'intent.title': 'One more thing...',
     'intent.subtitle': 'This stays private — only for AI context',
     'intent.question': 'What do you really want from this?',
-    'intent.hint': 'Be honest — this helps AI understand both sides better. Your partner won\'t see this.',
+    'intent.hint': 'Be honest — this helps AI understand both sides better. Only the AI sees this.',
     'intent.placeholder': 'e.g. I just want him to care about me more...',
     'intent.submit_with': 'Submit with this',
     'intent.skip': 'Skip & Submit',
