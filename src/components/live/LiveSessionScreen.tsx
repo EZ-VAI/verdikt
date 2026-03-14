@@ -25,6 +25,7 @@ interface PipelineDebugState {
 }
 
 const RESTART_CUTOFF_SECONDS = 90;
+const SILENCE_FLUSH_MS = 700;
 
 interface LiveSessionScreenProps {
   nameA: string;
@@ -70,8 +71,14 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const { lang } = useLanguage();
 
   const scribeLanguageCode: Partial<Record<string, string>> = {
-    en: 'en', es: 'es', fr: 'fr',
-    ja: 'ja', ko: 'ko', de: 'de', pt: 'pt',
+    en: 'en',
+    zh: 'zh',
+    es: 'es',
+    fr: 'fr',
+    ja: 'ja',
+    ko: 'ko',
+    de: 'de',
+    pt: 'pt',
   };
 
   const setDebugPatch = useCallback((patch: Partial<PipelineDebugState>) => {
