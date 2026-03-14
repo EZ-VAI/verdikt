@@ -15,7 +15,7 @@ import TopicPicker from '@/components/TopicPicker';
 import ContentSafetyScreen from '@/components/ContentSafetyScreen';
 import SessionIntake from '@/components/SessionIntake';
 import ShortInputWarning from '@/components/ShortInputWarning';
-import CatTypingPeek from '@/components/CatTypingPeek';
+
 import CatLongTextReaction from '@/components/CatLongTextReaction';
 import CatPartnerJoinedToast from '@/components/CatPartnerJoinedToast';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
@@ -488,7 +488,7 @@ const WritePerspective = () => {
                   placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
                   className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
                 />
-                <CatTypingPeek isTyping={isTyping} />
+                
                 <CatLongTextReaction charCount={story.length} />
               </div>
               <div className="flex justify-between items-center mt-1">

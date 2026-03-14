@@ -4,7 +4,7 @@ import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock } f
 import ShareSheet from '@/components/ShareSheet';
 import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
-import JudgeCat from '@/components/JudgeCat';
+
 import AvatarPicker from '@/components/AvatarPicker';
 import WaitingRoomGame from '@/components/WaitingRoomGame';
 import { reviewStory } from '@/lib/api';
@@ -140,8 +140,7 @@ const PartnerInputStep = ({
       />
 
       <div className="text-center">
-        <JudgeCat size="sm" />
-        <h2 className="font-display text-lg font-bold mt-3">{t('partner.now')}</h2>
+        <h2 className="font-display text-lg font-bold">{t('partner.now')}</h2>
         <p className="text-xs text-muted-foreground font-body mt-1">
           {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') : t('partner.how')}
         </p>
