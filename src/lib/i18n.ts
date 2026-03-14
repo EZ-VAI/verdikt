@@ -99,6 +99,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.cta': 'Share my side',
     'briefing.footer': 'Verdikt — let the cat decide.',
     'briefing.privacy_note': "They'll see the topic but not your argument",
+    'briefing.their_take': 'What they said:',
     'waiting.game_title': 'Catch the Cat!',
     'waiting.game_desc': 'Tap the cats as they appear — beat your high score!',
     'waiting.game_start': "Let's play!",
