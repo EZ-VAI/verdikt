@@ -362,7 +362,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.mode_quick': '快速裁决',
     'briefing.mode_real': '认真谈谈',
     'briefing.cta': '我来说',
-    'briefing.footer': 'Verdikt — 让猫猫来评理',
+    'briefing.footer': 'Verdikt — AI裁决',
     'briefing.privacy_note': '对方看不到你写的内容',
     'waiting.game_title': '抓猫猫！',
     'waiting.game_desc': '点出现的猫猫，刷新最高分！',
