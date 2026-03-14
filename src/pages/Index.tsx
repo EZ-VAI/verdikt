@@ -1,3 +1,4 @@
+// Judge-reactive hero animation
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
