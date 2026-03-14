@@ -409,7 +409,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'history.forgot': '忘了是什么了',
     'history.still': '还是很气',
     'history.reminder': '30天前吵的，还在意吗？',
-    'history.milestone_10': '判了10次还没分，不容易。💪',
+    'history.milestone_10': '10次裁决，感情依旧。💪',
     'settings.title': '设置',
     'settings.subtitle': '个性化',
     'settings.reactions': '自定义表情',
