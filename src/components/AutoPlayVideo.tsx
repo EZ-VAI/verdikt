@@ -108,7 +108,9 @@ const AutoPlayVideo = ({
         preload="auto"
         controls={false}
         disablePictureInPicture
-        controlsList="nodownload nofullscreen noremoteplayback"
+        disableRemotePlayback
+        controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
+        poster={fallbackSrc || undefined}
         onCanPlay={(event) => {
           onCanPlay?.(event);
           forcePlay();
