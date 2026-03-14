@@ -137,7 +137,25 @@ const JudgmentResult = () => {
     getCaseByToken(token).then((data) => {
       setCaseData(data);
       setLoading(false);
-      if (data.status === 'judged') { setRevealDone(true); setShowConfetti(true); }
+      if (data.status === 'judged') {
+        const seenKey = `verdikt-reveal-seen-${token}`;
+        const alreadySeen = sessionStorage.getItem(seenKey);
+        if (alreadySeen) {
+          setRevealDone(true);
+          setShowConfetti(true);
+        } else {
+          const aWins = (data.side_a_percentage || 0) >= (data.side_b_percentage || 0);
+          const isTieResult = (data.side_a_percentage || 0) === (data.side_b_percentage || 0);
+          const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
+          if (viewerIsLoser || isTieResult || !viewerSide) {
+            sessionStorage.setItem(seenKey, '1');
+            setShowReveal(true);
+          } else {
+            setRevealDone(true);
+            setShowConfetti(true);
+          }
+        }
+      }
     }).catch(() => {
       toast({ title: t('error.case_not_found'), variant: 'destructive' });
       navigate('/');

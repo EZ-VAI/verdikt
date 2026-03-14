@@ -488,7 +488,7 @@ const WritePerspective = () => {
                   placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
                   className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
                 />
-                <CatTypingPeek isTyping={isTyping} />
+                
                 <CatLongTextReaction charCount={story.length} />
               </div>
               <div className="flex justify-between items-center mt-1">
