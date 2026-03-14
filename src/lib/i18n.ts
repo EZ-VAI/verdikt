@@ -159,7 +159,6 @@ const translations: Record<Lang, Record<string, string>> = {
     'banner.verdict_ready': '🐱⚖️ Your partner has submitted. The cat has decided.',
     'banner.see_verdict': 'See verdict',
     'topic.what_debate': "What's the argument about?",
-    'topic.subtitle': 'Pick one to get started.',
     'topic.custom': 'Write your own',
     'topic.custom_placeholder': "What's the argument about?",
     'topic.go': "Let's go →",
