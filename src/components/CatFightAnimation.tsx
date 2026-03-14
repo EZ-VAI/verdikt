@@ -161,7 +161,7 @@ const CatFightAnimation = ({ sideAAvatar, sideBAvatar, sideAName, sideBName }: C
           {t('result.deliberating')}
         </motion.h2>
         <p className="text-sm text-muted-foreground/70 font-body">
-          Reviewing both sides fairly.
+          {t('result.reviewing')}
         </p>
 
         {/* Minimal dot loader */}
