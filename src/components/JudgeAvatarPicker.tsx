@@ -38,7 +38,7 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
               whileTap={{ scale: 0.9 }}
               animate={selected === judge.id ? { y: [0, -4, 0] } : {}}
               transition={selected === judge.id ? { duration: 1.5, repeat: Infinity } : {}}
-              style={{ width: 56, height: 56, backgroundColor: '#F8EDD8' }}
+              style={{ width: 56, height: 56, backgroundColor: '#F6EBCF' }}
             >
               <img
                 src={judge.src}
