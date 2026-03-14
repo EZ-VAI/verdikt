@@ -12,8 +12,7 @@ import AutoPlayVideo from '@/components/AutoPlayVideo';
 import PeaceStreakPill from '@/components/PeaceStreakPill';
 import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import mubabawuIdle from '@/assets/mubabawu_idle.mp4';
-import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange } from '@/lib/judgeAvatars';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
@@ -34,11 +33,15 @@ const Index = () => {
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
   const [showOnboardingFlow, setShowOnboardingFlow] = useState(() => !localStorage.getItem(ONBOARDING_FLOW_KEY));
   const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
+  const [judgeId, setJudgeId] = useState(getSavedJudgeId);
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const { user } = useAuth();
   const { isInstalled, triggerInstall } = useInstallPrompt();
   const { toast } = useToast();
+
+  // Listen for judge avatar changes
+  useEffect(() => onJudgeChange(setJudgeId), []);
 
   // Calculate peace streak and check milestones
   useEffect(() => {
@@ -181,14 +184,25 @@ const Index = () => {
             className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
           >
-            <AutoPlayVideo
-              src={mubabawuIdle}
-              posterSrc={mubabawuPoster}
-              fallbackSrc={judgeDefault}
-              fallbackAlt="Mascot idle fallback"
-              className="w-full h-full object-cover pointer-events-none"
-              style={{ mixBlendMode: 'multiply' }}
-            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={judgeId}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35 }}
+                className="w-full h-full"
+              >
+                <AutoPlayVideo
+                  src={getJudgeVideo(judgeId)}
+                  posterSrc={mubabawuPoster}
+                  fallbackSrc={getJudgeAvatar(judgeId).src}
+                  fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
+                  className="w-full h-full object-cover pointer-events-none"
+                  style={{ mixBlendMode: 'multiply' }}
+                />
+              </motion.div>
+            </AnimatePresence>
           </motion.div>
         </motion.div>
 

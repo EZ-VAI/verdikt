@@ -5,6 +5,26 @@ import judgeRoyal from '@/assets/judges-clean/judge-royal.png';
 import judgeOfficer from '@/assets/judges-clean/judge-officer.png';
 import judgeCatNew from '@/assets/judges-clean/judge-default.png';
 
+import videoDefault from '@/assets/mubabawu_idle.mp4';
+import videoWulalamu from '@/assets/animations/wulalamu.mp4';
+import videoPolipupu from '@/assets/animations/polipupu.mp4';
+import videoWowuwu from '@/assets/animations/wowuwu.mp4';
+import videoBakaku from '@/assets/animations/bakaku.mp4';
+import videoWachuchu from '@/assets/animations/wachuchu.mp4';
+
+export const JUDGE_VIDEO_MAP: Record<string, string> = {
+  default: videoDefault,
+  classic: videoWulalamu,
+  officer: videoPolipupu,
+  royal: videoWowuwu,
+  noir: videoBakaku,
+  witch: videoWachuchu,
+};
+
+export function getJudgeVideo(id: string): string {
+  return JUDGE_VIDEO_MAP[id] || videoWulalamu;
+}
+
 export interface JudgeAvatar {
   id: string;
   src: string;
