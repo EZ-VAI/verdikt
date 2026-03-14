@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
 
 interface CatFightAnimationProps {
