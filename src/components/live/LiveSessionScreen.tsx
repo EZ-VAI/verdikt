@@ -226,6 +226,19 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
 
+  // End current bubble quickly when speech pauses, to avoid cross-speaker mis-attribution.
+  useEffect(() => {
+    if (connectionState !== 'listening' || !interimText.trim()) return;
+
+    const silenceTimer = window.setTimeout(() => {
+      if (interimTextRef.current.trim()) {
+        void flushPendingTranscript();
+      }
+    }, SILENCE_FLUSH_MS);
+
+    return () => window.clearTimeout(silenceTimer);
+  }, [connectionState, interimText, flushPendingTranscript]);
+
   // Safety flush: commit pending interim text every 3 seconds while recording
   useEffect(() => {
     if (connectionState !== 'listening') return;
