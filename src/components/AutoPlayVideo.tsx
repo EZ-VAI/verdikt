@@ -79,7 +79,7 @@ const AutoPlayVideo = ({
   }, [isPlaying, forcePlay]);
 
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-full" style={{ minHeight: 'inherit' }}>
       {/* Fallback always rendered underneath to prevent flash */}
       {fallbackSrc && (
         <img
