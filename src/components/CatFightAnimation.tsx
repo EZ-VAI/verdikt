@@ -40,10 +40,11 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
     >
       {/* Video animation */}
       <motion.div
-        className="w-[160px] h-[160px] rounded-[36px] overflow-hidden mb-10"
+        className="w-[180px] h-[180px] rounded-[36px] overflow-hidden mb-10"
         style={{
           background: '#FFFBF5',
           boxShadow: '0 8px 40px rgba(255, 65, 108, 0.08)',
+          WebkitMaskImage: '-webkit-radial-gradient(white, black)',
         }}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -53,7 +54,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
           src={deliberatingVideo}
           fallbackSrc=""
           fallbackAlt="Deliberating"
-          className="w-full h-full object-contain pointer-events-none"
+          className="w-full h-full object-cover pointer-events-none"
           style={{ mixBlendMode: 'multiply' }}
         />
       </motion.div>

@@ -53,7 +53,7 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
         >
           {/* Judge reveal animation */}
           <motion.div
-            className="w-[140px] h-[140px] overflow-hidden rounded-[32px] mb-8"
+            className="w-[160px] h-[160px] overflow-hidden rounded-[32px] mb-8"
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -63,14 +63,14 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
               <AutoPlayVideo
                 src={revealVideo}
                 fallbackAlt={`${judgeAvatar.name} dramatic reveal`}
-                className="w-full h-full object-contain pointer-events-none"
+                className="w-full h-full object-cover pointer-events-none"
                 style={{ mixBlendMode: 'multiply' }}
               />
             ) : (
               <img
                 src={judgeAvatar.src}
                 alt={judgeAvatar.name}
-                className="w-full h-full object-contain pointer-events-none"
+                className="w-full h-full object-cover pointer-events-none"
                 draggable={false}
               />
             )}
