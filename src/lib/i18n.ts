@@ -473,7 +473,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.coming_soon': '即将推出',
     'partner.invite_with_summary': '你的另一半想聊聊{summary}',
     'onboarding.title': '情侣法庭',
-    'onboarding.subtitle': '你说你的，TA说TA的，猫猫来判。',
+    'onboarding.subtitle': '双方各说各的，AI来判。',
     'onboarding.cta': '开始',
     'onboarding.no_signup': '不用注册。',
     'safety.text': '这个问题可能需要专业帮助。如果你不安全，请联系专业人士。',
