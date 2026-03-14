@@ -499,7 +499,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'premium.feat_pdf': 'PDF 判决回忆录',
     'premium.feat_pdf_desc': '导出你的全部判决记录。',
     'premium.feat_milestone': '里程碑卡片',
-    'premium.feat_milestone_desc': '庆祝你们又活过了一次争吵。',
+    'premium.feat_milestone_desc': '记录你们的每一个里程碑。',
     'reaction.fine': '好吧你赢了',
     'reaction.not_over': '这事没完',
     'reaction.see': '走着瞧',
