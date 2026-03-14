@@ -252,13 +252,13 @@ const JudgmentResult = () => {
       const result = await requestJudgment(caseData.id, savedJudgeId, lang);
       const merged = { ...caseData, ...result, status: 'judged' };
       setCaseData(merged);
-      // Loser-only reveal
-      const aWins = (merged.side_a_percentage || 0) >= (merged.side_b_percentage || 0);
-      const isTieResult = (merged.side_a_percentage || 0) === (merged.side_b_percentage || 0);
-      const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
-      if (viewerIsLoser || isTieResult || !viewerSide) {
+      const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+      if (!alreadySeen && shouldPlayDramaticReveal(merged)) {
         setShowReveal(true);
+        setRevealDone(false);
+        setShowConfetti(false);
       } else {
+        setShowReveal(false);
         setRevealDone(true);
         setShowConfetti(true);
       }
