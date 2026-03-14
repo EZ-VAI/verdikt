@@ -65,7 +65,7 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
         >
           {/* Judge reveal animation */}
           <motion.div
-            className="w-[160px] h-[160px] overflow-hidden rounded-[32px] mb-8"
+            className="relative w-[160px] h-[160px] overflow-hidden rounded-[32px] mb-8"
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
