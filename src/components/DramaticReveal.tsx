@@ -71,20 +71,40 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
           >
-            {revealVideo ? (
-              <AutoPlayVideo
+          {/* Always show fallback image behind video */}
+            <img
+              src={judgeAvatar.src}
+              alt={judgeAvatar.name}
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              draggable={false}
+              style={{ mixBlendMode: 'multiply' }}
+            />
+            {/* Video on top — no clip-path verification, just play directly */}
+            {revealVideo && (
+              <video
+                ref={videoRef}
                 src={revealVideo}
-                fallbackSrc={judgeAvatar.src}
-                fallbackAlt={`${judgeAvatar.name} dramatic reveal`}
-                className="w-full h-full object-cover pointer-events-none"
-                style={{ mixBlendMode: 'multiply' }}
-              />
-            ) : (
-              <img
-                src={judgeAvatar.src}
-                alt={judgeAvatar.name}
-                className="w-full h-full object-cover pointer-events-none"
-                draggable={false}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                controls={false}
+                disablePictureInPicture
+                disableRemotePlayback
+                onCanPlay={tryPlay}
+                onLoadedData={tryPlay}
+                onPlaying={() => setVideoReady(true)}
+                onTimeUpdate={() => {
+                  const v = videoRef.current;
+                  if (v && v.currentTime > 0.05) setVideoReady(true);
+                }}
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                style={{
+                  mixBlendMode: 'multiply',
+                  opacity: videoReady ? 1 : 0,
+                  transition: 'opacity 0.15s ease-in',
+                }}
               />
             )}
           </motion.div>
