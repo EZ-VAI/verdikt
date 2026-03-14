@@ -190,10 +190,8 @@ const AutoPlayVideo = ({
         className={`autoplay-video absolute inset-0 z-20 w-full h-full ${className}`.trim()}
         style={{
           ...props.style,
-          // Only reveal video after verified active playback to avoid Safari false-positive overlap
-          visibility: fallbackSrc ? (isPlaying ? 'visible' : 'hidden') : (isPlaying || hasPlayedOnce ? 'visible' : 'hidden'),
-          opacity: fallbackSrc ? (isPlaying ? 1 : 0) : (isPlaying || hasPlayedOnce ? 1 : 0),
-          transition: 'opacity 0.2s ease',
+          // Use display:none to completely prevent Safari from rendering native play buttons
+          display: fallbackSrc ? (isPlaying ? 'block' : 'none') : (isPlaying || hasPlayedOnce ? 'block' : 'none'),
           WebkitAppearance: 'none' as any,
           pointerEvents: 'none' as const,
         }}
