@@ -1,8 +1,8 @@
 // Judge-reactive hero animation
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download } from 'lucide-react';
+import { Download, Sparkles } from 'lucide-react';
 import BottomNav from '@/components/BottomNav';
 import LegalFooter from '@/components/LegalFooter';
 import LanguagePicker from '@/components/LanguagePicker';
@@ -11,9 +11,10 @@ import OnboardingScreen from '@/components/OnboardingScreen';
 import OnboardingFlow, { ONBOARDING_FLOW_KEY } from '@/components/OnboardingFlow';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import PeaceStreakPill from '@/components/PeaceStreakPill';
+import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange } from '@/lib/judgeAvatars';
+import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS } from '@/lib/judgeAvatars';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
