@@ -118,33 +118,54 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
           >
           {/* Fallback image — hidden once video is confirmed playing */}
             {!videoReady && (
-              <img
+              <motion.img
                 src={judgeAvatar.src}
                 alt={judgeAvatar.name}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                 draggable={false}
                 style={{ mixBlendMode: 'multiply' }}
+                animate={playFailed ? { scale: [1, 1.03, 1], rotate: [0, -1, 0] } : undefined}
+                transition={playFailed ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : undefined}
               />
             )}
-            {/* Video on top — no clip-path verification, just play directly */}
-            {revealVideo && (
+            {/* Video on top — fallback src + retries for iOS/in-app browsers */}
+            {activeVideoSrc && (
               <video
                 ref={videoRef}
-                src={revealVideo}
+                src={activeVideoSrc}
                 autoPlay
                 loop
                 muted
                 playsInline
                 preload="auto"
                 controls={false}
+                poster={undefined}
                 disablePictureInPicture
                 disableRemotePlayback
+                controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
                 onCanPlay={tryPlay}
                 onLoadedData={tryPlay}
-                onPlaying={() => setVideoReady(true)}
+                onSuspend={tryPlay}
+                onError={() => {
+                  if (activeVideoSrc !== revealFallbackVideo) {
+                    setActiveVideoSrc(revealFallbackVideo);
+                    setVideoReady(false);
+                    setPlayFailed(false);
+                    playAttemptsRef.current = 0;
+                  } else {
+                    setPlayFailed(true);
+                  }
+                }}
+                onPlaying={() => {
+                  setVideoReady(true);
+                  setPlayFailed(false);
+                }}
                 onTimeUpdate={() => {
                   const v = videoRef.current;
-                  if (v && v.currentTime > 0.05) setVideoReady(true);
+                  if (v && v.currentTime > 0.05) {
+                    setVideoReady(true);
+                    setPlayFailed(false);
+                  }
                 }}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                 style={{
