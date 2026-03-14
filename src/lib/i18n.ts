@@ -370,7 +370,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'waiting.game_best': '最高',
     'result.verdict': '裁决结果',
     'result.case_room': '案件室',
-    'result.spoken': '猫猫宣判了',
+    'result.spoken': '裁决已出',
     'result.waiting_judgment': '等待裁决中...',
     'result.waiting_both': '等待双方都提交...',
     'result.get_verdict': '开始裁决',
