@@ -15,6 +15,7 @@ import videoWachuchu from '@/assets/animations/wachuchu.mp4';
 import revealDefault from '@/assets/mubabawu_thinking-2.mp4';
 import revealWulalamu from '@/assets/animations/reveal-wulalamu.mp4';
 import revealPolipupu from '@/assets/animations/reveal-polipupu.mp4';
+import revealWowuwu from '@/assets/animations/reveal-wowuwu.mp4';
 import revealBakaku from '@/assets/animations/reveal-bakaku.mp4';
 import revealWachuchu from '@/assets/animations/reveal-wachuchu.mp4';
 
@@ -31,7 +32,7 @@ export const JUDGE_REVEAL_VIDEO_MAP: Record<string, string> = {
   default: revealDefault,
   classic: revealWulalamu,
   officer: revealPolipupu,
-  royal: '', // placeholder — static image fallback
+  royal: revealWowuwu,
   noir: revealBakaku,
   witch: revealWachuchu,
 };
