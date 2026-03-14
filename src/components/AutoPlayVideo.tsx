@@ -60,6 +60,7 @@ const AutoPlayVideo = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      cancelAnimationFrame(kickstart);
       window.removeEventListener('touchstart', unlockPlayback);
       window.removeEventListener('pointerdown', unlockPlayback);
       window.removeEventListener('click', unlockPlayback);

@@ -73,6 +73,8 @@ const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ 
       </div>
     </div>
   );
-};
+});
+
+JudgeAvatarPicker.displayName = 'JudgeAvatarPicker';
 
 export default JudgeAvatarPicker;
