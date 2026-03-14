@@ -119,7 +119,9 @@ const AutoPlayVideo = ({
     if (!video) return;
 
     video.pause();
+    video.currentTime = 0;
     video.removeAttribute('poster');
+    video.load();
   }, [props.src]);
 
   useEffect(() => {
