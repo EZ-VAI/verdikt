@@ -627,14 +627,14 @@ const WritePerspective = () => {
             <div className="max-w-sm mx-auto p-4 rounded-2xl bg-card border border-border"
               style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.12)' }}>
               <p className="text-sm font-display font-bold text-foreground text-center mb-1">
-                🐱 Your partner has submitted their side!
+                {t('banner.partner_submitted')}
               </p>
               <button
                 onClick={() => navigate(`/case/${token}/result`)}
                 className="w-full mt-3 h-11 rounded-full font-display font-bold text-sm text-primary-foreground"
                 style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
               >
-                Get the verdict
+                {t('banner.get_verdict')}
               </button>
             </div>
           </motion.div>
@@ -654,14 +654,14 @@ const WritePerspective = () => {
             <div className="max-w-sm mx-auto p-4 rounded-2xl bg-card border border-border"
               style={{ boxShadow: '0 -4px 30px rgba(0,0,0,0.12)' }}>
               <p className="text-sm font-display font-bold text-foreground text-center mb-1">
-                🐱⚖️ Your partner has submitted. The cat has decided.
+                {t('banner.verdict_ready')}
               </p>
               <button
                 onClick={() => navigate(`/case/${token}/result`)}
                 className="w-full mt-3 h-11 rounded-full font-display font-bold text-sm text-primary-foreground"
                 style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))' }}
               >
-                See verdict
+                {t('banner.see_verdict')}
               </button>
             </div>
           </motion.div>
