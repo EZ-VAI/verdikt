@@ -36,7 +36,7 @@ function drawCardToCanvas(
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  const scale = 2; // built into W/H already
+  
 
   const pad = isStory ? 56 : 48;
   let y = isStory ? 80 : 48;
