@@ -399,7 +399,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'nav.history': '历史',
     'nav.settings': '设置',
     'history.title': '历史记录',
-    'history.subtitle': '每次裁决，一张拍立得',
+    'history.subtitle': '每一次裁决都有记录',
     'history.empty': '还没有裁决，开始第一个吧。',
     'history.start': '开始',
     'history.waiting': '等待中',
