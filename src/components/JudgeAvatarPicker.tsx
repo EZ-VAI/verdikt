@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { JUDGE_AVATARS, getSavedJudgeId, saveJudgeId, JudgeAvatar } from '@/lib/judgeAvatars';
@@ -8,7 +9,7 @@ interface JudgeAvatarPickerProps {
   onLockedTap?: (judge: JudgeAvatar) => void;
 }
 
-const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) => {
+const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ isPremium, onLockedTap }, ref) => {
   const [selected, setSelected] = useState(getSavedJudgeId());
 
   const handleSelect = (judge: JudgeAvatar) => {
@@ -21,7 +22,7 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
   };
 
   return (
-    <div className="space-y-2">
+    <div ref={ref} className="space-y-2">
       <div className="flex flex-wrap gap-3 justify-center">
         {JUDGE_AVATARS.map((judge) => {
           const locked = judge.premium && !isPremium;
@@ -72,6 +73,8 @@ const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) =
       </div>
     </div>
   );
-};
+});
+
+JudgeAvatarPicker.displayName = 'JudgeAvatarPicker';
 
 export default JudgeAvatarPicker;
