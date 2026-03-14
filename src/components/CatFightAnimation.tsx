@@ -16,16 +16,19 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    // Simulate progress: fast start, slow middle, stall near end
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 92) return prev; // stall near end to feel real
-        if (prev < 40) return prev + 2.5;
-        if (prev < 70) return prev + 1.2;
-        return prev + 0.4;
-      });
-    }, 200);
-    return () => clearInterval(interval);
+    const duration = 6500; // 6.5 seconds total
+    const interval = 50; // update every 50ms
+    const steps = duration / interval;
+    let step = 0;
+    const timer = setInterval(() => {
+      step++;
+      // Ease-out curve: fast start, graceful slowdown
+      const t = step / steps;
+      const eased = 1 - Math.pow(1 - t, 2.5);
+      setProgress(Math.min(eased * 98, 98));
+      if (step >= steps) clearInterval(timer);
+    }, interval);
+    return () => clearInterval(timer);
   }, []);
 
   return (

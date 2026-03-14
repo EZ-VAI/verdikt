@@ -106,6 +106,8 @@ const JudgmentResult = () => {
   const [caseData, setCaseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [judging, setJudging] = useState(false);
+  const judgingStartRef = useRef<number>(0);
+  const pendingResultRef = useRef<any>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [_showPartnerFeelings, _setShowPartnerFeelings] = useState(false);
   const [showShareCard, setShowShareCard] = useState(false);
@@ -172,19 +174,25 @@ const JudgmentResult = () => {
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
-      setCaseData(payload.new);
-      if (payload.new.status === 'judged') {
-        setJudging(false);
-        const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
-        if (!alreadySeen && shouldPlayDramaticReveal(payload.new)) {
-          setShowReveal(true);
-          setRevealDone(false);
-          setShowConfetti(false);
-        } else {
-          setShowReveal(false);
-          setRevealDone(true);
-          setShowConfetti(true);
-        }
+      if (payload.new.status === 'judged' && judging) {
+        const elapsed = Date.now() - judgingStartRef.current;
+        const remaining = Math.max(0, 6500 - elapsed);
+        setTimeout(() => {
+          setCaseData(payload.new);
+          setJudging(false);
+          const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+          if (!alreadySeen && shouldPlayDramaticReveal(payload.new)) {
+            setShowReveal(true);
+            setRevealDone(false);
+            setShowConfetti(false);
+          } else {
+            setShowReveal(false);
+            setRevealDone(true);
+            setShowConfetti(true);
+          }
+        }, remaining);
+      } else {
+        setCaseData(payload.new);
       }
 
       // Realtime taunt delivery: if taunt_type just appeared and viewer is loser
@@ -248,24 +256,30 @@ const JudgmentResult = () => {
   const handleJudge = async () => {
     if (!caseData) return;
     setJudging(true);
+    judgingStartRef.current = Date.now();
+    pendingResultRef.current = null;
     try {
       const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
       const result = await requestJudgment(caseData.id, savedJudgeId, lang);
       const merged = { ...caseData, ...result, status: 'judged' };
-      setCaseData(merged);
-      const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
-      if (!alreadySeen && shouldPlayDramaticReveal(merged)) {
-        setShowReveal(true);
-        setRevealDone(false);
-        setShowConfetti(false);
-      } else {
-        setShowReveal(false);
-        setRevealDone(true);
-        setShowConfetti(true);
-      }
+      const elapsed = Date.now() - judgingStartRef.current;
+      const remaining = Math.max(0, 6500 - elapsed);
+      setTimeout(() => {
+        setCaseData(merged);
+        setJudging(false);
+        const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+        if (!alreadySeen && shouldPlayDramaticReveal(merged)) {
+          setShowReveal(true);
+          setRevealDone(false);
+          setShowConfetti(false);
+        } else {
+          setShowReveal(false);
+          setRevealDone(true);
+          setShowConfetti(true);
+        }
+      }, remaining);
     } catch {
       toast({ title: t('error.something_wrong'), variant: 'destructive' });
-    } finally {
       setJudging(false);
     }
   };
