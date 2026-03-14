@@ -588,6 +588,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.cta': 'Dar mi versión',
     'briefing.footer': 'Verdikt — deja que el gato decida.',
     'briefing.privacy_note': 'Verán el tema pero no tu argumento',
+    'briefing.their_take': 'Lo que dijeron:',
     'waiting.game_title': '¡Atrapa al gato!',
     'waiting.game_desc': 'Toca los gatos cuando aparezcan — ¡supera tu récord!',
     'waiting.game_start': '¡A jugar!',
