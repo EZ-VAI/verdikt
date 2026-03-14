@@ -176,9 +176,13 @@ const JudgmentResult = () => {
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
-        setJudging(false);
-        const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
-        if (!alreadySeen && shouldPlayDramaticReveal(payload.new)) {
+        const elapsed = Date.now() - judgingStartRef.current;
+        const remaining = Math.max(0, 6500 - elapsed);
+        setTimeout(() => {
+          setCaseData(payload.new);
+          setJudging(false);
+          const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+          if (!alreadySeen && shouldPlayDramaticReveal(payload.new)) {
           setShowReveal(true);
           setRevealDone(false);
           setShowConfetti(false);
