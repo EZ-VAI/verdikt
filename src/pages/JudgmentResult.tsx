@@ -29,6 +29,7 @@ import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { normalizePercents } from '@/lib/utils';
+import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
