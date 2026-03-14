@@ -87,7 +87,9 @@ const AutoPlayVideo = ({
   }, [isPlaying, forcePlay]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
+    <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
+      {/* Invisible overlay to block native play button tap target */}
+      <div className="absolute inset-0 z-10" style={{ background: 'transparent' }} />
       {/* Only show fallback on first-ever load; never flash poster during judge switching */}
       {fallbackSrc && !hasPlayedOnce && (
         <img
