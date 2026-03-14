@@ -43,6 +43,9 @@ const AutoPlayVideo = ({
     // Don't reset isPlaying on source change if we've played before — prevents flash
     if (!hasPlayedOnce) setIsPlaying(false);
 
+    // Immediately attempt playback on source change
+    const kickstart = requestAnimationFrame(() => forcePlay());
+
     const unlockPlayback = () => forcePlay();
 
     window.addEventListener('touchstart', unlockPlayback, { passive: true });
