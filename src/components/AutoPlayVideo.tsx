@@ -15,6 +15,7 @@ const AutoPlayVideo = ({
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
 
   const forcePlay = useCallback(() => {
     const video = videoRef.current;
