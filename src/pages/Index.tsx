@@ -319,9 +319,16 @@ const Index = () => {
             </div>
             <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.live.dot }} />
           </motion.button>
+        </div>
+
+        {/* Peace streak pill - only show if user has case history */}
+        {peaceStreak !== null && (
+          <div className="mt-6">
+            <PeaceStreakPill days={peaceStreak} />
+          </div>
+        )}
       </div>
 
-      {/* Floating install pop-out */}
       {!isInstalled && (
         <motion.button
           onClick={triggerInstall}
