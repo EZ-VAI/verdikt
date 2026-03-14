@@ -141,10 +141,16 @@ const Index = () => {
     }
   };
 
-  const cardStyle = {
-    background: 'hsl(var(--card))',
-    borderRadius: '16px',
-    boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+  // Accent colors per mode
+  const modeAccents = {
+    quick: { ring: 'rgba(255, 120, 130, 0.35)', dot: '#FF7882', bg: 'hsl(30 60% 97.5%)' },
+    real:  { ring: 'rgba(155, 127, 232, 0.30)', dot: '#9B7FE8', bg: 'hsl(30 60% 97.5%)' },
+    live:  { ring: 'rgba(255, 170, 120, 0.30)', dot: '#FFAA78', bg: 'hsl(30 60% 97.5%)' },
+  };
+
+  const cardBase = {
+    borderRadius: '20px',
+    boxShadow: '0 2px 12px rgba(44, 24, 16, 0.05)',
   };
 
   const handleDismissOnboarding = () => {
