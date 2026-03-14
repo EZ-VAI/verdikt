@@ -55,6 +55,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
 
     // Track interim vs final results for smoother UX
     let finalTranscript = '';
+    let lastInterim = '';
 
     recognition.onresult = (event: any) => {
       let interim = '';
@@ -66,6 +67,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
           interim = text;
         }
       }
+      lastInterim = interim;
       // Show interim text live as user speaks
       if (onInterim) {
         onInterim(interim);
@@ -74,6 +76,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
       if (finalTranscript.trim()) {
         onTranscript(finalTranscript.trim());
         finalTranscript = '';
+        lastInterim = '';
         // Clear interim when final arrives
         if (onInterim) onInterim('');
       }
@@ -90,6 +93,14 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
     };
 
     recognition.onend = () => {
+      // Safari often ends without marking results as isFinal
+      // Flush any remaining interim or accumulated text
+      const pendingText = (finalTranscript + lastInterim).trim();
+      if (pendingText) {
+        onTranscript(pendingText);
+        finalTranscript = '';
+        lastInterim = '';
+      }
       setListening(false);
       if (onInterim) onInterim('');
     };
