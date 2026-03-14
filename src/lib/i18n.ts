@@ -358,7 +358,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.the_argument': '关于：',
     'briefing.their_take': '对方说的：',
     'briefing.generic_topic': '对方发起了一个裁决',
-    'briefing.explainer': '双方各写各的，互相看不到。提交后AI会分析谁更有道理。',
+    'briefing.explainer': '双方各写各的，提交后AI会分析谁更有道理。',
     'briefing.mode_quick': '快速裁决',
     'briefing.mode_real': '认真谈谈',
     'briefing.cta': '我来说',
