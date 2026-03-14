@@ -163,13 +163,13 @@ const AutoPlayVideo = ({
     };
   }, [isPlaying, forcePlay]);
 
-  const shouldShowVideo = playingSrcKey === srcKey && (fallbackSrc ? isPlaying : (isPlaying || hasPlayedOnce));
+  const shouldShowVideo = playingSrcKey === srcKey && (isPlaying || hasPlayedOnce);
 
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
       <div className="absolute inset-0 z-30" style={{ background: 'transparent' }} />
 
-      {fallbackSrc && !isPlaying && (
+      {fallbackSrc && !shouldShowVideo && (
         <img
           src={fallbackSrc}
           alt={fallbackAlt}
@@ -206,7 +206,8 @@ const AutoPlayVideo = ({
         className={`autoplay-video absolute inset-0 z-20 h-full w-full ${className}`.trim()}
         style={{
           ...props.style,
-          display: shouldShowVideo ? 'block' : 'none',
+          opacity: shouldShowVideo ? 1 : 0,
+          visibility: shouldShowVideo ? 'visible' : 'hidden',
           WebkitAppearance: 'none' as any,
           pointerEvents: 'none' as const,
         }}
