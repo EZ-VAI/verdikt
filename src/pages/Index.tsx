@@ -167,11 +167,12 @@ const Index = () => {
           <OnboardingFlow onComplete={handleOnboardingFlowComplete} />
         )}
       </AnimatePresence>
-      <div className="absolute top-4 right-4 z-50">
-        <LanguagePicker />
-      </div>
-
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
+        {/* Language picker above hero */}
+        <div className="w-full max-w-sm flex justify-end mb-3">
+          <LanguagePicker />
+        </div>
+
         {/* Hero mascot */}
         <motion.div
           className="mb-3"
