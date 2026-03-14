@@ -33,11 +33,15 @@ const Index = () => {
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(ONBOARDING_KEY));
   const [showOnboardingFlow, setShowOnboardingFlow] = useState(() => !localStorage.getItem(ONBOARDING_FLOW_KEY));
   const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
+  const [judgeId, setJudgeId] = useState(getSavedJudgeId);
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const { user } = useAuth();
   const { isInstalled, triggerInstall } = useInstallPrompt();
   const { toast } = useToast();
+
+  // Listen for judge avatar changes
+  useEffect(() => onJudgeChange(setJudgeId), []);
 
   // Calculate peace streak and check milestones
   useEffect(() => {
