@@ -174,8 +174,7 @@ const JudgmentResult = () => {
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
-      setCaseData(payload.new);
-      if (payload.new.status === 'judged') {
+      if (payload.new.status === 'judged' && judging) {
         const elapsed = Date.now() - judgingStartRef.current;
         const remaining = Math.max(0, 6500 - elapsed);
         setTimeout(() => {
@@ -183,14 +182,17 @@ const JudgmentResult = () => {
           setJudging(false);
           const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
           if (!alreadySeen && shouldPlayDramaticReveal(payload.new)) {
-          setShowReveal(true);
-          setRevealDone(false);
-          setShowConfetti(false);
-        } else {
-          setShowReveal(false);
-          setRevealDone(true);
-          setShowConfetti(true);
-        }
+            setShowReveal(true);
+            setRevealDone(false);
+            setShowConfetti(false);
+          } else {
+            setShowReveal(false);
+            setRevealDone(true);
+            setShowConfetti(true);
+          }
+        }, remaining);
+      } else {
+        setCaseData(payload.new);
       }
 
       // Realtime taunt delivery: if taunt_type just appeared and viewer is loser
