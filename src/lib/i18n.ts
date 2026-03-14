@@ -285,7 +285,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.real_desc': '冷战复盘 · 异地沟通 · 深度分析',
     'home.opening': '打开中...',
     'home.live_verdikt': '现场评理',
-    'home.live_desc': '当面吵架，猫猫实时旁听',
+    'home.live_desc': '当面对话，AI实时分析',
     'write.title': '你这边',
     'write.subtitle': '说说怎么回事',
     'write.name': '你的名字',
