@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { JUDGE_AVATARS, getSavedJudgeId, saveJudgeId, JudgeAvatar } from '@/lib/judgeAvatars';
@@ -8,7 +9,7 @@ interface JudgeAvatarPickerProps {
   onLockedTap?: (judge: JudgeAvatar) => void;
 }
 
-const JudgeAvatarPicker = ({ isPremium, onLockedTap }: JudgeAvatarPickerProps) => {
+const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ isPremium, onLockedTap }, ref) => {
   const [selected, setSelected] = useState(getSavedJudgeId());
 
   const handleSelect = (judge: JudgeAvatar) => {
