@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 interface AutoPlayVideoProps extends React.VideoHTMLAttributes<HTMLVideoElement> {
   fallbackSrc?: string;
@@ -11,6 +11,8 @@ const AutoPlayVideo = ({
   onLoadedData,
   fallbackSrc,
   fallbackAlt = 'Animated mascot',
+  poster: _ignoredPoster,
+  controls: _ignoredControls,
   ...props
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -31,6 +33,7 @@ const AutoPlayVideo = ({
     const video = videoRef.current;
     if (!video) return;
 
+    video.removeAttribute('poster');
     video.muted = true;
     video.defaultMuted = true;
     video.volume = 0;
@@ -102,12 +105,19 @@ const AutoPlayVideo = ({
     };
   }, [markAsPlaying, markAsNotPlaying, props.src]);
 
-  useEffect(() => {
-    // Reset current playback state on source change
+  useLayoutEffect(() => {
     setIsPlaying(false);
     setHasPlayedOnce(false);
     lastProgressRef.current = 0;
 
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.pause();
+    video.removeAttribute('poster');
+  }, [props.src]);
+
+  useEffect(() => {
     const kickstart = requestAnimationFrame(() => forcePlay());
     const unlockPlayback = () => forcePlay();
 
@@ -151,10 +161,8 @@ const AutoPlayVideo = ({
 
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
-      {/* Invisible overlay to block native play button tap target */}
       <div className="absolute inset-0 z-30" style={{ background: 'transparent' }} />
 
-      {/* Show fallback only before playback is confirmed to avoid visual overlap */}
       {fallbackSrc && !isPlaying && (
         <img
           src={fallbackSrc}
@@ -169,13 +177,16 @@ const AutoPlayVideo = ({
       )}
 
       <video
+        key={String(props.src ?? 'video')}
         ref={videoRef}
+        {...props}
         autoPlay
         loop
         muted
         playsInline
         preload="auto"
         controls={false}
+        poster={undefined}
         disablePictureInPicture
         disableRemotePlayback
         controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
@@ -187,15 +198,13 @@ const AutoPlayVideo = ({
           onLoadedData?.(event);
           forcePlay();
         }}
-        className={`autoplay-video absolute inset-0 z-20 w-full h-full ${className}`.trim()}
+        className={`autoplay-video absolute inset-0 z-20 h-full w-full ${className}`.trim()}
         style={{
           ...props.style,
-          // Use display:none to completely prevent Safari from rendering native play buttons
           display: fallbackSrc ? (isPlaying ? 'block' : 'none') : (isPlaying || hasPlayedOnce ? 'block' : 'none'),
           WebkitAppearance: 'none' as any,
           pointerEvents: 'none' as const,
         }}
-        {...props}
       />
     </div>
   );
