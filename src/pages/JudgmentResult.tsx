@@ -130,14 +130,10 @@ const JudgmentResult = () => {
 
   const revealSeenKey = token ? `verdikt-reveal-seen-${token}` : null;
 
-  const shouldPlayDramaticReveal = useCallback((data: any) => {
-    const aPercent = data?.side_a_percentage || 0;
-    const bPercent = data?.side_b_percentage || 0;
-    const isTieResult = aPercent === bPercent;
-    const aWins = aPercent >= bPercent;
-    const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
-    return isTieResult || viewerIsLoser || !viewerSide;
-  }, [viewerSide]);
+  const shouldPlayDramaticReveal = useCallback((_data: any) => {
+    // Always play dramatic reveal for every verdict
+    return true;
+  }, []);
 
   // Show post-submission install banner for Partner B after a short delay
   useEffect(() => {

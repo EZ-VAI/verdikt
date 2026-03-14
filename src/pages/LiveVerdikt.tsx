@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -9,9 +9,11 @@ import LiveSessionScreen, { type TranscriptEntry } from '@/components/live/LiveS
 import TranscriptReviewScreen from '@/components/live/TranscriptReviewScreen';
 import LiveResultScreen, { type LiveVerdictResult } from '@/components/live/LiveResultScreen';
 import LiveLoginWall from '@/components/live/LiveLoginWall';
+import CatFightAnimation from '@/components/CatFightAnimation';
+import DramaticReveal from '@/components/DramaticReveal';
 import SEO from '@/components/SEO';
 
-type Step = 'start' | 'session' | 'review' | 'loading' | 'result';
+type Step = 'start' | 'session' | 'review' | 'deliberating' | 'reveal' | 'result';
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 const FREE_LIVE_PER_MONTH = 3;
@@ -28,6 +30,8 @@ const LiveVerdikt = () => {
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const [result, setResult] = useState<LiveVerdictResult | null>(null);
   const [monthlyUsage, setMonthlyUsage] = useState<number | null>(null);
+  const pendingResultRef = useRef<LiveVerdictResult | null>(null);
+  const deliberateStartRef = useRef<number>(0);
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -84,7 +88,6 @@ const LiveVerdikt = () => {
   const handleStart = async (a: string, b: string, language: string) => {
     if (!user) return;
 
-    // Check monthly limit (premium users get 20, free users get 3)
     const { data: profile } = await supabase.from('profiles').select('is_premium').eq('id', user.id).single();
     const userIsPremium = profile?.is_premium === true;
     const limit = userIsPremium ? PREMIUM_LIVE_PER_MONTH : FREE_LIVE_PER_MONTH;
@@ -97,7 +100,6 @@ const LiveVerdikt = () => {
     setNameB(b);
     setSessionLang(language);
 
-    // Create live_sessions row
     const { data, error } = await supabase
       .from('live_sessions')
       .insert({ name_a: a, name_b: b, status: 'active', user_id: user.id })
@@ -108,8 +110,6 @@ const LiveVerdikt = () => {
       toast({ title: 'Failed to start session', variant: 'destructive' });
       return;
     }
-
-    // Usage is now deferred — incremented at 90s via onUsageCommit
 
     setSessionId(data.id);
     setStep('session');
@@ -129,7 +129,9 @@ const LiveVerdikt = () => {
   };
 
   const handleGenerate = async () => {
-    setStep('loading');
+    setStep('deliberating');
+    deliberateStartRef.current = Date.now();
+    pendingResultRef.current = null;
 
     let turns = transcript;
     if (sessionId) {
@@ -177,7 +179,6 @@ const LiveVerdikt = () => {
       if (!resp.ok) throw new Error('Failed');
 
       const data = await resp.json();
-      setResult(data);
 
       if (sessionId) {
         await supabase
@@ -186,11 +187,28 @@ const LiveVerdikt = () => {
           .eq('id', sessionId);
       }
 
-      setStep('result');
+      // Ensure minimum 6.5s deliberation
+      const elapsed = Date.now() - deliberateStartRef.current;
+      const remaining = Math.max(0, 6500 - elapsed);
+
+      if (remaining > 0) {
+        pendingResultRef.current = data;
+        setTimeout(() => {
+          setResult(pendingResultRef.current);
+          setStep('reveal');
+        }, remaining);
+      } else {
+        setResult(data);
+        setStep('reveal');
+      }
     } catch {
       toast({ title: 'Something went wrong generating the verdikt.', variant: 'destructive' });
       setStep('review');
     }
+  };
+
+  const handleRevealComplete = () => {
+    setStep('result');
   };
 
   const handleRestart = () => {
@@ -203,7 +221,6 @@ const LiveVerdikt = () => {
     setSessionLang('en');
   };
 
-  // Show login wall on start screen for guests
   const showLoginWall = !authLoading && !user && step === 'start';
   const [isPremium, setIsPremium] = useState(false);
 
@@ -217,6 +234,21 @@ const LiveVerdikt = () => {
   const currentLimit = isPremium ? PREMIUM_LIVE_PER_MONTH : FREE_LIVE_PER_MONTH;
   const isAtLimit = monthlyUsage !== null && monthlyUsage >= currentLimit;
   const maxDuration = isPremium ? PREMIUM_MAX_DURATION : FREE_MAX_DURATION;
+
+  // Determine loser name for dramatic reveal
+  const getRevealProps = () => {
+    if (!result?.winner) {
+      return { loserName: nameA, isTie: true, tieNameA: nameA, tieNameB: nameB };
+    }
+    const aWins = result.winner.personAPercent > result.winner.personBPercent;
+    const isTie = result.winner.personAPercent === result.winner.personBPercent;
+    return {
+      loserName: aWins ? nameB : nameA,
+      isTie,
+      tieNameA: nameA,
+      tieNameB: nameB,
+    };
+  };
 
   return (
     <>
@@ -247,7 +279,6 @@ const LiveVerdikt = () => {
               onEnd={handleSessionEnd}
               onBack={() => setStep('start')}
               onRestart={() => {
-                // Clean up session and go back to start without counting usage
                 if (sessionId) {
                   supabase.from('live_sessions').delete().eq('id', sessionId);
                   supabase.from('transcript_turns').delete().eq('session_id', sessionId);
@@ -272,22 +303,17 @@ const LiveVerdikt = () => {
             />
           </motion.div>
         )}
-        {step === 'loading' && (
-          <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="h-screen bg-background flex flex-col items-center justify-center px-6">
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-              className="w-12 h-12 rounded-full border-3 border-border border-t-primary mb-4"
-              style={{ borderWidth: '3px' }}
-            />
-            <p className="text-base font-bold text-foreground mb-1">
-              {sessionLang === 'zh' ? '正在分析你们的对话...' : sessionLang === 'es' ? 'Analizando su conversación...' : sessionLang === 'fr' ? 'Analyse de votre conversation...' : 'Analyzing your conversation...'}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {sessionLang === 'zh' ? '通常只需几秒钟' : sessionLang === 'es' ? 'Esto suele tardar unos segundos' : sessionLang === 'fr' ? 'Cela ne prend que quelques secondes' : 'This usually takes a few seconds'}
-            </p>
+        {step === 'deliberating' && (
+          <motion.div key="deliberating" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="min-h-screen flex items-center justify-center" style={{ background: '#FFFBF5' }}>
+            <CatFightAnimation />
           </motion.div>
+        )}
+        {step === 'reveal' && result && (
+          <DramaticReveal
+            {...getRevealProps()}
+            onComplete={handleRevealComplete}
+          />
         )}
         {step === 'result' && result && (
           <motion.div key="result" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
