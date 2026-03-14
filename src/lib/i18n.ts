@@ -93,7 +93,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.context_suffix': 'wants the cat to settle something.',
     'briefing.the_argument': 'The argument:',
     'briefing.generic_topic': 'Your partner started a Verdikt case',
-    'briefing.explainer': "Both sides share their take. Then the cat decides who's right. Your partner won't see what you write until the verdict.",
+    'briefing.explainer': "Both sides share their take. Then the AI decides who's right.",
     'briefing.mode_quick': 'Quick Settle',
     'briefing.mode_real': 'Real Talk',
     'briefing.cta': 'Share my side',
