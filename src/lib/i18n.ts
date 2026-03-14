@@ -974,6 +974,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.cta': '自分の意見を言う',
     'briefing.footer': 'Verdikt — 猫に決めてもらおう。',
     'briefing.privacy_note': '相手にはトピックだけ見えます',
+    'briefing.their_take': '相手の言い分：',
     'waiting.game_title': '猫をキャッチ！',
     'waiting.game_desc': '猫が出たらタップ — ハイスコアを目指せ！',
     'waiting.game_start': '遊ぼう！',
