@@ -163,6 +163,8 @@ const AutoPlayVideo = ({
     };
   }, [isPlaying, forcePlay]);
 
+  const shouldShowVideo = playingSrcKey === srcKey && (fallbackSrc ? isPlaying : (isPlaying || hasPlayedOnce));
+
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
       <div className="absolute inset-0 z-30" style={{ background: 'transparent' }} />
