@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import deliberatingVideo from '@/assets/animations/deliberating.mp4';
+import judgeDefault from '@/assets/judges-clean/judge-default.png';
 
 interface CatFightAnimationProps {
   sideAAvatar?: number;
@@ -52,7 +53,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
       >
         <AutoPlayVideo
           src={deliberatingVideo}
-          fallbackSrc=""
+          fallbackSrc={judgeDefault}
           fallbackAlt="Deliberating"
           className="w-full h-full object-cover pointer-events-none"
           style={{ mixBlendMode: 'multiply' }}
