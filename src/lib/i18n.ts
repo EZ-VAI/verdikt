@@ -457,7 +457,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'auth.check_email': '请检查邮箱确认账号',
     'history.login_required': '登录后查看历史',
     'intent.title': '最后一件事...',
-    'intent.subtitle': '仅AI可见，对方看不到',
+    'intent.subtitle': '仅AI可见',
     'intent.question': '你真正想要的是什么？',
     'intent.hint': '说实话，这能帮AI更好地理解双方。对方看不到这条。',
     'intent.placeholder': '比如：我只是想让他多在意我一点...',
