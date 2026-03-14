@@ -36,6 +36,7 @@ const Index = () => {
   const [showOnboardingFlow, setShowOnboardingFlow] = useState(() => !localStorage.getItem(ONBOARDING_FLOW_KEY));
   const [peaceStreak, setPeaceStreak] = useState<number | null>(null);
   const [judgeId, setJudgeId] = useState(getSavedJudgeId);
+  const [showJudgePicker, setShowJudgePicker] = useState(false);
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const { user } = useAuth();
