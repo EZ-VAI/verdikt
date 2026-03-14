@@ -388,7 +388,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'result.why_verdict': '为什么这么判',
     'result.story_label': '的说法',
     'result.verdict_title': '裁决',
-    'result.verdict_subtitle': '猫猫觉得...',
+    'result.verdict_subtitle': '裁决如下',
     'avatar.pick': '选个头像',
     'avatar.pick_partner': '选对方的头像',
     'steps.write': '写',
