@@ -10,6 +10,7 @@ interface PartnerBriefingProps {
   topic: string | null;
   mode: 'quick' | 'real_talk';
   onContinue: () => void;
+  sideAStory?: string | null;
 }
 
 const SPEECH_BUBBLES_EN = [
@@ -21,14 +22,14 @@ const SPEECH_BUBBLES_EN = [
 ];
 
 const SPEECH_BUBBLES_ZH = [
-  "嗯...我已经听了一方的说法。现在轮到你了 🐱",
-  "肃静！该你发言了 ⚖️",
-  "证据越来越多了...你的故事是什么？",
-  "我的小锤子已经准备好了，别让我失望。",
-  "*推了推小眼镜* ...请继续。",
+  "嗯…听了一方的说法，现在轮到你了 🐱",
+  "肃静！请陈述你的观点 ⚖️",
+  "证据越来越多了…你怎么看？",
+  "锤子准备好了，别让我失望。",
+  "*推了推小眼镜*…请继续。",
 ];
 
-const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBriefingProps) => {
+const PartnerBriefing = ({ partnerAName, topic, mode, onContinue, sideAStory }: PartnerBriefingProps) => {
   const { t, lang } = useLanguage();
   const isQuick = mode === 'quick';
 
@@ -40,15 +41,22 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
   const bubbles = lang === 'zh' ? SPEECH_BUBBLES_ZH : SPEECH_BUBBLES_EN;
   const [bubble] = useState(() => bubbles[Math.floor(Math.random() * bubbles.length)]);
 
-  // Refine topic on mount
+  // For Quick Settle: show A's actual story directly
+  // For Real Talk: summarize A's story via refine-topic
+  const contentToRefine = isQuick ? null : (sideAStory || topic);
+
   useEffect(() => {
+    // Quick Settle doesn't need refining — show A's story directly
+    if (isQuick) return;
+    
     const refineTopic = async () => {
-      if (!topic?.trim()) return;
+      const text = contentToRefine?.trim();
+      if (!text) return;
       
       setIsRefining(true);
       try {
         const { data, error } = await supabase.functions.invoke('refine-topic', {
-          body: { topic: topic.trim(), lang },
+          body: { topic: text, lang },
         });
         
         if (!error && data) {
@@ -62,26 +70,49 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
     };
 
     refineTopic();
-  }, [topic, lang]);
+  }, [contentToRefine, lang, isQuick]);
 
   // Determine what to display
   const getTopicDisplay = () => {
+    // Quick Settle: show A's actual story text
+    if (isQuick) {
+      const storyText = sideAStory?.trim();
+      if (storyText) {
+        return {
+          label: t('briefing.their_take'),
+          title: null,
+          text: storyText,
+          isLoading: false,
+        };
+      }
+      // Fallback to topic
+      return {
+        label: t('briefing.the_argument'),
+        title: null,
+        text: topic?.trim() || t('briefing.generic_topic'),
+        isLoading: false,
+      };
+    }
+
+    // Real Talk: show refined summary
     if (isRefining) {
-      return { title: null, text: topic?.trim() || t('briefing.generic_topic'), isLoading: true };
+      return {
+        label: t('briefing.the_argument'),
+        title: null,
+        text: topic?.trim() || t('briefing.generic_topic'),
+        isLoading: true,
+      };
     }
     
     if (refinedTopic?.title && refinedTopic?.summary) {
-      // Long input - show title and summary
-      return { title: refinedTopic.title, text: refinedTopic.summary, isLoading: false };
+      return { label: t('briefing.the_argument'), title: refinedTopic.title, text: refinedTopic.summary, isLoading: false };
     }
     
     if (refinedTopic?.refined) {
-      // Short input - show refined version
-      return { title: null, text: refinedTopic.refined, isLoading: false };
+      return { label: t('briefing.the_argument'), title: null, text: refinedTopic.refined, isLoading: false };
     }
     
-    // Fallback to original
-    return { title: null, text: topic?.trim() || t('briefing.generic_topic'), isLoading: false };
+    return { label: t('briefing.the_argument'), title: null, text: topic?.trim() || t('briefing.generic_topic'), isLoading: false };
   };
 
   const topicDisplay = getTopicDisplay();
@@ -111,7 +142,6 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 0.35, type: 'spring', damping: 15 }}
           >
-            {/* Bubble tail pointing up to cat */}
             <div
               className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-card border-l-2 border-t-2 border-border rotate-45"
             />
@@ -132,7 +162,7 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
           {t('briefing.context_suffix')}
         </motion.h1>
 
-        {/* Topic card */}
+        {/* Topic / Story card */}
         <motion.div
           className="p-5 rounded-3xl bg-card"
           style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
@@ -141,7 +171,7 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue }: PartnerBrief
           transition={{ delay: 0.2, duration: 0.3 }}
         >
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
-            {t('briefing.the_argument')}
+            {topicDisplay.label}
           </p>
           
           {topicDisplay.isLoading ? (

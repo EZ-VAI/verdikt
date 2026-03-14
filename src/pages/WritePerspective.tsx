@@ -345,6 +345,7 @@ const WritePerspective = () => {
         topic={caseData?.topic || null}
         mode={mode}
         onContinue={() => setStep('avatar')}
+        sideAStory={caseData?.side_a_story || null}
       />
     );
   }
