@@ -534,7 +534,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'verdict.benefit_history': '查看历史裁决',
     'verdict.benefit_judges': '解锁更多法官',
     'verdict.login_stories_cta': '登录查看完整内容',
-    'verdict.login_stories_desc': '看看对方到底写了什么。',
+    'verdict.login_stories_desc': '查看对方的完整提交内容。',
     'result.side_a_story': '{name}的原文',
     'result.side_b_story': '{name}的原文',
   },
