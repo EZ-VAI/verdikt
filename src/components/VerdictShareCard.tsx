@@ -294,11 +294,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: 'Verdikt — the cat has decided 🐱⚖️',
-          text: isTie
-            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
-            : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
-          url: shareUrl,
+          title: isTie ? t('share.tie_hook') || 'We tied.' : `${winnerName} ${t('result.wins') || 'wins'}.`,
           files: [file],
         });
         return;
@@ -306,10 +302,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
       if (navigator.share) {
         await navigator.share({
-          title: 'Verdikt — the cat has decided 🐱⚖️',
-          text: isTie
-            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
-            : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
+          title: 'Verdikt',
           url: shareUrl,
         });
         return;
