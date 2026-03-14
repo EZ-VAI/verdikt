@@ -98,7 +98,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'briefing.mode_real': 'Real Talk',
     'briefing.cta': 'Share my side',
     'briefing.footer': 'Verdikt — let the cat decide.',
-    'briefing.privacy_note': "They'll see the topic but not your argument",
+    'briefing.privacy_note': "Share your honest take",
     'briefing.their_take': 'What they said:',
     'waiting.game_title': 'Catch the Cat!',
     'waiting.game_desc': 'Tap the cats as they appear — beat your high score!',
