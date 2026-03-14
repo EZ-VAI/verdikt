@@ -141,10 +141,16 @@ const Index = () => {
     }
   };
 
-  const cardStyle = {
-    background: 'hsl(var(--card))',
-    borderRadius: '16px',
-    boxShadow: '0 2px 16px rgba(0,0,0,0.06)',
+  // Accent colors per mode
+  const modeAccents = {
+    quick: { ring: 'rgba(255, 120, 130, 0.35)', dot: '#FF7882', bg: 'hsl(30 60% 97.5%)' },
+    real:  { ring: 'rgba(155, 127, 232, 0.30)', dot: '#9B7FE8', bg: 'hsl(30 60% 97.5%)' },
+    live:  { ring: 'rgba(255, 170, 120, 0.30)', dot: '#FFAA78', bg: 'hsl(30 60% 97.5%)' },
+  };
+
+  const cardBase = {
+    borderRadius: '20px',
+    boxShadow: '0 2px 12px rgba(44, 24, 16, 0.05)',
   };
 
   const handleDismissOnboarding = () => {
@@ -235,23 +241,27 @@ const Index = () => {
             onClick={() => handleStart('quick')}
             disabled={loading !== null}
             className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
-            style={cardStyle}
+            style={{ ...cardBase, background: modeAccents.quick.bg }}
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.5, duration: 0.4, ease: 'easeOut' }}
-            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
+            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
           >
-            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-              <img src={quickSettleIcon} alt={t('home.quick_settle')} className="w-full h-full object-cover" />
+            <div
+              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
+              style={{ boxShadow: `0 0 0 2.5px ${modeAccents.quick.ring}` }}
+            >
+              <img src={quickSettleIcon} alt={t('home.quick_settle')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
             </div>
-            <div className="flex-1">
-              <p className="font-bold text-xl text-foreground">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-[17px] leading-snug text-foreground">
                 {loading === 'quick' ? t('home.opening') : t('home.quick_settle')}
               </p>
-              <p className="text-sm mt-0.5 text-muted-foreground">
+              <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
                 {t('home.quick_desc')}
               </p>
             </div>
+            <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.quick.dot }} />
           </motion.button>
 
           {/* Real Talk */}
@@ -259,23 +269,27 @@ const Index = () => {
             onClick={() => handleStart('real_talk')}
             disabled={loading !== null}
             className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
-            style={cardStyle}
+            style={{ ...cardBase, background: modeAccents.real.bg }}
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.65, duration: 0.4, ease: 'easeOut' }}
-            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
+            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
           >
-            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-              <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" />
+            <div
+              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
+              style={{ boxShadow: `0 0 0 2.5px ${modeAccents.real.ring}` }}
+            >
+              <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
             </div>
-            <div className="flex-1">
-              <p className="font-bold text-xl text-foreground">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-[17px] leading-snug text-foreground">
                 {loading === 'real' ? t('home.opening') : t('home.real_talk')}
               </p>
-              <p className="text-sm mt-0.5 text-muted-foreground">
+              <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
                 {t('home.real_desc')}
               </p>
             </div>
+            <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.real.dot }} />
           </motion.button>
 
           {/* Live Verdikt */}
@@ -283,23 +297,27 @@ const Index = () => {
             onClick={() => navigate('/live')}
             disabled={loading !== null}
             className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
-            style={cardStyle}
+            style={{ ...cardBase, background: modeAccents.live.bg }}
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' }}
-            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.12)' }}
+            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
           >
-            <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
-              <img src={liveVerdiktIcon} alt={t('home.live_verdikt')} className="w-full h-full object-cover" />
+            <div
+              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
+              style={{ boxShadow: `0 0 0 2.5px ${modeAccents.live.ring}` }}
+            >
+              <img src={liveVerdiktIcon} alt={t('home.live_verdikt')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
             </div>
-            <div className="flex-1">
-              <p className="font-bold text-xl text-foreground">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-[17px] leading-snug text-foreground">
                 {t('home.live_verdikt')}
               </p>
-              <p className="text-sm mt-0.5 text-muted-foreground">
+              <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
                 {t('home.live_desc')}
               </p>
             </div>
+            <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.live.dot }} />
           </motion.button>
         </div>
 
@@ -311,7 +329,6 @@ const Index = () => {
         )}
       </div>
 
-      {/* Floating install pop-out */}
       {!isInstalled && (
         <motion.button
           onClick={triggerInstall}
