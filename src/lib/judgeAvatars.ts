@@ -32,7 +32,7 @@ export const JUDGE_REVEAL_VIDEO_MAP: Record<string, string> = {
   default: revealDefault,
   classic: revealWulalamu,
   officer: revealPolipupu,
-  royal: '', // placeholder — static image fallback
+  royal: revealWowuwu,
   noir: revealBakaku,
   witch: revealWachuchu,
 };
