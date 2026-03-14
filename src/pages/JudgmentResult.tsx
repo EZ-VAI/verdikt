@@ -640,7 +640,7 @@ const JudgmentResult = () => {
                             background: '#FFFFFF',
                             borderRadius: '12px',
                             boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
-                            padding: '14px 16px',
+                            padding: '16px 18px',
                           }}
                         >
                           <div
