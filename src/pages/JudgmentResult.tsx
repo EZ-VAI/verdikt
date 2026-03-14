@@ -252,6 +252,31 @@ const JudgmentResult = () => {
 
   const handleJudge = async () => {
     if (!caseData) return;
+
+    // Prime reveal playback from direct user gesture for stricter mobile browsers
+    const revealSrc = getJudgeRevealVideo(getSavedJudgeId());
+    if (revealSrc) {
+      const primer = document.createElement('video');
+      primer.src = revealSrc;
+      primer.muted = true;
+      primer.defaultMuted = true;
+      primer.playsInline = true;
+      primer.setAttribute('playsinline', 'true');
+      primer.setAttribute('webkit-playsinline', 'true');
+      primer.preload = 'auto';
+      primer.style.position = 'fixed';
+      primer.style.width = '1px';
+      primer.style.height = '1px';
+      primer.style.opacity = '0';
+      primer.style.pointerEvents = 'none';
+      document.body.appendChild(primer);
+      primer.play().catch(() => {});
+      window.setTimeout(() => {
+        primer.pause();
+        primer.remove();
+      }, 1200);
+    }
+
     setJudging(true);
     judgingStartRef.current = Date.now();
     pendingResultRef.current = null;
