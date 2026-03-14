@@ -259,9 +259,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
       micStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
-          noiseSuppression: true,    // Filter ambient noise (AC, traffic, etc.)
-          autoGainControl: true,     // Boost faint / distant voices
-          channelCount: 1,
+          noiseSuppression: true,
+          autoGainControl: true,
         },
       });
       setDebugPatch({ micPermission: 'granted' });
