@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
+import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 
 interface DramaticRevealProps {
   winnerName: string;
