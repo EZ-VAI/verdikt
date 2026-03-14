@@ -116,7 +116,6 @@ const AutoPlayVideo = ({
         disablePictureInPicture
         disableRemotePlayback
         controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
-        poster={hasPlayedOnce ? undefined : (fallbackSrc || undefined)}
         onCanPlay={(event) => {
           onCanPlay?.(event);
           forcePlay();
@@ -128,9 +127,12 @@ const AutoPlayVideo = ({
         className={`autoplay-video absolute inset-0 w-full h-full ${className}`.trim()}
         style={{
           ...props.style,
-          opacity: fallbackSrc ? (isPlaying ? 1 : 0) : (isPlaying || hasPlayedOnce ? 1 : 0),
+          // Use visibility:hidden when not playing so browser never renders native controls
+          visibility: (fallbackSrc ? isPlaying : (isPlaying || hasPlayedOnce)) ? 'visible' : 'hidden',
+          opacity: (fallbackSrc ? isPlaying : (isPlaying || hasPlayedOnce)) ? 1 : 0,
           transition: 'opacity 0.3s ease',
           WebkitAppearance: 'none' as any,
+          pointerEvents: 'none' as const,
         }}
         {...props}
       />
