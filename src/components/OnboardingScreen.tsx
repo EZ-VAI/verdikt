@@ -48,7 +48,7 @@ const OnboardingScreen = ({ onDismiss }: OnboardingScreenProps) => {
           >
             <AutoPlayVideo
               src={mubabawuIdle}
-              posterSrc={mubabawuPoster}
+              
               fallbackSrc={judgeDefault}
               fallbackAlt="Mascot onboarding fallback"
               className="w-full h-full object-cover pointer-events-none"
