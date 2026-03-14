@@ -206,7 +206,7 @@ const AutoPlayVideo = ({
         className={`autoplay-video absolute inset-0 z-20 h-full w-full ${className}`.trim()}
         style={{
           ...props.style,
-          display: fallbackSrc ? (isPlaying ? 'block' : 'none') : (isPlaying || hasPlayedOnce ? 'block' : 'none'),
+          display: shouldShowVideo ? 'block' : 'none',
           WebkitAppearance: 'none' as any,
           pointerEvents: 'none' as const,
         }}
