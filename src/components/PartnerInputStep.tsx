@@ -4,7 +4,7 @@ import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock } f
 import ShareSheet from '@/components/ShareSheet';
 import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
-import JudgeCat from '@/components/JudgeCat';
+
 import AvatarPicker from '@/components/AvatarPicker';
 import WaitingRoomGame from '@/components/WaitingRoomGame';
 import { reviewStory } from '@/lib/api';
