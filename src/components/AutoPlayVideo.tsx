@@ -17,13 +17,16 @@ const AutoPlayVideo = ({
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastProgressRef = useRef(0);
+  const srcKey = String(props.src ?? '');
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
+  const [playingSrcKey, setPlayingSrcKey] = useState<string | null>(null);
 
   const markAsPlaying = useCallback(() => {
     setIsPlaying(true);
     setHasPlayedOnce(true);
-  }, []);
+    setPlayingSrcKey(srcKey);
+  }, [srcKey]);
 
   const markAsNotPlaying = useCallback(() => {
     setIsPlaying(false);
