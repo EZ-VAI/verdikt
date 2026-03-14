@@ -40,8 +40,8 @@ const AutoPlayVideo = ({
   }, []);
 
   useEffect(() => {
-    setIsPlaying(false);
-    forcePlay();
+    // Don't reset isPlaying on source change if we've played before — prevents flash
+    if (!hasPlayedOnce) setIsPlaying(false);
 
     const unlockPlayback = () => forcePlay();
 
