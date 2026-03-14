@@ -287,7 +287,7 @@ const LiveVerdikt = () => {
         )}
         {step === 'result' && result && (
           <motion.div key="result" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <LiveResultScreen result={result} nameA={nameA} nameB={nameB} onRestart={handleRestart} />
+            <LiveResultScreen result={result} nameA={nameA} nameB={nameB} lang={sessionLang} onRestart={handleRestart} />
           </motion.div>
         )}
       </AnimatePresence>

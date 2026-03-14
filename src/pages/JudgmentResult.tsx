@@ -15,6 +15,7 @@ import DramaticReveal from '@/components/DramaticReveal';
 import BottomNav from '@/components/BottomNav';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import VerdictShareCard from '@/components/VerdictShareCard';
+import PartnerPerspectiveCard from '@/components/PartnerPerspectiveCard';
 import CaseClosedStamp from '@/components/CaseClosedStamp';
 import TauntSelectionSheet from '@/components/TauntSelectionSheet';
 import TauntOverlay from '@/components/TauntOverlay';
