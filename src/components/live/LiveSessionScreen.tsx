@@ -137,7 +137,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   // useScribe hook from ElevenLabs SDK
   const scribe = useScribe({
     modelId: 'scribe_v2_realtime',
-    languageCode: language === 'zh' ? undefined : (scribeLanguageCode[language] ?? 'en'),
+    // Keep transcript language pinned to the selected session language.
+    languageCode: scribeLanguageCode[language] ?? 'en',
     commitStrategy: CommitStrategy.VAD,
     onPartialTranscript: (data) => {
       partialCountRef.current += 1;
