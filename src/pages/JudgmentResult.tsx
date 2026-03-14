@@ -107,7 +107,7 @@ const JudgmentResult = () => {
   const [loading, setLoading] = useState(true);
   const [judging, setJudging] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
-  const [showPartnerFeelings, setShowPartnerFeelings] = useState(false);
+  const [_showPartnerFeelings, _setShowPartnerFeelings] = useState(false);
   const [showShareCard, setShowShareCard] = useState(false);
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
