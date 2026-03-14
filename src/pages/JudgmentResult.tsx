@@ -124,6 +124,18 @@ const JudgmentResult = () => {
     if (stored === 'a' || stored === 'b') return stored;
     return null;
   })();
+
+  const revealSeenKey = token ? `verdikt-reveal-seen-${token}` : null;
+
+  const shouldPlayDramaticReveal = useCallback((data: any) => {
+    const aPercent = data?.side_a_percentage || 0;
+    const bPercent = data?.side_b_percentage || 0;
+    const isTieResult = aPercent === bPercent;
+    const aWins = aPercent >= bPercent;
+    const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
+    return isTieResult || viewerIsLoser || !viewerSide;
+  }, [viewerSide]);
+
   // Show post-submission install banner for Partner B after a short delay
   useEffect(() => {
     if (viewerSide === 'b' && !isInstalled && !window.matchMedia('(display-mode: standalone)').matches) {
@@ -137,50 +149,45 @@ const JudgmentResult = () => {
     getCaseByToken(token).then((data) => {
       setCaseData(data);
       setLoading(false);
-      if (data.status === 'judged') {
-        const seenKey = `verdikt-reveal-seen-${token}`;
-        const alreadySeen = sessionStorage.getItem(seenKey);
-        if (alreadySeen) {
-          setRevealDone(true);
-          setShowConfetti(true);
-        } else {
-          const aWins = (data.side_a_percentage || 0) >= (data.side_b_percentage || 0);
-          const isTieResult = (data.side_a_percentage || 0) === (data.side_b_percentage || 0);
-          const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
-          if (viewerIsLoser || isTieResult || !viewerSide) {
-            sessionStorage.setItem(seenKey, '1');
-            setShowReveal(true);
-          } else {
-            setRevealDone(true);
-            setShowConfetti(true);
-          }
-        }
+
+      if (data.status !== 'judged') return;
+
+      const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+      if (!alreadySeen && shouldPlayDramaticReveal(data)) {
+        setShowReveal(true);
+        setRevealDone(false);
+        setShowConfetti(false);
+      } else {
+        setShowReveal(false);
+        setRevealDone(true);
+        setShowConfetti(true);
       }
     }).catch(() => {
       toast({ title: t('error.case_not_found'), variant: 'destructive' });
       navigate('/');
     });
-  }, [token]);
+  }, [token, navigate, t, toast, revealSeenKey, shouldPlayDramaticReveal]);
 
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
-      const prev = caseData;
       setCaseData(payload.new);
       if (payload.new.status === 'judged') {
         setJudging(false);
-        const aWins = (payload.new.side_a_percentage || 0) >= (payload.new.side_b_percentage || 0);
-        const isTieResult = (payload.new.side_a_percentage || 0) === (payload.new.side_b_percentage || 0);
-        const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
-        if (viewerIsLoser || isTieResult || !viewerSide) {
+        const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+        if (!alreadySeen && shouldPlayDramaticReveal(payload.new)) {
           setShowReveal(true);
+          setRevealDone(false);
+          setShowConfetti(false);
         } else {
+          setShowReveal(false);
           setRevealDone(true);
           setShowConfetti(true);
         }
       }
+
       // Realtime taunt delivery: if taunt_type just appeared and viewer is loser
-      if (payload.new.taunt_type && !prev?.taunt_type && !payload.new.taunt_seen) {
+      if (payload.new.taunt_type && !payload.old?.taunt_type && !payload.new.taunt_seen) {
         const aWins = (payload.new.side_a_percentage || 0) > (payload.new.side_b_percentage || 0);
         const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : false;
         if (viewerIsLoser) {
@@ -189,7 +196,7 @@ const JudgmentResult = () => {
       }
     });
     return () => { channel.unsubscribe(); };
-  }, [caseData?.id]);
+  }, [caseData?.id, revealSeenKey, shouldPlayDramaticReveal, viewerSide]);
 
   // Show "Rub it in" button 2s after verdict loads (winner only, non-tie, no prior taunt)
   useEffect(() => {
@@ -245,13 +252,13 @@ const JudgmentResult = () => {
       const result = await requestJudgment(caseData.id, savedJudgeId, lang);
       const merged = { ...caseData, ...result, status: 'judged' };
       setCaseData(merged);
-      // Loser-only reveal
-      const aWins = (merged.side_a_percentage || 0) >= (merged.side_b_percentage || 0);
-      const isTieResult = (merged.side_a_percentage || 0) === (merged.side_b_percentage || 0);
-      const viewerIsLoser = viewerSide === 'a' ? !aWins : viewerSide === 'b' ? aWins : true;
-      if (viewerIsLoser || isTieResult || !viewerSide) {
+      const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
+      if (!alreadySeen && shouldPlayDramaticReveal(merged)) {
         setShowReveal(true);
+        setRevealDone(false);
+        setShowConfetti(false);
       } else {
+        setShowReveal(false);
         setRevealDone(true);
         setShowConfetti(true);
       }
@@ -335,6 +342,7 @@ const JudgmentResult = () => {
           tieNameA={caseData?.side_a_name || 'Partner A'}
           tieNameB={caseData?.side_b_name || 'Partner B'}
           onComplete={() => {
+            if (revealSeenKey) sessionStorage.setItem(revealSeenKey, '1');
             setShowReveal(false);
             setRevealDone(true);
             setShowConfetti(true);
