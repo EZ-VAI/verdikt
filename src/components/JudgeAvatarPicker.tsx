@@ -22,7 +22,7 @@ const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ 
   };
 
   return (
-    <div className="space-y-2">
+    <div ref={ref} className="space-y-2">
       <div className="flex flex-wrap gap-3 justify-center">
         {JUDGE_AVATARS.map((judge) => {
           const locked = judge.premium && !isPremium;
