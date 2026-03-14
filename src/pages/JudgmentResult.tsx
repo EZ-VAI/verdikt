@@ -430,7 +430,7 @@ const JudgmentResult = () => {
 
         {/* ========== JUDGED VERDICT ========== */}
         {isJudged && (
-          <div className="flex flex-col" style={{ gap: '16px' }}>
+          <div className="flex flex-col" style={{ gap: '24px' }}>
 
             {/* === Avatars === */}
             {isTie ? (
