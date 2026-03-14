@@ -79,12 +79,13 @@ const AutoPlayVideo = ({
   }, [isPlaying, forcePlay]);
 
   return (
-    <>
-      {!isPlaying && fallbackSrc && (
+    <div className="relative w-full h-full">
+      {/* Fallback always rendered underneath to prevent flash */}
+      {fallbackSrc && (
         <img
           src={fallbackSrc}
           alt={fallbackAlt}
-          className={className}
+          className={`absolute inset-0 ${className}`}
           draggable={false}
           loading="eager"
           style={props.style}
@@ -108,11 +109,15 @@ const AutoPlayVideo = ({
           onLoadedData?.(event);
           forcePlay();
         }}
-        className={`autoplay-video ${className}`.trim()}
-        style={{ ...props.style, display: isPlaying ? undefined : 'none' }}
+        className={`autoplay-video relative ${className}`.trim()}
+        style={{
+          ...props.style,
+          opacity: isPlaying ? 1 : 0,
+          transition: 'opacity 0.3s ease',
+        }}
         {...props}
       />
-    </>
+    </div>
   );
 };
 
