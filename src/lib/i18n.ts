@@ -488,7 +488,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'premium.beta_title': '公测期间所有高级功能免费开放',
     'premium.beta_desc': '我们正在测试中，尽情体验全部功能，无需付费。',
     'premium.try_judges': '试试切换法官',
-    'premium.feat_pattern': '争吵模式分析',
+    'premium.feat_pattern': '模式分析',
     'premium.feat_pattern_desc': 'AI 分析你的判决记录，找出反复出现的触发点和成长轨迹。',
     'premium.feat_live': '每月 20 次 Live Verdikt',
     'premium.feat_live_desc': '免费用户每月 3 次，会员每月 20 次。',
