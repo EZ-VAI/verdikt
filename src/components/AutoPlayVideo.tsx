@@ -177,7 +177,6 @@ const AutoPlayVideo = ({
       )}
 
       <video
-        key={String(props.src ?? 'video')}
         ref={videoRef}
         {...props}
         autoPlay
