@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
-import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
   winnerName: string;
@@ -17,10 +16,24 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
 
   const judgeId = getSavedJudgeId();
   const revealVideo = getJudgeRevealVideo(judgeId);
   const judgeAvatar = getJudgeAvatar(judgeId);
+
+  // Aggressively try to play the video on mount
+  const tryPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.playsInline = true;
+    const p = v.play();
+    if (p?.then) {
+      p.then(() => setVideoReady(true)).catch(() => {});
+    }
+  }, []);
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
@@ -52,26 +65,46 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
         >
           {/* Judge reveal animation */}
           <motion.div
-            className="w-[160px] h-[160px] overflow-hidden rounded-[32px] mb-8"
+            className="relative w-[160px] h-[160px] overflow-hidden rounded-[32px] mb-8"
             style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
           >
-            {revealVideo ? (
-              <AutoPlayVideo
+          {/* Always show fallback image behind video */}
+            <img
+              src={judgeAvatar.src}
+              alt={judgeAvatar.name}
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              draggable={false}
+              style={{ mixBlendMode: 'multiply' }}
+            />
+            {/* Video on top — no clip-path verification, just play directly */}
+            {revealVideo && (
+              <video
+                ref={videoRef}
                 src={revealVideo}
-                fallbackSrc={judgeAvatar.src}
-                fallbackAlt={`${judgeAvatar.name} dramatic reveal`}
-                className="w-full h-full object-cover pointer-events-none"
-                style={{ mixBlendMode: 'multiply' }}
-              />
-            ) : (
-              <img
-                src={judgeAvatar.src}
-                alt={judgeAvatar.name}
-                className="w-full h-full object-cover pointer-events-none"
-                draggable={false}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                controls={false}
+                disablePictureInPicture
+                disableRemotePlayback
+                onCanPlay={tryPlay}
+                onLoadedData={tryPlay}
+                onPlaying={() => setVideoReady(true)}
+                onTimeUpdate={() => {
+                  const v = videoRef.current;
+                  if (v && v.currentTime > 0.05) setVideoReady(true);
+                }}
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                style={{
+                  mixBlendMode: 'multiply',
+                  opacity: videoReady ? 1 : 0,
+                  transition: 'opacity 0.15s ease-in',
+                }}
               />
             )}
           </motion.div>
