@@ -111,6 +111,7 @@ const AutoPlayVideo = ({
   useLayoutEffect(() => {
     setIsPlaying(false);
     setHasPlayedOnce(false);
+    setPlayingSrcKey(null);
     lastProgressRef.current = 0;
 
     const video = videoRef.current;
