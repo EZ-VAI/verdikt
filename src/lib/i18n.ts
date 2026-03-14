@@ -459,7 +459,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'intent.title': '最后一件事...',
     'intent.subtitle': '仅AI可见',
     'intent.question': '你真正想要的是什么？',
-    'intent.hint': '说实话，这能帮AI更好地理解双方。对方看不到这条。',
+    'intent.hint': '说实话，这能帮AI更好地理解双方。仅AI可见。',
     'intent.placeholder': '比如：我只是想让他多在意我一点...',
     'intent.submit_with': '附上心声提交',
     'intent.skip': '跳过，直接提交',
