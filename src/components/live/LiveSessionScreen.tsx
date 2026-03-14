@@ -69,8 +69,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
 
   const { lang } = useLanguage();
 
-  const scribeLanguageCode: Record<string, string> = {
-    en: 'en', zh: 'zh', es: 'es', fr: 'fr',
+  const scribeLanguageCode: Partial<Record<string, string>> = {
+    en: 'en', es: 'es', fr: 'fr',
     ja: 'ja', ko: 'ko', de: 'de', pt: 'pt',
   };
 
@@ -130,7 +130,7 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   // useScribe hook from ElevenLabs SDK
   const scribe = useScribe({
     modelId: 'scribe_v2_realtime',
-    languageCode: scribeLanguageCode[language] || 'en',
+    languageCode: language === 'zh' ? undefined : (scribeLanguageCode[language] ?? 'en'),
     commitStrategy: CommitStrategy.VAD,
     onPartialTranscript: (data) => {
       partialCountRef.current += 1;
