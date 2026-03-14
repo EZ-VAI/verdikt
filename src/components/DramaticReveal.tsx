@@ -18,23 +18,44 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playAttemptsRef = useRef(0);
   const [videoReady, setVideoReady] = useState(false);
+  const [playFailed, setPlayFailed] = useState(false);
 
   const judgeId = getSavedJudgeId();
   const revealVideo = getJudgeRevealVideo(judgeId);
   const judgeAvatar = getJudgeAvatar(judgeId);
+  const [activeVideoSrc, setActiveVideoSrc] = useState(revealVideo || revealFallbackVideo);
 
-  // Aggressively try to play the video on mount
   const tryPlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || videoReady) return;
+
     v.muted = true;
+    v.defaultMuted = true;
     v.playsInline = true;
+    v.setAttribute('playsinline', 'true');
+    v.setAttribute('webkit-playsinline', 'true');
+
     const p = v.play();
     if (p?.then) {
-      p.then(() => setVideoReady(true)).catch(() => {});
+      p.then(() => {
+        playAttemptsRef.current = 0;
+        setVideoReady(true);
+        setPlayFailed(false);
+      }).catch(() => {
+        playAttemptsRef.current += 1;
+        if (playAttemptsRef.current >= 3) {
+          if (activeVideoSrc !== revealFallbackVideo) {
+            setActiveVideoSrc(revealFallbackVideo);
+            playAttemptsRef.current = 0;
+          } else {
+            setPlayFailed(true);
+          }
+        }
+      });
     }
-  }, []);
+  }, [activeVideoSrc, videoReady]);
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
