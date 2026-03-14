@@ -17,13 +17,16 @@ const AutoPlayVideo = ({
 }: AutoPlayVideoProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastProgressRef = useRef(0);
+  const srcKey = String(props.src ?? '');
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
+  const [playingSrcKey, setPlayingSrcKey] = useState<string | null>(null);
 
   const markAsPlaying = useCallback(() => {
     setIsPlaying(true);
     setHasPlayedOnce(true);
-  }, []);
+    setPlayingSrcKey(srcKey);
+  }, [srcKey]);
 
   const markAsNotPlaying = useCallback(() => {
     setIsPlaying(false);
@@ -108,6 +111,7 @@ const AutoPlayVideo = ({
   useLayoutEffect(() => {
     setIsPlaying(false);
     setHasPlayedOnce(false);
+    setPlayingSrcKey(null);
     lastProgressRef.current = 0;
 
     const video = videoRef.current;
@@ -159,6 +163,8 @@ const AutoPlayVideo = ({
     };
   }, [isPlaying, forcePlay]);
 
+  const shouldShowVideo = playingSrcKey === srcKey && (fallbackSrc ? isPlaying : (isPlaying || hasPlayedOnce));
+
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
       <div className="absolute inset-0 z-30" style={{ background: 'transparent' }} />
@@ -200,7 +206,7 @@ const AutoPlayVideo = ({
         className={`autoplay-video absolute inset-0 z-20 h-full w-full ${className}`.trim()}
         style={{
           ...props.style,
-          display: fallbackSrc ? (isPlaying ? 'block' : 'none') : (isPlaying || hasPlayedOnce ? 'block' : 'none'),
+          display: shouldShowVideo ? 'block' : 'none',
           WebkitAppearance: 'none' as any,
           pointerEvents: 'none' as const,
         }}

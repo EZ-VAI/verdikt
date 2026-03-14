@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Pause, Play, Mic, MicOff, WifiOff, ArrowLeft, Square, RotateCcw } from 'lucide-react';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { useScribe, CommitStrategy } from '@elevenlabs/react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -25,6 +24,7 @@ interface PipelineDebugState {
 }
 
 const RESTART_CUTOFF_SECONDS = 90;
+const SILENCE_FLUSH_MS = 700;
 
 interface LiveSessionScreenProps {
   nameA: string;
@@ -67,11 +67,15 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const committedCountRef = useRef(0);
   const handleEndRef = useRef<() => void>(() => {});
 
-  const { lang } = useLanguage();
-
   const scribeLanguageCode: Partial<Record<string, string>> = {
-    en: 'en', es: 'es', fr: 'fr',
-    ja: 'ja', ko: 'ko', de: 'de', pt: 'pt',
+    en: 'en',
+    zh: 'zh',
+    es: 'es',
+    fr: 'fr',
+    ja: 'ja',
+    ko: 'ko',
+    de: 'de',
+    pt: 'pt',
   };
 
   const setDebugPatch = useCallback((patch: Partial<PipelineDebugState>) => {
@@ -130,7 +134,8 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   // useScribe hook from ElevenLabs SDK
   const scribe = useScribe({
     modelId: 'scribe_v2_realtime',
-    languageCode: language === 'zh' ? undefined : (scribeLanguageCode[language] ?? 'en'),
+    // Keep transcript language pinned to the selected session language.
+    languageCode: scribeLanguageCode[language] ?? 'en',
     commitStrategy: CommitStrategy.VAD,
     onPartialTranscript: (data) => {
       partialCountRef.current += 1;
@@ -217,6 +222,19 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [transcript, interimText]);
+
+  // End current bubble quickly when speech pauses, to avoid cross-speaker mis-attribution.
+  useEffect(() => {
+    if (connectionState !== 'listening' || !interimText.trim()) return;
+
+    const silenceTimer = window.setTimeout(() => {
+      if (interimTextRef.current.trim()) {
+        void flushPendingTranscript();
+      }
+    }, SILENCE_FLUSH_MS);
+
+    return () => window.clearTimeout(silenceTimer);
+  }, [connectionState, interimText, flushPendingTranscript]);
 
   // Safety flush: commit pending interim text every 3 seconds while recording
   useEffect(() => {
