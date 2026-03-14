@@ -280,7 +280,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'home.cta': '开始评理',
     'home.loading': '打开案件中...',
     'home.quick_settle': '快速裁决',
-    'home.quick_desc': '小事一秒定输赢',
+    'home.quick_desc': '日常小事，快速裁决',
     'home.real_talk': '认真谈谈',
     'home.real_desc': '冷战复盘 · 异地沟通 · 深度分析',
     'home.opening': '打开中...',
