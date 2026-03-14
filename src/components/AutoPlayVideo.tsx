@@ -89,8 +89,8 @@ const AutoPlayVideo = ({
       {/* Invisible overlay to block native play button tap target */}
       <div className="absolute inset-0 z-10" style={{ background: 'transparent' }} />
 
-      {/* Show fallback whenever playback is not confirmed */}
-      {fallbackSrc && (
+      {/* Show fallback only before playback is confirmed to avoid visual overlap */}
+      {fallbackSrc && !isPlaying && (
         <img
           src={fallbackSrc}
           alt={fallbackAlt}
@@ -99,8 +99,6 @@ const AutoPlayVideo = ({
           loading="eager"
           style={{
             ...props.style,
-            opacity: isPlaying ? 0 : 1,
-            transition: 'opacity 0.3s ease',
           }}
         />
       )}
