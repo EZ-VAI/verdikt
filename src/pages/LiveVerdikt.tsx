@@ -12,6 +12,7 @@ import LiveLoginWall from '@/components/live/LiveLoginWall';
 import CatFightAnimation from '@/components/CatFightAnimation';
 import DramaticReveal from '@/components/DramaticReveal';
 import SEO from '@/components/SEO';
+import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
 
 type Step = 'start' | 'session' | 'review' | 'deliberating' | 'reveal' | 'result';
 
