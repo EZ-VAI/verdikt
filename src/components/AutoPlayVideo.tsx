@@ -80,7 +80,7 @@ const AutoPlayVideo = ({
 
   return (
     <div className="relative w-full h-full">
-      {/* Fallback always rendered underneath to prevent flash */}
+      {/* Fallback always rendered underneath — fades out once video plays */}
       {fallbackSrc && (
         <img
           src={fallbackSrc}
@@ -88,7 +88,11 @@ const AutoPlayVideo = ({
           className={`absolute inset-0 ${className}`}
           draggable={false}
           loading="eager"
-          style={props.style}
+          style={{
+            ...props.style,
+            opacity: isPlaying ? 0 : 1,
+            transition: 'opacity 0.3s ease',
+          }}
         />
       )}
       <video
