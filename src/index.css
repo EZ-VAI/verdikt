@@ -284,12 +284,20 @@ video::-webkit-media-controls-enclosure,
 video::-webkit-media-controls-panel,
 video::-webkit-media-controls-start-playback-button,
 video::-webkit-media-controls-overlay-play-button,
+video::-webkit-media-controls-play-button,
+video::-webkit-media-controls-current-time-display,
+video::-webkit-media-controls-time-remaining-display,
+video::-webkit-media-controls-timeline,
+video::-webkit-media-controls-volume-slider,
+video::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-fullscreen-button,
 video::-internal-media-controls-overlay-cast-button,
 .autoplay-video::-webkit-media-controls,
 .autoplay-video::-webkit-media-controls-enclosure,
 .autoplay-video::-webkit-media-controls-panel,
 .autoplay-video::-webkit-media-controls-start-playback-button,
-.autoplay-video::-webkit-media-controls-overlay-play-button {
+.autoplay-video::-webkit-media-controls-overlay-play-button,
+.autoplay-video::-webkit-media-controls-play-button {
   display: none !important;
   -webkit-appearance: none !important;
   appearance: none !important;
@@ -299,14 +307,21 @@ video::-internal-media-controls-overlay-cast-button,
   width: 0 !important;
   height: 0 !important;
   overflow: hidden !important;
+  visibility: hidden !important;
 }
 
-video {
+video,
+.autoplay-video {
   object-fit: cover;
+  -webkit-appearance: none !important;
 }
 
-video::-webkit-media-controls-play-button {
+*::-webkit-media-controls-start-playback-button,
+*::-webkit-media-controls-overlay-play-button {
   display: none !important;
-  -webkit-appearance: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
