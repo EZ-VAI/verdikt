@@ -300,7 +300,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'write.submitted': '✅ 提交成功！',
     'write.quick_take': '你怎么看',
     'write.quick_placeholder': '简单说说。',
-    'write.quick_title': '⚡ 快速说',
+    'write.quick_title': '⚡ 快速输入',
     'write.more_needed': '再多写点——越详细裁决越准',
     'write.analyzing': '分析中...',
     'write.pick_topic': '选个话题',
