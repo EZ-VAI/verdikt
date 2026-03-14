@@ -16,6 +16,7 @@ const AutoPlayVideo = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
+  const [forceVisible, setForceVisible] = useState(false);
 
   const forcePlay = useCallback(() => {
     const video = videoRef.current;
@@ -76,12 +77,18 @@ const AutoPlayVideo = ({
       if (!document.hidden) forcePlay();
     }, 700);
 
+    // After 1.5s if still not playing, force visible (video loaded but play() didn't resolve)
+    const forceShow = window.setTimeout(() => {
+      setForceVisible(true);
+    }, 1500);
+
     const stopRetries = window.setTimeout(() => {
       window.clearInterval(retryInterval);
     }, 15000);
 
     return () => {
       window.clearInterval(retryInterval);
+      window.clearTimeout(forceShow);
       window.clearTimeout(stopRetries);
     };
   }, [isPlaying, forcePlay]);
@@ -128,7 +135,7 @@ const AutoPlayVideo = ({
         className={`autoplay-video absolute inset-0 w-full h-full ${className}`.trim()}
         style={{
           ...props.style,
-          opacity: !fallbackSrc ? 1 : (isPlaying || hasPlayedOnce ? 1 : 0),
+          opacity: isPlaying || hasPlayedOnce || forceVisible ? 1 : 0,
           transition: 'opacity 0.3s ease',
           WebkitAppearance: 'none' as any,
         }}
