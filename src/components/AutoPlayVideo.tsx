@@ -170,25 +170,9 @@ const AutoPlayVideo = ({
     ? playingSrcKey === srcKey && (isPlaying || hasPlayedOnce)
     : true;
 
-  // When video is not yet playing, position it off-screen with zero dimensions
-  // so iOS Safari cannot render any native controls (play button, poster).
-  // Once confirmed playing, snap it back to fill the container.
-  const hiddenVideoStyle: React.CSSProperties = {
-    position: 'fixed',
-    top: '-9999px',
-    left: '-9999px',
-    width: '1px',
-    height: '1px',
-    opacity: 0,
-    pointerEvents: 'none',
-    zIndex: -1,
-  };
-
-  const visibleVideoStyle: React.CSSProperties = {
-    ...props.style,
-    pointerEvents: 'none' as const,
-    WebkitAppearance: 'none' as any,
-  };
+  // Use clip-path to visually hide the video while keeping it in the viewport
+  // (required for iOS autoplay). Native controls are fully clipped away.
+  // Once playing is confirmed, remove clip-path to reveal the video.
 
   return (
     <div className="relative w-full h-full overflow-hidden" style={{ zIndex: 0 }}>
@@ -232,8 +216,14 @@ const AutoPlayVideo = ({
           onLoadedData?.(event);
           forcePlay();
         }}
-        className={shouldShowVideo ? `autoplay-video absolute inset-0 z-20 h-full w-full ${className}`.trim() : 'autoplay-video'}
-        style={shouldShowVideo ? visibleVideoStyle : hiddenVideoStyle}
+        className={`autoplay-video absolute inset-0 z-20 h-full w-full ${className}`.trim()}
+        style={{
+          ...props.style,
+          clipPath: shouldShowVideo ? 'none' : 'inset(100%)',
+          WebkitClipPath: shouldShowVideo ? 'none' : 'inset(100%)',
+          WebkitAppearance: 'none' as any,
+          pointerEvents: 'none' as const,
+        }}
       />
     </div>
   );
