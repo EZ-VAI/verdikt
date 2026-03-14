@@ -281,13 +281,17 @@ const LiveVerdikt = () => {
               className="w-12 h-12 rounded-full border-3 border-border border-t-primary mb-4"
               style={{ borderWidth: '3px' }}
             />
-            <p className="text-base font-bold text-foreground mb-1">Analyzing your conversation...</p>
-            <p className="text-sm text-muted-foreground">This usually takes a few seconds</p>
+            <p className="text-base font-bold text-foreground mb-1">
+              {sessionLang === 'zh' ? '正在分析你们的对话...' : sessionLang === 'es' ? 'Analizando su conversación...' : sessionLang === 'fr' ? 'Analyse de votre conversation...' : 'Analyzing your conversation...'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {sessionLang === 'zh' ? '通常只需几秒钟' : sessionLang === 'es' ? 'Esto suele tardar unos segundos' : sessionLang === 'fr' ? 'Cela ne prend que quelques secondes' : 'This usually takes a few seconds'}
+            </p>
           </motion.div>
         )}
         {step === 'result' && result && (
           <motion.div key="result" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <LiveResultScreen result={result} nameA={nameA} nameB={nameB} onRestart={handleRestart} />
+            <LiveResultScreen result={result} nameA={nameA} nameB={nameB} lang={sessionLang} onRestart={handleRestart} />
           </motion.div>
         )}
       </AnimatePresence>

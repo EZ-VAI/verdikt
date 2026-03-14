@@ -36,68 +36,47 @@ function drawCardToCanvas(
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  const scale = 2; // built into W/H already
+  
 
-  // Background gradient
+  const pad = isStory ? 56 : 48;
+  let y = isStory ? 80 : 48;
+
+  // Warm cream background
   const bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
   bg.addColorStop(0, '#FFFBF5');
   bg.addColorStop(0.5, '#FFF0E0');
   bg.addColorStop(1, '#FFE8D6');
   ctx.fillStyle = bg;
-  roundRect(ctx, 0, 0, W, H, 0);
-  ctx.fill();
+  ctx.fillRect(0, 0, W, H);
 
-  // Decorative circles
-  ctx.globalAlpha = 0.07;
+  // Subtle decorative circles
+  ctx.globalAlpha = 0.06;
   ctx.fillStyle = SIDE_A_COLOR;
-  ctx.beginPath();
-  ctx.arc(W + 60, -60, 180, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(W + 40, -40, 160, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = SIDE_B_COLOR;
-  ctx.beginPath();
-  ctx.arc(-40, H + 40, 140, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(-30, H + 30, 120, 0, Math.PI * 2); ctx.fill();
   ctx.globalAlpha = 1;
 
-  const pad = isStory ? 56 : 48;
-  let y = pad;
-
-  // Logo icon
-  const iconSize = isStory ? 72 : 60;
-  const logoGrad = ctx.createLinearGradient(pad, y, pad + iconSize, y + iconSize);
-  logoGrad.addColorStop(0, '#FF416C');
-  logoGrad.addColorStop(1, '#FF6B35');
-  ctx.fillStyle = logoGrad;
-  roundRect(ctx, pad, y, iconSize, iconSize, 16);
-  ctx.fill();
-  // Cat emoji in icon
-  ctx.font = `${isStory ? 40 : 34}px serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillText('🐱', pad + iconSize / 2, y + iconSize / 2 + 2);
-
-  // "Verdikt" text
-  const textX = pad + iconSize + 16;
+  // Emotional hook headline
+  const hookLines = [
+    'We asked AI to judge our argument.',
+    'The verdict is in.',
+  ];
+  const hookLine = hookLines[Math.floor(Math.random() * hookLines.length)];
+  ctx.font = `900 ${isStory ? 46 : 36}px Nunito, sans-serif`;
+  ctx.fillStyle = '#2C1810';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = `900 ${isStory ? 36 : 30}px Nunito, sans-serif`;
-  ctx.fillStyle = SIDE_A_COLOR;
-  ctx.fillText('Verdikt', textX, y + 4);
-  ctx.font = `600 ${isStory ? 16 : 14}px Nunito, sans-serif`;
-  ctx.fillStyle = '#999999';
-  ctx.fillText('THE CAT HAS DECIDED', textX, y + (isStory ? 44 : 38));
-
-  y += iconSize + (isStory ? 60 : 40);
+  wrapText(ctx, hookLine, pad, y, W - pad * 2, isStory ? 56 : 44);
+  y += isStory ? 130 : 100;
 
   // Topic
   const topic = caseData?.topic;
   if (topic) {
-    ctx.font = `700 ${isStory ? 20 : 18}px Nunito, sans-serif`;
-    ctx.fillStyle = SIDE_A_COLOR;
-    ctx.letterSpacing = '1px';
+    ctx.font = `700 ${isStory ? 18 : 16}px Nunito, sans-serif`;
+    ctx.fillStyle = '#CCBBAA';
     ctx.fillText(`Re: ${topic}`.toUpperCase(), pad, y);
-    y += isStory ? 40 : 32;
+    y += isStory ? 36 : 28;
   }
 
   // IRON LAW: normalize percentages
@@ -199,19 +178,12 @@ function drawCardToCanvas(
     }
   }
 
-  // Bottom CTA
-  const ctaH = isStory ? 64 : 52;
-  const ctaY = H - pad - ctaH;
-  const ctaGrad = ctx.createLinearGradient(pad, ctaY, W - pad, ctaY);
-  ctaGrad.addColorStop(0, '#FF416C');
-  ctaGrad.addColorStop(1, '#FF6B35');
-  ctx.fillStyle = ctaGrad;
-  roundRect(ctx, pad, ctaY, W - pad * 2, ctaH, ctaH / 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${isStory ? 24 : 20}px Nunito, sans-serif`;
+  // Bottom: small branding, not a CTA
+  const brandY = H - pad - 24;
+  ctx.font = `700 ${isStory ? 16 : 14}px Nunito, sans-serif`;
+  ctx.fillStyle = '#CCBBAA';
   ctx.textAlign = 'center';
-  ctx.fillText('Settle YOUR argument → verdikt.app', W / 2, ctaY + ctaH / 2 + (isStory ? 8 : 7));
+  ctx.fillText('verdikt.app', W / 2, brandY);
 
   return canvas;
 }
@@ -322,11 +294,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: 'Verdikt — the cat has decided 🐱⚖️',
-          text: isTie
-            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
-            : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
-          url: shareUrl,
+          title: isTie ? t('share.tie_hook') || 'We tied.' : `${winnerName} ${t('result.wins') || 'wins'}.`,
           files: [file],
         });
         return;
@@ -334,10 +302,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
 
       if (navigator.share) {
         await navigator.share({
-          title: 'Verdikt — the cat has decided 🐱⚖️',
-          text: isTie
-            ? `It's a tie! Both sides got ${compNormA}%. Settle YOUR argument → verdikt.app`
-            : `${winnerName} wins with ${confidence}%! The cat has spoken. Settle YOUR argument → verdikt.app`,
+          title: 'Verdikt',
           url: shareUrl,
         });
         return;

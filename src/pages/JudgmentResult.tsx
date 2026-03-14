@@ -15,6 +15,7 @@ import DramaticReveal from '@/components/DramaticReveal';
 import BottomNav from '@/components/BottomNav';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import VerdictShareCard from '@/components/VerdictShareCard';
+import PartnerPerspectiveCard from '@/components/PartnerPerspectiveCard';
 import CaseClosedStamp from '@/components/CaseClosedStamp';
 import TauntSelectionSheet from '@/components/TauntSelectionSheet';
 import TauntOverlay from '@/components/TauntOverlay';
@@ -106,7 +107,7 @@ const JudgmentResult = () => {
   const [loading, setLoading] = useState(true);
   const [judging, setJudging] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
-  const [showPartnerFeelings, setShowPartnerFeelings] = useState(false);
+  const [_showPartnerFeelings, _setShowPartnerFeelings] = useState(false);
   const [showShareCard, setShowShareCard] = useState(false);
   const [showReveal, setShowReveal] = useState(false);
   const [revealDone, setRevealDone] = useState(false);
@@ -694,57 +695,10 @@ const JudgmentResult = () => {
                 </ScrollReveal>
               )}
 
-              {/* === What your partner thinks & feels — bubbly cards === */}
+              {/* === What your partner thinks & feels === */}
               {caseData.other_half_perspective && (
                 <ScrollReveal delay={0.1}>
-                  <div style={cardStyle}>
-                    <button
-                      onClick={() => setShowPartnerFeelings(!showPartnerFeelings)}
-                      className="w-full flex items-center justify-between"
-                    >
-                      <p style={sectionTitle}>{t('result.partner_feels')}</p>
-                      <Eye className="w-4 h-4" style={{ color: SIDE_A_COLOR }} />
-                    </button>
-                    <AnimatePresence>
-                      {showPartnerFeelings && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="mt-3 flex flex-col gap-2"
-                        >
-                          {extractSentences(trimWords(caseData.other_half_perspective, 30), 5).map((sentence, i) => (
-                            <motion.div
-                              key={i}
-                              initial={{ opacity: 0, x: i % 2 === 0 ? -20 : 20 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.1 }}
-                              style={{
-                                background: i % 2 === 0
-                                  ? 'linear-gradient(135deg, #FFF0F3, #FFE0E6)'
-                                  : 'linear-gradient(135deg, #F0EEFF, #E8E0FF)',
-                                borderRadius: '18px',
-                                padding: '12px 16px',
-                                alignSelf: i % 2 === 0 ? 'flex-start' : 'flex-end',
-                                maxWidth: '88%',
-                                position: 'relative' as const,
-                              }}
-                            >
-                              <p style={{
-                                fontSize: '13px',
-                                color: TEXT_COLOR,
-                                lineHeight: 1.6,
-                                fontFamily: 'Nunito, sans-serif',
-                                fontWeight: 500,
-                              }}>
-                                {sentence}
-                              </p>
-                            </motion.div>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  <PartnerPerspectiveCard perspective={caseData.other_half_perspective} />
                 </ScrollReveal>
               )}
 
