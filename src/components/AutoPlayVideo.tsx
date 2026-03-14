@@ -130,6 +130,7 @@ const AutoPlayVideo = ({
           ...props.style,
           opacity: !fallbackSrc ? 1 : (isPlaying || hasPlayedOnce ? 1 : 0),
           transition: 'opacity 0.3s ease',
+          WebkitAppearance: 'none' as any,
         }}
         {...props}
       />
