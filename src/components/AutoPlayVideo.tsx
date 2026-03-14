@@ -126,7 +126,7 @@ const AutoPlayVideo = ({
         className={`autoplay-video relative ${className}`.trim()}
         style={{
           ...props.style,
-          opacity: isPlaying || hasPlayedOnce ? 1 : 0,
+          opacity: !fallbackSrc ? 1 : (isPlaying || hasPlayedOnce ? 1 : 0),
           transition: 'opacity 0.3s ease',
         }}
         {...props}
