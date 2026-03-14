@@ -9,6 +9,7 @@ const AutoPlayVideo = ({
   className = '',
   onCanPlay,
   onLoadedData,
+  onLoadedMetadata,
   fallbackSrc,
   fallbackAlt = 'Animated mascot',
   poster: _ignoredPoster,
