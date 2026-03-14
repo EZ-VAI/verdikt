@@ -199,19 +199,12 @@ function drawCardToCanvas(
     }
   }
 
-  // Bottom CTA
-  const ctaH = isStory ? 64 : 52;
-  const ctaY = H - pad - ctaH;
-  const ctaGrad = ctx.createLinearGradient(pad, ctaY, W - pad, ctaY);
-  ctaGrad.addColorStop(0, '#FF416C');
-  ctaGrad.addColorStop(1, '#FF6B35');
-  ctx.fillStyle = ctaGrad;
-  roundRect(ctx, pad, ctaY, W - pad * 2, ctaH, ctaH / 2);
-  ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${isStory ? 24 : 20}px Nunito, sans-serif`;
+  // Bottom: small branding, not a CTA
+  const brandY = H - pad - 24;
+  ctx.font = `700 ${isStory ? 16 : 14}px Nunito, sans-serif`;
+  ctx.fillStyle = '#CCBBAA';
   ctx.textAlign = 'center';
-  ctx.fillText('Settle YOUR argument → verdikt.app', W / 2, ctaY + ctaH / 2 + (isStory ? 8 : 7));
+  ctx.fillText('verdikt.app', W / 2, brandY);
 
   return canvas;
 }
