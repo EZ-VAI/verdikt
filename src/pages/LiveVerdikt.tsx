@@ -238,12 +238,12 @@ const LiveVerdikt = () => {
   // Determine loser name for dramatic reveal
   const getRevealProps = () => {
     if (!result?.winner) {
-      return { loserName: nameA, isTie: true, tieNameA: nameA, tieNameB: nameB };
+      return { winnerName: nameA, isTie: true, tieNameA: nameA, tieNameB: nameB };
     }
     const aWins = result.winner.personAPercent > result.winner.personBPercent;
     const isTie = result.winner.personAPercent === result.winner.personBPercent;
     return {
-      loserName: aWins ? nameB : nameA,
+      winnerName: aWins ? nameA : nameB,
       isTie,
       tieNameA: nameA,
       tieNameB: nameB,

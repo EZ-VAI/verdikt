@@ -5,14 +5,14 @@ import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judg
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 
 interface DramaticRevealProps {
-  loserName: string;
+  winnerName: string;
   isTie: boolean;
   tieNameA?: string;
   tieNameB?: string;
   onComplete: () => void;
 }
 
-const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
+const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
   const { lang } = useLanguage();
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
   const onCompleteRef = useRef(onComplete);
@@ -23,12 +23,12 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
   const judgeAvatar = getJudgeAvatar(judgeId);
 
   const tagline = isTie
-    ? (lang === 'zh' ? '你们俩，都给我坐下。' : 'Both of you. Sit down.')
-    : (lang === 'zh' ? '你给我过来。' : 'We need to talk.');
+    ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
+    : (lang === 'zh' ? '恭喜你！🎉' : 'Congratulations! 🎉');
 
   const displayName = isTie
     ? `${tieNameA} & ${tieNameB}`
-    : loserName;
+    : winnerName;
 
   useEffect(() => {
     // 0.4s silence → thinking → 1.2s name → 1.2s tagline → exit at 3.4s → complete at 4s
