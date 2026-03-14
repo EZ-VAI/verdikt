@@ -31,7 +31,10 @@ const AutoPlayVideo = ({
     const playPromise = video.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setIsPlaying(true);
+          setHasPlayedOnce(true);
+        })
         .catch(() => {});
     }
   }, []);
@@ -81,8 +84,8 @@ const AutoPlayVideo = ({
 
   return (
     <div className="relative w-full h-full">
-      {/* Fallback always rendered underneath — fades out once video plays */}
-      {fallbackSrc && (
+      {/* Only show fallback on first-ever load; never flash poster during judge switching */}
+      {fallbackSrc && !hasPlayedOnce && (
         <img
           src={fallbackSrc}
           alt={fallbackAlt}
@@ -117,7 +120,7 @@ const AutoPlayVideo = ({
         className={`autoplay-video relative ${className}`.trim()}
         style={{
           ...props.style,
-          opacity: isPlaying ? 1 : 0,
+          opacity: isPlaying || hasPlayedOnce ? 1 : 0,
           transition: 'opacity 0.3s ease',
         }}
         {...props}
