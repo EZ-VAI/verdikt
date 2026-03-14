@@ -38,7 +38,7 @@ const cardStyle = {
   background: '#FFFFFF',
   borderRadius: '24px',
   boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
-  padding: '20px',
+  padding: '24px',
 };
 
 const sectionTitle = {
