@@ -67,8 +67,6 @@ const LiveSessionScreen = ({ nameA, nameB, sessionId, language, maxDurationSecon
   const committedCountRef = useRef(0);
   const handleEndRef = useRef<() => void>(() => {});
 
-  const { lang } = useLanguage();
-
   const scribeLanguageCode: Partial<Record<string, string>> = {
     en: 'en',
     zh: 'zh',
