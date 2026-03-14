@@ -342,6 +342,7 @@ const JudgmentResult = () => {
           tieNameA={caseData?.side_a_name || 'Partner A'}
           tieNameB={caseData?.side_b_name || 'Partner B'}
           onComplete={() => {
+            if (revealSeenKey) sessionStorage.setItem(revealSeenKey, '1');
             setShowReveal(false);
             setRevealDone(true);
             setShowConfetti(true);
