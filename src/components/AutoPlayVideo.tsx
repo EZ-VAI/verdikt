@@ -110,7 +110,7 @@ const AutoPlayVideo = ({
         disablePictureInPicture
         disableRemotePlayback
         controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
-        poster={fallbackSrc || undefined}
+        poster={hasPlayedOnce ? undefined : (fallbackSrc || undefined)}
         onCanPlay={(event) => {
           onCanPlay?.(event);
           forcePlay();
