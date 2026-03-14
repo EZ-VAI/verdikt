@@ -38,27 +38,6 @@ function drawCardToCanvas(
   const ctx = canvas.getContext('2d')!;
   const scale = 2; // built into W/H already
 
-  // Background gradient
-  const bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
-  bg.addColorStop(0, '#FFFBF5');
-  bg.addColorStop(0.5, '#FFF0E0');
-  bg.addColorStop(1, '#FFE8D6');
-  ctx.fillStyle = bg;
-  roundRect(ctx, 0, 0, W, H, 0);
-  ctx.fill();
-
-  // Decorative circles
-  ctx.globalAlpha = 0.07;
-  ctx.fillStyle = SIDE_A_COLOR;
-  ctx.beginPath();
-  ctx.arc(W + 60, -60, 180, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = SIDE_B_COLOR;
-  ctx.beginPath();
-  ctx.arc(-40, H + 40, 140, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
   const pad = isStory ? 56 : 48;
   let y = isStory ? 80 : 48;
 
