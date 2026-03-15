@@ -77,7 +77,7 @@ const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ 
         ) : null;
       })()}
       <p className="text-[9px] text-center text-muted-foreground/70 font-body">
-        Different judges don't just look different — they deliver verdicts differently too.
+        Every judge has their own personality — and their own way of delivering the verdict.
       </p>
     </div>
   );
