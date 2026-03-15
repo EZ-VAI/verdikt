@@ -13,6 +13,8 @@ import CatFightAnimation from '@/components/CatFightAnimation';
 import DramaticReveal from '@/components/DramaticReveal';
 import SEO from '@/components/SEO';
 import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
+import { usePreloadVideo } from '@/hooks/usePreloadVideo';
+import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 
 type Step = 'start' | 'session' | 'review' | 'deliberating' | 'reveal' | 'result';
 
@@ -36,6 +38,8 @@ const LiveVerdikt = () => {
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  // Preload deliberating video so it plays instantly
+  usePreloadVideo(deliberatingVideo);
 
   // Fetch monthly usage for logged-in user
   useEffect(() => {

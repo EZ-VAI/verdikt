@@ -30,6 +30,8 @@ import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { normalizePercents } from '@/lib/utils';
 import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
+import { usePreloadVideo } from '@/hooks/usePreloadVideo';
+import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
@@ -122,6 +124,8 @@ const JudgmentResult = () => {
   const [showTauntOverlay, setShowTauntOverlay] = useState(false);
   const [showRubItIn, setShowRubItIn] = useState(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
+  // Preload deliberating video so it plays instantly when needed
+  usePreloadVideo(deliberatingVideo);
   // Detect which side the current viewer is based on localStorage marker
   const viewerSide = (() => {
     const stored = localStorage.getItem(`verdikt-side-${token}`);
