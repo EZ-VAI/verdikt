@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
+import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 
 interface DramaticRevealProps {
   winnerName: string;
@@ -17,23 +18,44 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playAttemptsRef = useRef(0);
   const [videoReady, setVideoReady] = useState(false);
+  const [playFailed, setPlayFailed] = useState(false);
 
   const judgeId = getSavedJudgeId();
   const revealVideo = getJudgeRevealVideo(judgeId);
   const judgeAvatar = getJudgeAvatar(judgeId);
+  const [activeVideoSrc, setActiveVideoSrc] = useState(revealVideo || revealFallbackVideo);
 
-  // Aggressively try to play the video on mount
   const tryPlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || videoReady) return;
+
     v.muted = true;
+    v.defaultMuted = true;
     v.playsInline = true;
+    v.setAttribute('playsinline', 'true');
+    v.setAttribute('webkit-playsinline', 'true');
+
     const p = v.play();
     if (p?.then) {
-      p.then(() => setVideoReady(true)).catch(() => {});
+      p.then(() => {
+        playAttemptsRef.current = 0;
+        setVideoReady(true);
+        setPlayFailed(false);
+      }).catch(() => {
+        playAttemptsRef.current += 1;
+        if (playAttemptsRef.current >= 3) {
+          if (activeVideoSrc !== revealFallbackVideo) {
+            setActiveVideoSrc(revealFallbackVideo);
+            playAttemptsRef.current = 0;
+          } else {
+            setPlayFailed(true);
+          }
+        }
+      });
     }
-  }, []);
+  }, [activeVideoSrc, videoReady]);
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
@@ -44,14 +66,37 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
     : winnerName;
 
   useEffect(() => {
+    setVideoReady(false);
+    setPlayFailed(false);
+    playAttemptsRef.current = 0;
+    setActiveVideoSrc(revealVideo || revealFallbackVideo);
+  }, [revealVideo]);
+
+  useEffect(() => {
     // 0.5s silence → thinking → 1.5s name → 2.5s tagline → 0.8s exit → complete
     const t0 = setTimeout(() => setPhase('thinking'), 500);
     const t1 = setTimeout(() => setPhase('name'), 1200);
     const t2 = setTimeout(() => setPhase('line'), 2700);
     const t3 = setTimeout(() => setPhase('exit'), 5500);
     const t4 = setTimeout(() => onCompleteRef.current(), 6300);
-    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
-  }, []);
+
+    const retry = setInterval(() => {
+      if (!document.hidden) tryPlay();
+    }, 350);
+
+    const unlock = () => tryPlay();
+    window.addEventListener('touchstart', unlock, { passive: true });
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('click', unlock, { passive: true });
+
+    return () => {
+      clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4);
+      clearInterval(retry);
+      window.removeEventListener('touchstart', unlock);
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('click', unlock);
+    };
+  }, [tryPlay]);
 
   return (
     <AnimatePresence>
@@ -73,33 +118,54 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
           >
           {/* Fallback image — hidden once video is confirmed playing */}
             {!videoReady && (
-              <img
+              <motion.img
                 src={judgeAvatar.src}
                 alt={judgeAvatar.name}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                 draggable={false}
                 style={{ mixBlendMode: 'multiply' }}
+                animate={playFailed ? { scale: [1, 1.03, 1], rotate: [0, -1, 0] } : undefined}
+                transition={playFailed ? { duration: 1.6, repeat: Infinity, ease: 'easeInOut' } : undefined}
               />
             )}
-            {/* Video on top — no clip-path verification, just play directly */}
-            {revealVideo && (
+            {/* Video on top — fallback src + retries for iOS/in-app browsers */}
+            {activeVideoSrc && (
               <video
                 ref={videoRef}
-                src={revealVideo}
+                src={activeVideoSrc}
                 autoPlay
                 loop
                 muted
                 playsInline
                 preload="auto"
                 controls={false}
+                poster={undefined}
                 disablePictureInPicture
                 disableRemotePlayback
+                controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
                 onCanPlay={tryPlay}
                 onLoadedData={tryPlay}
-                onPlaying={() => setVideoReady(true)}
+                onSuspend={tryPlay}
+                onError={() => {
+                  if (activeVideoSrc !== revealFallbackVideo) {
+                    setActiveVideoSrc(revealFallbackVideo);
+                    setVideoReady(false);
+                    setPlayFailed(false);
+                    playAttemptsRef.current = 0;
+                  } else {
+                    setPlayFailed(true);
+                  }
+                }}
+                onPlaying={() => {
+                  setVideoReady(true);
+                  setPlayFailed(false);
+                }}
                 onTimeUpdate={() => {
                   const v = videoRef.current;
-                  if (v && v.currentTime > 0.05) setVideoReady(true);
+                  if (v && v.currentTime > 0.05) {
+                    setVideoReady(true);
+                    setPlayFailed(false);
+                  }
                 }}
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                 style={{

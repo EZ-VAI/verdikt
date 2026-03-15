@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 import judgeDefault from '@/assets/judges-clean/judge-default.png';
+import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
 
 interface CatFightAnimationProps {
@@ -32,40 +33,32 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
     return () => clearInterval(timer);
   }, []);
 
-  // Preload the judge's reveal video during deliberation so it's cached for DramaticReveal
+  // Preload reveal videos during deliberation for smoother transition
   useEffect(() => {
     const judgeId = getSavedJudgeId();
     const revealVideo = getJudgeRevealVideo(judgeId);
-    if (!revealVideo) return;
+    const candidates = Array.from(new Set([revealVideo, revealFallbackVideo].filter(Boolean)));
+    if (candidates.length === 0) return;
 
-    // Use a hidden video element to force the browser to download & cache the video
-    const preloadVideo = document.createElement('video');
-    preloadVideo.src = revealVideo;
-    preloadVideo.preload = 'auto';
-    preloadVideo.muted = true;
-    preloadVideo.playsInline = true;
-    preloadVideo.setAttribute('playsinline', 'true');
-    preloadVideo.style.position = 'fixed';
-    preloadVideo.style.top = '-9999px';
-    preloadVideo.style.width = '1px';
-    preloadVideo.style.height = '1px';
-    preloadVideo.style.opacity = '0';
-    preloadVideo.style.pointerEvents = 'none';
-    document.body.appendChild(preloadVideo);
+    const controller = new AbortController();
+    const links: HTMLLinkElement[] = [];
 
-    // Try to start loading
-    preloadVideo.load();
-    // On iOS, actually playing (even silently) helps ensure the data is cached
-    const playTimeout = setTimeout(() => {
-      preloadVideo.play().catch(() => {});
-    }, 500);
+    candidates.forEach((src) => {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'video';
+      link.href = src;
+      document.head.appendChild(link);
+      links.push(link);
+
+      fetch(src, { cache: 'force-cache', signal: controller.signal }).catch(() => {
+        // no-op: best effort warm-up
+      });
+    });
 
     return () => {
-      clearTimeout(playTimeout);
-      preloadVideo.pause();
-      preloadVideo.removeAttribute('src');
-      preloadVideo.load();
-      document.body.removeChild(preloadVideo);
+      controller.abort();
+      links.forEach((link) => link.remove());
     };
   }, []);
 
