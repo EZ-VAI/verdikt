@@ -100,7 +100,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.35, duration: 0.4 }}
       >
-        {t('result.reviewing')}
+        {lang === 'zh' ? deliberatingLine.zh : deliberatingLine.en}
       </motion.p>
 
       {/* Progress bar */}
