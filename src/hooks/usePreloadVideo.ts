@@ -1,27 +1,28 @@
 import { useEffect } from 'react';
 
+const warmedVideoSrcSet = new Set<string>();
+
 /**
  * Preloads a video asset so it's instantly available from cache when needed.
  * Uses both <link rel="preload"> and fetch() warm-up for maximum compatibility.
  */
 export function usePreloadVideo(src: string | undefined) {
   useEffect(() => {
-    if (!src) return;
+    if (!src || warmedVideoSrcSet.has(src)) return;
 
-    // 1. Inject <link rel="preload"> for browser-level prioritisation
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'video';
-    link.href = src;
-    document.head.appendChild(link);
+    warmedVideoSrcSet.add(src);
 
-    // 2. Warm fetch cache so the video bytes are already in memory
-    const controller = new AbortController();
-    fetch(src, { cache: 'force-cache', signal: controller.signal }).catch(() => {});
+    const existingLink = document.querySelector(`link[rel="preload"][as="video"][href="${src}"]`);
+    if (!existingLink) {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'video';
+      link.href = src;
+      document.head.appendChild(link);
+    }
 
-    return () => {
-      controller.abort();
-      link.remove();
-    };
+    // Best-effort warm-up. Do not abort on unmount so downloads can continue
+    // across deliberating -> reveal transitions.
+    fetch(src, { cache: 'force-cache' }).catch(() => {});
   }, [src]);
 }

@@ -71,6 +71,7 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
     : winnerName;
 
   useEffect(() => {
+    videoReadyRef.current = false;
     setVideoReady(false);
     setPlayFailed(false);
     playAttemptsRef.current = 0;
@@ -154,6 +155,7 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
                 onError={() => {
                   if (activeVideoSrc !== revealFallbackVideo) {
                     setActiveVideoSrc(revealFallbackVideo);
+                    videoReadyRef.current = false;
                     setVideoReady(false);
                     setPlayFailed(false);
                     playAttemptsRef.current = 0;

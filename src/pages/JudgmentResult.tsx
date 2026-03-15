@@ -124,8 +124,9 @@ const JudgmentResult = () => {
   const [showTauntOverlay, setShowTauntOverlay] = useState(false);
   const [showRubItIn, setShowRubItIn] = useState(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
-  // Preload deliberating video so it plays instantly when needed
+  // Preload deliberating + reveal videos as early as possible for stability.
   usePreloadVideo(deliberatingVideo);
+  usePreloadVideo(getJudgeRevealVideo(getSavedJudgeId()));
   // Detect which side the current viewer is based on localStorage marker
   const viewerSide = (() => {
     const stored = localStorage.getItem(`verdikt-side-${token}`);

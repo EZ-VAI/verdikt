@@ -38,8 +38,9 @@ const LiveVerdikt = () => {
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  // Preload deliberating video so it plays instantly
+  // Preload deliberating + reveal videos as early as possible for stability.
   usePreloadVideo(deliberatingVideo);
+  usePreloadVideo(getJudgeRevealVideo(getSavedJudgeId()));
 
   // Fetch monthly usage for logged-in user
   useEffect(() => {
