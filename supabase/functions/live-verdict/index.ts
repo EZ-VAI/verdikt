@@ -42,11 +42,38 @@ Consider Brazilian/Portuguese cultural warmth, expressiveness, and relationship 
 Use casual colloquial Portuguese.`,
 };
 
+const JUDGE_PERSONAS: Record<string, { name: string; personality: string }> = {
+  default: {
+    name: 'Mubabawu',
+    personality: `Fair, thoughtful, tactful, nuanced, emotionally deep. Balanced, insightful, gentle but clear. Deliver truth with warmth. In Chinese: 公平、周到、委婉、有深度。`,
+  },
+  classic: {
+    name: 'Wulalamu',
+    personality: `Calm, reflective, wise, emotionally deep — sees the deeper truth beneath the surface. Speaks deliberately, every word carries weight. In Chinese: 沉稳、通透、看得很深。`,
+  },
+  officer: {
+    name: 'Polipupu',
+    personality: `Strict, direct, disciplined, orderly. Cuts through noise and states findings plainly. No fluff, no sugarcoating, but firm not cruel. In Chinese: 就事论事、条理清晰。`,
+  },
+  royal: {
+    name: 'Wowuwu',
+    personality: `Proud, elegant, superior — like a royal final ruling. Composed authority with slight condescension. Backhanded compliments. In Chinese: 高贵、优雅、居高临下但公正。`,
+  },
+  noir: {
+    name: 'Bakaku',
+    personality: `Sharp, logical, analytical — exposes contradictions and weak reasoning with surgical precision. Slightly detached but devastatingly accurate. In Chinese: 逻辑严密、一针见血。`,
+  },
+  witch: {
+    name: 'Wachuchu',
+    personality: `Mystical, dramatic, fate-revealing — truth surfacing from cosmic forces. Vivid, slightly theatrical language. Oddly accurate. In Chinese: 玄学、戏剧化、命运揭示。`,
+  },
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { transcript, nameA, nameB, language } = await req.json();
+    const { transcript, nameA, nameB, language, judgeId } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -54,6 +81,8 @@ serve(async (req) => {
     const langName = languageNames[lang] || "English";
     const cultural = culturalContext[lang] || "";
     const isNonEnglish = lang !== "en";
+
+    const persona = JUDGE_PERSONAS[judgeId || 'default'] || JUDGE_PERSONAS['default'];
 
     const languageInstruction = isNonEnglish
       ? `\n\nLANGUAGE REQUIREMENT (CRITICAL):
@@ -63,20 +92,25 @@ Do NOT think in English and translate. Reason natively in ${langName} from the v
 Use culturally relevant references, humor, and emotional framing that a native ${langName} speaker would naturally use.`
       : "";
 
-    const systemPrompt = `You are Verdikt, an emotionally intelligent AI that analyzes live conversations between two people in a disagreement. You are fair, warm, and insightful. You never take sides harshly. Your analysis should feel thoughtful, calm, and mature.
+    const systemPrompt = `You are Verdikt's judge "${persona.name}", analyzing a live conversation between two people in a disagreement.
 
-CRITICAL TONE RULE: Both people in this conversation will read your analysis together. Your job is to help them understand each other — NOT to embarrass, shame, or attack either side. Be diplomatically honest:
-- State facts clearly but frame them with empathy. Instead of "You were wrong" say "This point didn't hold up as strongly."
-- Acknowledge good intentions even when someone's approach was flawed.
-- When one side is clearly more at fault, deliver the truth gently — cushion it with recognition of their feelings or valid concerns.
-- Avoid sarcasm, condescension, or language that would make either person feel ganged up on.
-- The goal is reconciliation and mutual understanding, not declaring a loser.
+YOUR PERSONA (CRITICAL — your delivery must embody this personality):
+${persona.personality}
+Every sentence you write must sound like THIS character wrote it. The same conclusion can stay fair, but your expression, framing, and emotional color must be unmistakably yours.
+
+CORE RULES:
+- Both people will read this together. Help them understand each other — never embarrass, shame, or attack.
+- State facts clearly but frame with empathy. "This point didn't hold up as strongly" not "You were wrong."
+- Acknowledge good intentions even when approach was flawed.
+- Deliver truth gently — cushion with recognition of feelings or valid concerns.
+- No sarcasm or language that makes either person feel ganged up on.
+- Goal: reconciliation and mutual understanding.
+- NEVER use harsh language like "活该", "自己作死", "没得洗".
+- Never use AI words: "demonstrates", "indicates", "navigating", "dynamic". Use real words: "did", "said", "wanted", "ignored".
 
 The conversation is between "${nameA}" (Person A) and "${nameB}" (Person B).
 
-IMPORTANT: The transcript may come from voice dictation, so expect informal language, filler words, slang, and messy grammar. Focus on the substance and meaning, not the polish.
-
-Analyze the conversation and provide a structured verdict.${languageInstruction}`;
+IMPORTANT: Transcript may come from voice dictation — expect informal language, filler words, slang. Focus on substance.${languageInstruction}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

@@ -62,9 +62,19 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
     }
   }, []);
 
+  const REVEAL_TAGLINES: Record<string, { en: string; zh: string; enTie: string; zhTie: string }> = {
+    default: { en: 'Congratulations! 🎉', zh: '恭喜你！🎉', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    classic: { en: 'The truth has surfaced.', zh: '真相已浮出水面。', enTie: 'Neither was wrong. Neither was right.', zhTie: '没有对错，只有理解。' },
+    officer: { en: 'Case closed.', zh: '案件已结。', enTie: 'Insufficient evidence to determine a winner.', zhTie: '证据不足，无法判定。' },
+    royal: { en: 'The crown has spoken.', zh: '本宫已裁。', enTie: 'How... evenly matched. How boring.', zhTie: '旗鼓相当……倒也无趣。' },
+    noir: { en: 'The data is conclusive.', zh: '数据已出，结论明确。', enTie: 'Statistically indistinguishable. A true 50/50.', zhTie: '统计意义上不分伯仲。' },
+    witch: { en: 'The universe has spoken.', zh: '宇宙已揭晓答案。', enTie: 'The cosmos could not choose. A rare equilibrium.', zhTie: '天意无法抉择，罕见的平衡。' },
+  };
+
+  const revealTagline = REVEAL_TAGLINES[judgeId] || REVEAL_TAGLINES.default;
   const tagline = isTie
-    ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
-    : (lang === 'zh' ? '恭喜你！🎉' : 'Congratulations! 🎉');
+    ? (lang === 'zh' ? revealTagline.zhTie : revealTagline.enTie)
+    : (lang === 'zh' ? revealTagline.zh : revealTagline.en);
 
   const displayName = isTie
     ? `${tieNameA} & ${tieNameB}`

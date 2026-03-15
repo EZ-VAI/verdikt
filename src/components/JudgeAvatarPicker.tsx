@@ -22,7 +22,7 @@ const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ 
   };
 
   return (
-    <div ref={ref} className="space-y-2">
+    <div ref={ref} className="space-y-3">
       <div className="flex flex-wrap gap-3 justify-center">
         {JUDGE_AVATARS.map((judge) => {
           const locked = judge.premium && !isPremium;
@@ -63,14 +63,22 @@ const JudgeAvatarPicker = forwardRef<HTMLDivElement, JudgeAvatarPickerProps>(({ 
           );
         })}
       </div>
-      <div className="text-center space-y-0.5">
-        <p className="text-[11px] text-foreground font-display font-extrabold">
-          {JUDGE_AVATARS.find(j => j.id === selected)?.name}
-        </p>
-        {JUDGE_AVATARS.find(j => j.id === selected)?.premium === false && (
-          <span className="text-[9px] text-muted-foreground font-body">Free</span>
-        )}
-      </div>
+      {(() => {
+        const selectedJudge = JUDGE_AVATARS.find(j => j.id === selected);
+        return selectedJudge ? (
+          <div className="text-center space-y-1">
+            <p className="text-[11px] text-foreground font-display font-extrabold">
+              {selectedJudge.name}
+            </p>
+            <p className="text-[10px] text-muted-foreground font-body italic leading-snug px-4">
+              "{selectedJudge.exampleLine}"
+            </p>
+          </div>
+        ) : null;
+      })()}
+      <p className="text-[9px] text-center text-muted-foreground/70 font-body">
+        Different judges don't just look different — they deliver verdicts differently too.
+      </p>
     </div>
   );
 });

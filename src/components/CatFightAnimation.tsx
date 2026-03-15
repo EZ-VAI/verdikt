@@ -14,10 +14,21 @@ interface CatFightAnimationProps {
   sideBName?: string;
 }
 
+const DELIBERATING_LINES: Record<string, { en: string; zh: string }> = {
+  default: { en: 'Weighing both sides carefully...', zh: '正在仔细衡量双方...' },
+  classic: { en: 'Seeking the deeper truth...', zh: '正在探寻更深的真相...' },
+  officer: { en: 'Reviewing the evidence...', zh: '正在审查证据...' },
+  royal: { en: 'The court is deliberating...', zh: '本庭正在审议...' },
+  noir: { en: 'Analyzing the logic...', zh: '正在分析逻辑链...' },
+  witch: { en: 'The stars are aligning...', zh: '星象正在汇聚...' },
+};
+
 const CatFightAnimation = (_props: CatFightAnimationProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [progress, setProgress] = useState(0);
-  const revealVideo = getJudgeRevealVideo(getSavedJudgeId());
+  const judgeId = getSavedJudgeId();
+  const revealVideo = getJudgeRevealVideo(judgeId);
+  const deliberatingLine = DELIBERATING_LINES[judgeId] || DELIBERATING_LINES.default;
 
   // Keep reveal assets warming while deliberating (and don't cancel on unmount).
   usePreloadVideo(revealVideo);
@@ -89,7 +100,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.35, duration: 0.4 }}
       >
-        {t('result.reviewing')}
+        {lang === 'zh' ? deliberatingLine.zh : deliberatingLine.en}
       </motion.p>
 
       {/* Progress bar */}
