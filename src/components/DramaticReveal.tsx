@@ -162,12 +162,14 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
                   }
                 }}
                 onPlaying={() => {
+                  videoReadyRef.current = true;
                   setVideoReady(true);
                   setPlayFailed(false);
                 }}
                 onTimeUpdate={() => {
                   const v = videoRef.current;
-                  if (v && v.currentTime > 0.05) {
+                  if (v && v.currentTime > 0.05 && !videoReadyRef.current) {
+                    videoReadyRef.current = true;
                     setVideoReady(true);
                     setPlayFailed(false);
                   }
