@@ -3,9 +3,9 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import deliberatingVideo from '@/assets/animations/deliberating.mp4';
-import judgeDefault from '@/assets/judges-clean/judge-default.png';
 import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
+import { usePreloadVideo } from '@/hooks/usePreloadVideo';
 
 interface CatFightAnimationProps {
   sideAAvatar?: number;
@@ -17,6 +17,11 @@ interface CatFightAnimationProps {
 const CatFightAnimation = (_props: CatFightAnimationProps) => {
   const { t } = useLanguage();
   const [progress, setProgress] = useState(0);
+  const revealVideo = getJudgeRevealVideo(getSavedJudgeId());
+
+  // Keep reveal assets warming while deliberating (and don't cancel on unmount).
+  usePreloadVideo(revealVideo);
+  usePreloadVideo(revealFallbackVideo);
 
   useEffect(() => {
     const duration = 6500;
@@ -31,35 +36,6 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
       if (step >= steps) clearInterval(timer);
     }, interval);
     return () => clearInterval(timer);
-  }, []);
-
-  // Preload reveal videos during deliberation for smoother transition
-  useEffect(() => {
-    const judgeId = getSavedJudgeId();
-    const revealVideo = getJudgeRevealVideo(judgeId);
-    const candidates = Array.from(new Set([revealVideo, revealFallbackVideo].filter(Boolean)));
-    if (candidates.length === 0) return;
-
-    const controller = new AbortController();
-    const links: HTMLLinkElement[] = [];
-
-    candidates.forEach((src) => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'video';
-      link.href = src;
-      document.head.appendChild(link);
-      links.push(link);
-
-      fetch(src, { cache: 'force-cache', signal: controller.signal }).catch(() => {
-        // no-op: best effort warm-up
-      });
-    });
-
-    return () => {
-      controller.abort();
-      links.forEach((link) => link.remove());
-    };
   }, []);
 
   return (
