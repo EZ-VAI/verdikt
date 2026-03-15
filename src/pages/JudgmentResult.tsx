@@ -30,6 +30,8 @@ import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { normalizePercents } from '@/lib/utils';
 import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
+import { usePreloadVideo } from '@/hooks/usePreloadVideo';
+import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 
 const TEXT_COLOR = '#2C1810';
 const BODY_COLOR = '#555555';
