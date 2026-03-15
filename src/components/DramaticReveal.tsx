@@ -27,9 +27,13 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
   const judgeAvatar = getJudgeAvatar(judgeId);
   const [activeVideoSrc, setActiveVideoSrc] = useState(revealVideo || revealFallbackVideo);
 
+  const videoReadyRef = useRef(false);
+  const activeVideoSrcRef = useRef(activeVideoSrc);
+  activeVideoSrcRef.current = activeVideoSrc;
+
   const tryPlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v || videoReady) return;
+    if (!v || videoReadyRef.current) return;
 
     v.muted = true;
     v.defaultMuted = true;
@@ -41,12 +45,13 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
     if (p?.then) {
       p.then(() => {
         playAttemptsRef.current = 0;
+        videoReadyRef.current = true;
         setVideoReady(true);
         setPlayFailed(false);
       }).catch(() => {
         playAttemptsRef.current += 1;
         if (playAttemptsRef.current >= 3) {
-          if (activeVideoSrc !== revealFallbackVideo) {
+          if (activeVideoSrcRef.current !== revealFallbackVideo) {
             setActiveVideoSrc(revealFallbackVideo);
             playAttemptsRef.current = 0;
           } else {
@@ -55,7 +60,7 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
         }
       });
     }
-  }, [activeVideoSrc, videoReady]);
+  }, []);
 
   const tagline = isTie
     ? (lang === 'zh' ? '你们俩，打平了。' : 'Both of you. It\'s a tie.')
@@ -157,12 +162,14 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
                   }
                 }}
                 onPlaying={() => {
+                  videoReadyRef.current = true;
                   setVideoReady(true);
                   setPlayFailed(false);
                 }}
                 onTimeUpdate={() => {
                   const v = videoRef.current;
-                  if (v && v.currentTime > 0.05) {
+                  if (v && v.currentTime > 0.05 && !videoReadyRef.current) {
+                    videoReadyRef.current = true;
                     setVideoReady(true);
                     setPlayFailed(false);
                   }
