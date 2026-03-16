@@ -210,13 +210,17 @@ const Index = () => {
                 style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
               >
                 <div className="w-full h-full">
-                  <AutoPlayVideo
-                    src={getJudgeVideo(judgeId)}
-                    fallbackSrc={getJudgeAvatar(judgeId).src}
-                    fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
-                    className="w-full h-full object-cover pointer-events-none"
-                    style={judgeId === 'default' ? undefined : { filter: 'brightness(1.1) saturate(1.03)' }}
-                  />
+                <AutoPlayVideo
+                  src={getJudgeVideo(judgeId)}
+                  fallbackSrc={getJudgeAvatar(judgeId).src}
+                  fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
+                  className="w-full h-full object-cover pointer-events-none"
+                  style={judgeId === 'noir'
+                    ? { filter: 'brightness(1.1) saturate(1.03)', transform: 'scale(1.035) translateX(-4px)' }
+                    : judgeId === 'default'
+                      ? undefined
+                      : { filter: 'brightness(1.1) saturate(1.03)' }}
+                />
                 </div>
               </motion.div>
             </motion.div>
