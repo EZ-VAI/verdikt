@@ -9,17 +9,23 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const { story, userName, mode, trueIntent } = await req.json();
+    const { story, userName, mode, trueIntent, topic } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    // Invite summary mode - very short, no min length
+    // Invite summary mode - concise but more specific
     if (mode === "invite_summary") {
       if (!story || story.length < 5) {
         return new Response(JSON.stringify({ invite_summary: "a disagreement" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+
+      const contextParts = [
+        topic ? `Topic: ${topic}` : null,
+        trueIntent ? `What they really want: ${trueIntent}` : null,
+        `Story: ${story}`,
+      ].filter(Boolean).join("\n\n");
 
       const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
         method: "POST",
@@ -28,20 +34,25 @@ serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-2.5-flash-lite",
+          model: "google/gemini-2.5-flash",
           messages: [
             {
               role: "system",
-              content: `Summarize this couple's incident in exactly 6 words or fewer. Be casual and specific. Use lowercase. No punctuation. Examples: "the nightclub drinking and ditching thing", "forgetting our anniversary dinner again", "the parking lot argument yesterday". Output ONLY the summary, nothing else.`
+              content: `Write one short invite summary for the other partner.
+Summarize what the conflict is actually about in a way that feels specific and complete, based only on the provided context.
+Mention the concrete issue, and if helpful, the emotional stake or what they want to resolve.
+Keep it to 9 words or fewer.
+No quotes. No punctuation. No emojis. No names. No vague fillers like "relationship issue" or "a disagreement" unless there is truly no detail.
+Return ONLY the summary text.`
             },
-            { role: "user", content: story }
+            { role: "user", content: contextParts }
           ],
         }),
       });
 
       if (!resp.ok) throw new Error("AI gateway error");
       const data = await resp.json();
-      const summary = data.choices[0].message.content.trim().replace(/^["']|["']$/g, '');
+      const summary = data.choices[0].message.content.trim().replace(/^[["']|["']]$/g, '');
 
       return new Response(JSON.stringify({ invite_summary: summary }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
