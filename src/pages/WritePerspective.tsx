@@ -16,7 +16,6 @@ import ContentSafetyScreen from '@/components/ContentSafetyScreen';
 import SessionIntake from '@/components/SessionIntake';
 import ShortInputWarning from '@/components/ShortInputWarning';
 
-import CatLongTextReaction from '@/components/CatLongTextReaction';
 import CatPartnerJoinedToast from '@/components/CatPartnerJoinedToast';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import { detectUnsafeContent } from '@/lib/contentSafety';
