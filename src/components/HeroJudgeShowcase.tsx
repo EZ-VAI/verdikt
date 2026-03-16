@@ -9,8 +9,8 @@ interface HeroJudgeShowcaseProps {
 const getJudgeVideoStyle = (id: string): React.CSSProperties | undefined => {
   if (id === 'noir') {
     return {
-      filter: 'brightness(1.1) saturate(1.03)',
-      transform: 'scale(1.08) translateX(-10px)',
+      filter: 'brightness(1.08) saturate(1.03)',
+      transform: 'scale(1.14) translateX(10px)',
       transformOrigin: 'center center',
     };
   }
@@ -47,9 +47,17 @@ const HeroJudgeShowcase = ({ judgeId }: HeroJudgeShowcaseProps) => {
               key={judge.id}
               className="absolute inset-0"
               initial={false}
-              animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 1.015 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              style={{ pointerEvents: 'none', zIndex: isActive ? 2 : 1 }}
+              animate={{
+                opacity: isActive ? 1 : 0,
+                scale: isActive ? 1 : 1.035,
+                filter: isActive ? 'blur(0px)' : 'blur(1px)',
+              }}
+              transition={{
+                opacity: { duration: 0.32, ease: 'easeInOut' },
+                scale: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+                filter: { duration: 0.24, ease: 'easeOut' },
+              }}
+              style={{ pointerEvents: 'none', zIndex: isActive ? 2 : 1, willChange: 'opacity, transform, filter' }}
               aria-hidden={!isActive}
             >
               <AutoPlayVideo
@@ -67,9 +75,11 @@ const HeroJudgeShowcase = ({ judgeId }: HeroJudgeShowcaseProps) => {
           <motion.div
             key={judgeId}
             className="absolute inset-0 rounded-[32px]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0 }}
+            initial={{ opacity: 0.08, scale: 0.985 }}
+            animate={{ opacity: 0, scale: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+            style={{ pointerEvents: 'none', background: 'radial-gradient(circle at center, hsl(39 100% 98% / 0.12), transparent 70%)' }}
           />
         </AnimatePresence>
       </motion.div>
