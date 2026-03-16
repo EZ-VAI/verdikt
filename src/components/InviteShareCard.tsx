@@ -243,6 +243,7 @@ async function drawInviteCard(
   if (!ctx) return canvas;
 
   const theme = STYLE_THEMES[style];
+  const judge = getJudgeAvatar(getSavedJudgeId());
   const pad = isStory ? 56 : 48;
   const panelW = W - pad * 2;
   const panelH = isStory ? 844 : 520;
@@ -274,7 +275,7 @@ async function drawInviteCard(
   ctx.stroke();
 
   let y = panelY + (isStory ? 48 : 38);
-  drawJudgeBadge(ctx, panelX + (isStory ? 44 : 36), y, theme, isStory);
+  await drawJudgeBadge(ctx, panelX + (isStory ? 44 : 36), y, theme, isStory, judge.src);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
