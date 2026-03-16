@@ -149,16 +149,16 @@ function getInviteCopy(isZh: boolean): InviteCardCopy {
   if (isZh) {
     return {
       eyebrow: '在下判决前',
-      headline: '在做出 verdict 之前，你的版本也很重要。',
-      supporting: 'Verdikt 会先听完双方，再做判断。',
+      headline: '我希望我们双方都被听见。',
+      supporting: 'Verdikt 会先听完双方的观点，再做判断。',
       cta: '点这里，说说你的想法 →',
     };
   }
 
   return {
     eyebrow: 'Before the verdict',
-    headline: 'Before the verdict, your side matters too.',
-    supporting: 'Verdikt listens to both sides before deciding.',
+    headline: 'I want both of us to be heard.',
+    supporting: 'Verdikt listens to both perspectives before deciding.',
     cta: 'Tap to tell your side →',
   };
 }
