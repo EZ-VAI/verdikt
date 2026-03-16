@@ -30,7 +30,7 @@ const ShortInputWarning = ({ show, onContinue }: ShortInputWarningProps) => {
           <motion.img
             src={judgeAvatar.src}
             alt="Judge"
-            className="w-14 h-14 object-contain"
+            className="w-14 h-14 object-contain rounded-2xl"
             animate={{ rotate: [0, -5, 5, 0] }}
             transition={{ duration: 0.5, delay: 0.2 }}
           />
