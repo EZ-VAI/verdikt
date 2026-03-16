@@ -26,6 +26,7 @@ interface PartnerInputStepProps {
   onPartnerAvatarChange: (id: number) => void;
   mode?: 'quick' | 'real_talk';
   shareText?: string;
+  inviteSummary?: string;
 }
 
 const WAITING_TIPS = [

@@ -13,6 +13,7 @@ interface InviteShareCardProps {
   onClose: () => void;
   shareLink: string;
   shareText?: string;
+  shareSummary?: string;
   title?: string;
 }
 
