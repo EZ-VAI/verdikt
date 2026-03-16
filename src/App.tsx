@@ -19,6 +19,7 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import LiveVerdikt from "./pages/LiveVerdikt";
+import SharePage from "./pages/SharePage";
 import InstallPrompt from "./components/InstallPrompt";
 
 const queryClient = new QueryClient();
