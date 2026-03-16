@@ -65,7 +65,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.invite_card_modal_desc': 'Share an image plus the real invite link.',
     'partner.invite_card_modal_note': 'The image itself is not clickable — they open the link in your message.',
     'partner.share_card_primary': 'Share an invite card',
-    'partner.share_card_primary_desc': 'Sends the image and the actual link together.'
+    'partner.share_card_primary_desc': 'Sends the image and the actual link together.',
     'partner.share_link_secondary': 'Send a plain invite link',
     'partner.share_link_secondary_desc': 'Just the link.',
     'partner.invite_link_label': 'Invite link',
