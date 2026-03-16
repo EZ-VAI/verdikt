@@ -46,6 +46,16 @@ const Index = () => {
   // Listen for judge avatar changes
   useEffect(() => onJudgeChange(setJudgeId), []);
 
+  useEffect(() => {
+    Object.values(JUDGE_VIDEO_MAP).forEach((src) => {
+      const video = document.createElement('video');
+      video.src = src;
+      video.preload = 'auto';
+      video.muted = true;
+      video.playsInline = true;
+    });
+  }, []);
+
   // Calculate peace streak and check milestones
   useEffect(() => {
     const calculateStreak = async () => {
