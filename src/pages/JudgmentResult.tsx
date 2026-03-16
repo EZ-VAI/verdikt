@@ -429,9 +429,6 @@ const JudgmentResult = () => {
 
   return (
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
-      <div className="absolute top-4 right-4 z-50">
-        <LanguagePicker />
-      </div>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
       <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />
@@ -463,9 +460,8 @@ const JudgmentResult = () => {
       )}
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
-        {/* Header */}
         <motion.div
-          className="flex items-center gap-3 mb-6"
+          className="mb-6 flex items-start gap-3"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
         >
@@ -476,15 +472,24 @@ const JudgmentResult = () => {
           >
             <ArrowLeft className="w-5 h-5" style={{ color: TEXT_COLOR }} />
           </button>
-          <div className="flex-1">
-            <h1 className="text-xl font-extrabold" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
-              {isJudged ? (isQuick ? t('result.verdict_title') : t('result.verdict')) : t('result.case_room')}
-            </h1>
-            <p className="text-xs" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>
-              {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
-            </p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 pr-1">
+                <h1 className="text-xl font-extrabold" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+                  {isJudged ? (isQuick ? t('result.verdict_title') : t('result.verdict')) : t('result.case_room')}
+                </h1>
+                <p className="text-xs" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>
+                  {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-start gap-2 pl-1">
+                <LanguagePicker />
+                <div className="pt-0.5">
+                  <JudgeCat size="sm" verdictMood={judgeMood} />
+                </div>
+              </div>
+            </div>
           </div>
-          <JudgeCat size="sm" verdictMood={judgeMood} />
         </motion.div>
 
         {!bothSubmitted && (
