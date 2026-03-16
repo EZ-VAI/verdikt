@@ -193,23 +193,36 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, W: number, H: number, theme
   }
 }
 
-function drawJudgeBadge(ctx: CanvasRenderingContext2D, x: number, y: number, theme: InviteTheme, isStory: boolean) {
+async function drawJudgeBadge(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  theme: InviteTheme,
+  isStory: boolean,
+  judgeAvatarSrc: string,
+) {
   const size = isStory ? 92 : 76;
   const radius = size / 2;
+  const image = new Image();
+  image.src = judgeAvatarSrc;
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error('Judge avatar load failed'));
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + radius, y + radius, radius, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(image, x, y, size, size);
+  ctx.restore();
 
   ctx.beginPath();
   ctx.arc(x + radius, y + radius, radius, 0, Math.PI * 2);
-  ctx.fillStyle = theme.badgeFill;
-  ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = theme.badgeStroke;
   ctx.stroke();
-
-  ctx.font = `${isStory ? 38 : 30}px serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.badgeText;
-  ctx.fillText('⚖', x + radius, y + radius + 2);
 }
 
 async function drawInviteCard(
