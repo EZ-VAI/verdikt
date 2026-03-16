@@ -357,7 +357,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     setRendering(true);
     try {
       if (document.fonts?.ready) await document.fonts.ready;
-      const canvas = drawInviteCard(style, format, copy);
+      const canvas = await drawInviteCard(style, format, copy, shareLink);
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('toBlob failed');
       setImageBlob(blob);
@@ -371,7 +371,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     } finally {
       setRendering(false);
     }
-  }, [copy, format, style, t, toast]);
+  }, [copy, format, shareLink, style, t, toast]);
 
   useEffect(() => {
     if (!open) return;

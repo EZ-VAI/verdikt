@@ -132,14 +132,14 @@ export async function getPartnerPerspectiveGuess(story: string, userName?: strin
   return resp.json();
 }
 
-export async function generateInviteSummary(story: string) {
+export async function generateInviteSummary(story: string, topic?: string, trueIntent?: string) {
   const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
     },
-    body: JSON.stringify({ story, mode: 'invite_summary' }),
+    body: JSON.stringify({ story, topic, trueIntent, mode: 'invite_summary' }),
   });
   if (!resp.ok) throw new Error('Failed to get invite summary');
   return resp.json();

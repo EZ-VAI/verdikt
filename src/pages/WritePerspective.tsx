@@ -210,7 +210,7 @@ const WritePerspective = () => {
 
       // Generate invite summary in background
       if (isA && story.trim().length >= 20) {
-        generateInviteSummary(story).then(async (data) => {
+        generateInviteSummary(story, topic || caseData?.topic || undefined, trueIntent.trim() || undefined).then(async (data) => {
           if (data.invite_summary) {
             setInviteSummary(data.invite_summary);
             try { await updateCaseInviteSummary(caseData.id, data.invite_summary); } catch { /* non-critical */ }
