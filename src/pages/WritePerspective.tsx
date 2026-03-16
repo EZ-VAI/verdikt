@@ -473,21 +473,16 @@ const WritePerspective = () => {
                   onInterim={setInterimVoice}
                 />
               </div>
-              <div className="relative overflow-hidden">
+              <div>
                 <textarea
                   value={interimVoice ? story + (story ? ' ' : '') + interimVoice : story}
                   onChange={(e) => {
                     setStory(e.target.value);
                     setInterimVoice('');
-                    setIsTyping(true);
-                    if (typingTimeout.current) clearTimeout(typingTimeout.current);
-                    typingTimeout.current = setTimeout(() => setIsTyping(false), 1500);
                   }}
                   placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
                   className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
                 />
-                
-                <CatLongTextReaction charCount={story.length} />
               </div>
               <div className="flex justify-between items-center mt-1">
                 <p className="text-xs text-muted-foreground font-body">{story.length} {t('write.chars')}</p>
