@@ -392,6 +392,11 @@ const JudgmentResult = () => {
   const isJudged = caseData?.status === 'judged' && revealDone;
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
+  const judgeId = getSavedJudgeId();
+  const judge = getJudgeAvatar(judgeId);
+  const judgeStyle = JUDGE_STYLE_MAP[judgeId] || JUDGE_STYLE_MAP.default;
+  const judgeDisplayName = isZh ? judgeStyle.labelZh : judgeStyle.labelEn;
+  const judgeTakePrefix = `${judgeDisplayName} ${isZh ? t(`result.${judgeStyle.verbZh}`) : t(`result.${judgeStyle.verbEn}`)}`;
 
   // IRON LAW: percentages must always total exactly 100
   const [sideAPercent, sideBPercent] = normalizePercents(
