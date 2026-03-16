@@ -168,7 +168,6 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO />
-      <JudgeVideoPreloader />
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
       </AnimatePresence>
@@ -187,33 +186,7 @@ const Index = () => {
             </div>
 
             {/* Hero mascot */}
-            <motion.div
-              className="mb-3"
-              initial={{ opacity: 0, scale: 0.5, y: 30 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
-            >
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
-                style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
-              >
-                <div className="w-full h-full">
-                <AutoPlayVideo
-                  src={getJudgeVideo(judgeId)}
-                  fallbackSrc={getJudgeAvatar(judgeId).src}
-                  fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
-                  className="w-full h-full object-cover pointer-events-none"
-                  style={judgeId === 'noir'
-                    ? { filter: 'brightness(1.1) saturate(1.03)', transform: 'scale(1.035) translateX(-4px)' }
-                    : judgeId === 'default'
-                      ? undefined
-                      : { filter: 'brightness(1.1) saturate(1.03)' }}
-                />
-                </div>
-              </motion.div>
-            </motion.div>
+            <HeroJudgeShowcase judgeId={judgeId} />
 
             {/* Small judge switcher button */}
             <motion.button

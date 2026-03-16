@@ -21,6 +21,7 @@ import NotFound from "./pages/NotFound";
 import LiveVerdikt from "./pages/LiveVerdikt";
 import SharePage from "./pages/SharePage";
 import InstallPrompt from "./components/InstallPrompt";
+import JudgeVideoPreloader from "./components/JudgeVideoPreloader";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
             <TooltipProvider>
               <Toaster />
               <Sonner />
+              <JudgeVideoPreloader />
               <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Index />} />
