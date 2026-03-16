@@ -20,6 +20,7 @@ interface InviteCardCopy {
   headline: string;
   supporting: string;
   cta: string;
+  linkHint: string;
   signature: string;
 }
 
