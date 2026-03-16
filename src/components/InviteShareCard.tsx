@@ -20,6 +20,7 @@ interface InviteCardCopy {
   headline: string;
   supporting: string;
   cta: string;
+  signature: string;
 }
 
 interface InviteTheme {
@@ -41,58 +42,58 @@ interface InviteTheme {
 
 const STYLES: { key: InviteStyle; label: string; labelZh: string }[] = [
   { key: 'playful', label: 'Warm', labelZh: '温暖' },
-  { key: 'urgent', label: 'Dramatic', labelZh: '戏剧感' },
-  { key: 'minimal', label: 'Clean', labelZh: '简洁' },
+  { key: 'urgent', label: 'Cinematic', labelZh: '电影感' },
+  { key: 'minimal', label: 'Refined', labelZh: '高级' },
 ];
 
 const STYLE_THEMES: Record<InviteStyle, InviteTheme> = {
   playful: {
-    background: '#fff2e8',
-    panel: 'rgba(255, 251, 247, 0.92)',
-    panelStroke: 'rgba(143, 63, 18, 0.14)',
-    headline: '#342018',
-    supporting: '#6b4a39',
-    brand: 'rgba(82, 47, 29, 0.58)',
+    background: '#fff4eb',
+    panel: 'rgba(255, 252, 248, 0.9)',
+    panelStroke: 'rgba(134, 71, 35, 0.14)',
+    headline: '#2f1e16',
+    supporting: '#6c4a38',
+    brand: 'rgba(87, 52, 33, 0.56)',
     badgeFill: 'rgba(255, 255, 255, 0.88)',
-    badgeStroke: 'rgba(143, 63, 18, 0.12)',
-    badgeText: '#7b4b36',
-    ctaFill: '#8f3f12',
-    ctaText: '#fffaf5',
-    orbA: 'rgba(244, 163, 116, 0.35)',
-    orbB: 'rgba(221, 107, 32, 0.18)',
-    orbC: 'rgba(252, 225, 191, 0.62)',
+    badgeStroke: 'rgba(134, 71, 35, 0.14)',
+    badgeText: '#7d4a34',
+    ctaFill: '#8e4318',
+    ctaText: '#fffaf6',
+    orbA: 'rgba(243, 174, 122, 0.32)',
+    orbB: 'rgba(226, 111, 56, 0.18)',
+    orbC: 'rgba(255, 231, 208, 0.75)',
   },
   urgent: {
-    background: '#1e1616',
-    panel: 'rgba(39, 28, 28, 0.9)',
-    panelStroke: 'rgba(255, 220, 204, 0.08)',
+    background: '#191213',
+    panel: 'rgba(35, 24, 25, 0.9)',
+    panelStroke: 'rgba(255, 232, 219, 0.1)',
     headline: '#fff5ef',
-    supporting: 'rgba(255, 235, 224, 0.76)',
-    brand: 'rgba(255, 235, 224, 0.46)',
+    supporting: 'rgba(255, 235, 224, 0.78)',
+    brand: 'rgba(255, 235, 224, 0.48)',
     badgeFill: 'rgba(255, 255, 255, 0.06)',
-    badgeStroke: 'rgba(255, 235, 224, 0.1)',
-    badgeText: '#ffd8c1',
-    ctaFill: '#f3d2bf',
-    ctaText: '#2f1713',
-    orbA: 'rgba(145, 58, 36, 0.32)',
+    badgeStroke: 'rgba(255, 235, 224, 0.12)',
+    badgeText: '#ffd9c5',
+    ctaFill: '#f1d5c7',
+    ctaText: '#2d1613',
+    orbA: 'rgba(170, 70, 46, 0.28)',
     orbB: 'rgba(255, 197, 169, 0.12)',
-    orbC: 'rgba(92, 48, 39, 0.3)',
+    orbC: 'rgba(88, 42, 36, 0.34)',
   },
   minimal: {
-    background: '#f6f3ee',
+    background: '#f4f0ea',
     panel: 'rgba(255, 255, 255, 0.96)',
-    panelStroke: 'rgba(38, 32, 26, 0.08)',
-    headline: '#201913',
-    supporting: '#5e564f',
-    brand: 'rgba(63, 56, 48, 0.5)',
-    badgeFill: 'rgba(245, 240, 233, 0.98)',
-    badgeStroke: 'rgba(38, 32, 26, 0.08)',
-    badgeText: '#5e564f',
-    ctaFill: '#201913',
-    ctaText: '#fffdf9',
-    orbA: 'rgba(232, 221, 207, 0.8)',
-    orbB: 'rgba(214, 204, 190, 0.55)',
-    orbC: 'rgba(248, 245, 240, 0.95)',
+    panelStroke: 'rgba(34, 28, 24, 0.08)',
+    headline: '#1f1814',
+    supporting: '#5d5550',
+    brand: 'rgba(57, 49, 44, 0.5)',
+    badgeFill: 'rgba(246, 241, 234, 0.98)',
+    badgeStroke: 'rgba(34, 28, 24, 0.08)',
+    badgeText: '#605650',
+    ctaFill: '#1f1814',
+    ctaText: '#fffdfa',
+    orbA: 'rgba(230, 222, 211, 0.85)',
+    orbB: 'rgba(208, 198, 187, 0.52)',
+    orbC: 'rgba(250, 247, 242, 0.95)',
   },
 };
 
@@ -148,18 +149,20 @@ function wrapText(
 function getInviteCopy(isZh: boolean): InviteCardCopy {
   if (isZh) {
     return {
-      eyebrow: '在下判决前',
-      headline: '我希望我们双方都被听见。',
-      supporting: 'Verdikt 会先听完双方的观点，再做判断。',
-      cta: '点这里，说说你的想法 →',
+      eyebrow: '给你的一张邀请卡',
+      headline: '这次我不想只让系统听我一边。',
+      supporting: '我想认真听听你的版本。Verdikt 会把我们两边的话都听完，再给出判断。',
+      cta: '打开链接，说说你的视角',
+      signature: '不是为了赢，是为了更公平地聊清楚。',
     };
   }
 
   return {
-    eyebrow: 'Before the verdict',
-    headline: 'I want both of us to be heard.',
-    supporting: 'Verdikt listens to both perspectives before deciding.',
-    cta: 'Tap to tell your side →',
+    eyebrow: 'A note before the verdict',
+    headline: 'I don’t want this judged from my side alone.',
+    supporting: 'I want your version too. Verdikt listens to both people before it makes the call.',
+    cta: 'Open the link and tell your side',
+    signature: 'Not to win — to make this feel fair.',
   };
 }
 
@@ -171,10 +174,10 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, W: number, H: number, theme
   ctx.fillRect(0, 0, W, H);
 
   const orbs = [
-    { x: W * 0.18, y: H * 0.18, r: W * 0.2, fill: theme.orbA },
-    { x: W * 0.86, y: H * 0.16, r: W * 0.16, fill: theme.orbB },
-    { x: W * 0.82, y: H * 0.84, r: W * 0.22, fill: theme.orbA },
-    { x: W * 0.14, y: H * 0.82, r: W * 0.15, fill: theme.orbB },
+    { x: W * 0.14, y: H * 0.14, r: W * 0.22, fill: theme.orbA },
+    { x: W * 0.9, y: H * 0.18, r: W * 0.16, fill: theme.orbB },
+    { x: W * 0.78, y: H * 0.82, r: W * 0.24, fill: theme.orbA },
+    { x: W * 0.2, y: H * 0.86, r: W * 0.16, fill: theme.orbB },
   ];
 
   for (const orb of orbs) {
@@ -218,9 +221,9 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   const theme = STYLE_THEMES[style];
   const pad = isStory ? 56 : 48;
   const panelW = W - pad * 2;
-  const panelH = isStory ? 760 : 450;
+  const panelH = isStory ? 804 : 484;
   const panelX = pad;
-  const panelY = isStory ? 188 : 138;
+  const panelY = isStory ? 168 : 118;
 
   drawBackdrop(ctx, W, H, theme);
 
@@ -231,32 +234,45 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   ctx.strokeStyle = theme.panelStroke;
   ctx.stroke();
 
-  let y = panelY + (isStory ? 52 : 40);
+  let y = panelY + (isStory ? 48 : 38);
   drawJudgeBadge(ctx, panelX + (isStory ? 44 : 36), y, theme, isStory);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = theme.badgeText;
-  ctx.font = `700 ${isStory ? 20 : 17}px Nunito, system-ui`;
+  ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
   ctx.fillText(copy.eyebrow, panelX + (isStory ? 156 : 128), y + (isStory ? 32 : 28));
 
   y += isStory ? 132 : 108;
 
   ctx.textBaseline = 'top';
   ctx.fillStyle = theme.headline;
-  ctx.font = `900 ${isStory ? 56 : 40}px Nunito, system-ui`;
-  y = wrapText(ctx, copy.headline, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 64 : 46, 3);
+  ctx.font = `900 ${isStory ? 54 : 38}px Nunito, system-ui`;
+  y = wrapText(ctx, copy.headline, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 62 : 44, 3);
 
-  y += isStory ? 18 : 12;
+  y += isStory ? 14 : 10;
 
   ctx.fillStyle = theme.supporting;
   ctx.font = `600 ${isStory ? 24 : 18}px Nunito, system-ui`;
-  y = wrapText(ctx, copy.supporting, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 36 : 28, 3);
+  y = wrapText(ctx, copy.supporting, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 36 : 28, 4);
 
-  const ctaH = isStory ? 86 : 68;
+  y += isStory ? 22 : 16;
+  roundRect(ctx, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 88 : 72, 24);
+  ctx.fillStyle = theme.badgeFill;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = theme.badgeStroke;
+  ctx.stroke();
+
+  ctx.fillStyle = theme.supporting;
+  ctx.font = `700 ${isStory ? 20 : 16}px Nunito, system-ui`;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(copy.signature, panelX + (isStory ? 68 : 56), y + (isStory ? 44 : 36));
+
+  const ctaH = isStory ? 88 : 70;
   const ctaW = panelW - (isStory ? 88 : 72);
   const ctaX = panelX + (isStory ? 44 : 36);
-  const ctaY = panelY + panelH - (isStory ? 152 : 112);
+  const ctaY = panelY + panelH - (isStory ? 152 : 114);
 
   roundRect(ctx, ctaX, ctaY, ctaW, ctaH, ctaH / 2);
   ctx.fillStyle = theme.ctaFill;
@@ -265,7 +281,7 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = theme.ctaText;
-  ctx.font = `800 ${isStory ? 24 : 19}px Nunito, system-ui`;
+  ctx.font = `800 ${isStory ? 23 : 18}px Nunito, system-ui`;
   ctx.fillText(copy.cta, ctaX + ctaW / 2, ctaY + ctaH / 2 + 1);
 
   ctx.fillStyle = theme.brand;
@@ -286,7 +302,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
   const { t, lang } = useLanguage();
   const isZh = lang === 'zh';
 
-  const resolvedTitle = useMemo(() => title || t('share.title') || 'Verdikt', [title, t]);
+  const resolvedTitle = useMemo(() => title || t('partner.invite_card_title') || 'Invite card', [title, t]);
   const copy = useMemo(() => getInviteCopy(isZh), [isZh]);
   const shareMessage = useMemo(
     () => shareText || `${copy.headline} ${shareLink}`,
@@ -346,12 +362,11 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     try {
       const file = new File([imageBlob], `verdikt-invite-${style}.png`, { type: 'image/png' });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        toast({ title: t('share.copied') || 'Shared' });
+        await navigator.share({ title: resolvedTitle, text: shareMessage, files: [file] });
         return;
       }
       if (navigator.share) {
-        await navigator.share({ text: shareMessage });
+        await navigator.share({ title: resolvedTitle, text: shareMessage });
         return;
       }
       await handleSaveImage();
@@ -379,26 +394,28 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
           onClick={handleClose}
         >
           <motion.div
-            className="w-full max-w-sm overflow-auto rounded-[24px] bg-background p-5"
+            className="w-full max-w-sm overflow-auto rounded-[28px] border border-border/70 bg-background p-5 shadow-xl"
             style={{ maxHeight: '90vh' }}
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-lg font-extrabold text-foreground">
-                {t('partner.share_card') || 'Share as a Card'}
-              </h3>
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary/70">
+                  {t('partner.invite_card_label')}
+                </p>
+                <h3 className="font-display text-lg font-extrabold text-foreground">{resolvedTitle}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t('partner.invite_card_modal_desc')}</p>
+              </div>
               <button onClick={handleClose} className="p-1">
                 <X className="h-5 w-5 text-muted-foreground" />
               </button>
             </div>
 
-            <div className="mb-2 rounded-2xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-              {isZh
-                ? '发送的是卡片本身，不会再附带额外的预览卡。'
-                : 'This shares the card itself, without stacking an extra link preview underneath.'}
+            <div className="mb-3 rounded-2xl border border-primary/10 bg-primary/5 p-3 text-xs text-muted-foreground">
+              {t('partner.invite_card_modal_note')}
             </div>
 
             <div className="mb-3 flex gap-1.5">
@@ -446,8 +463,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
               <img
                 src={imageUrl}
                 alt="Invite card"
-                className="mb-4 w-full rounded-2xl border border-border"
-                style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
+                className="mb-4 w-full rounded-[24px] border border-border bg-muted/20 shadow-md"
               />
             )}
 
@@ -460,7 +476,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
               >
                 <span className="flex items-center justify-center gap-2">
                   <Share2 className="h-4 w-4" />
-                  {t('share.share_btn') || 'Share'}
+                  {t('partner.invite_card_cta')}
                 </span>
               </button>
 
