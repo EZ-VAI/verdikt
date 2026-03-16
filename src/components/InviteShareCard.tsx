@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Share2, Copy, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import QRCode from 'qrcode';
+import { getJudgeAvatar, getSavedJudgeId } from '@/lib/judgeAvatars';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -193,23 +194,36 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, W: number, H: number, theme
   }
 }
 
-function drawJudgeBadge(ctx: CanvasRenderingContext2D, x: number, y: number, theme: InviteTheme, isStory: boolean) {
+async function drawJudgeBadge(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  theme: InviteTheme,
+  isStory: boolean,
+  judgeAvatarSrc: string,
+) {
   const size = isStory ? 92 : 76;
   const radius = size / 2;
+  const image = new Image();
+  image.src = judgeAvatarSrc;
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error('Judge avatar load failed'));
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + radius, y + radius, radius, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(image, x, y, size, size);
+  ctx.restore();
 
   ctx.beginPath();
   ctx.arc(x + radius, y + radius, radius, 0, Math.PI * 2);
-  ctx.fillStyle = theme.badgeFill;
-  ctx.fill();
   ctx.lineWidth = 2;
   ctx.strokeStyle = theme.badgeStroke;
   ctx.stroke();
-
-  ctx.font = `${isStory ? 38 : 30}px serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.badgeText;
-  ctx.fillText('⚖', x + radius, y + radius + 2);
 }
 
 async function drawInviteCard(
@@ -230,6 +244,7 @@ async function drawInviteCard(
   if (!ctx) return canvas;
 
   const theme = STYLE_THEMES[style];
+  const judge = getJudgeAvatar(getSavedJudgeId());
   const pad = isStory ? 56 : 48;
   const panelW = W - pad * 2;
   const panelH = isStory ? 844 : 520;
@@ -261,7 +276,7 @@ async function drawInviteCard(
   ctx.stroke();
 
   let y = panelY + (isStory ? 48 : 38);
-  drawJudgeBadge(ctx, panelX + (isStory ? 44 : 36), y, theme, isStory);
+  await drawJudgeBadge(ctx, panelX + (isStory ? 44 : 36), y, theme, isStory, judge.src);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
@@ -287,21 +302,56 @@ async function drawInviteCard(
     const summaryW = panelW - (isStory ? 88 : 72);
     const summaryH = isStory ? 148 : 116;
 
-    roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
-    ctx.fillStyle = theme.badgeFill;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = theme.badgeStroke;
-    ctx.stroke();
+    if (style === 'playful') {
+      roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
+      ctx.fillStyle = theme.badgeFill;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.badgeStroke;
+      ctx.stroke();
+      roundRect(ctx, summaryX + 16, y + 16, 8, summaryH - 32, 8);
+      ctx.fillStyle = theme.ctaFill;
+      ctx.fill();
+    } else if (style === 'urgent') {
+      roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
+      ctx.fillStyle = 'rgba(255, 245, 239, 0.04)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 217, 197, 0.22)';
+      ctx.stroke();
+      const glow = ctx.createLinearGradient(summaryX, y, summaryX + summaryW, y + summaryH);
+      glow.addColorStop(0, 'rgba(255, 217, 197, 0.18)');
+      glow.addColorStop(1, 'rgba(170, 70, 46, 0.04)');
+      ctx.fillStyle = glow;
+      ctx.fill();
+      roundRect(ctx, summaryX + 20, y + 18, summaryW - 40, 2, 1);
+      ctx.fillStyle = 'rgba(255, 217, 197, 0.5)';
+      ctx.fill();
+    } else {
+      roundRect(ctx, summaryX, y, summaryW, summaryH, 20);
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(34, 28, 24, 0.12)';
+      ctx.stroke();
+    }
 
     ctx.fillStyle = theme.badgeText;
     ctx.font = `800 ${isStory ? 16 : 13}px Nunito, system-ui`;
     ctx.textBaseline = 'top';
-    ctx.fillText('ARGUMENT AT A GLANCE', summaryX + 24, y + 22);
+    ctx.fillText('ARGUMENT AT A GLANCE', summaryX + (style === 'playful' ? 40 : 24), y + 22);
 
     ctx.fillStyle = theme.headline;
     ctx.font = `800 ${isStory ? 30 : 22}px Nunito, system-ui`;
-    wrapText(ctx, shareSummary.trim(), summaryX + 24, y + (isStory ? 54 : 44), summaryW - 48, isStory ? 34 : 26, 3);
+    wrapText(
+      ctx,
+      shareSummary.trim(),
+      summaryX + (style === 'playful' ? 40 : 24),
+      y + (isStory ? 54 : 44),
+      summaryW - (style === 'playful' ? 64 : 48),
+      isStory ? 34 : 26,
+      3,
+    );
 
     y += summaryH;
   }
