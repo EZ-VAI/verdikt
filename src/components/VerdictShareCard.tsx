@@ -4,9 +4,8 @@ import { Download, Share2, X, Copy, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { normalizePercents } from '@/lib/utils';
-
-const SIDE_A_COLOR = '#FF416C';
-const SIDE_B_COLOR = '#9B7FE8';
+import { getJudgeAvatar } from '@/lib/judgeAvatars';
+import { generateShareCard, type ShareCardStyle, type ShareCardData } from '@/lib/shareCardGenerator';
 
 interface VerdictShareCardProps {
   open: boolean;
@@ -14,250 +13,62 @@ interface VerdictShareCardProps {
   caseData: any;
 }
 
-function extractFirstSentence(raw?: string | null): string {
-  if (!raw) return '';
-  const plain = raw.replace(/^[-*#]+\s*/gm, '').replace(/\*\*/g, '').replace(/\n+/g, ' ').trim();
-  const match = plain.match(/^[^.!?]+[.!?]/);
-  return match ? match[0] : plain.slice(0, 90) + (plain.length > 90 ? '…' : '');
-}
-
 type CardFormat = 'story' | 'square';
 
-// Pure Canvas drawing — no html2canvas dependency
-function drawCardToCanvas(
-  format: CardFormat,
-  caseData: any,
-  confidenceLabel: string,
-): HTMLCanvasElement {
-  const isStory = format === 'story';
-  const W = 720;
-  const H = isStory ? 1280 : 720;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
-  
-
-  const pad = isStory ? 56 : 48;
-  let y = isStory ? 80 : 48;
-
-  // Warm cream background
-  const bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
-  bg.addColorStop(0, '#FFFBF5');
-  bg.addColorStop(0.5, '#FFF0E0');
-  bg.addColorStop(1, '#FFE8D6');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle decorative circles
-  ctx.globalAlpha = 0.06;
-  ctx.fillStyle = SIDE_A_COLOR;
-  ctx.beginPath(); ctx.arc(W + 40, -40, 160, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = SIDE_B_COLOR;
-  ctx.beginPath(); ctx.arc(-30, H + 30, 120, 0, Math.PI * 2); ctx.fill();
-  ctx.globalAlpha = 1;
-
-  // Emotional hook headline
-  const hookLines = [
-    'We asked AI to judge our argument.',
-    'The verdict is in.',
-  ];
-  const hookLine = hookLines[Math.floor(Math.random() * hookLines.length)];
-  ctx.font = `900 ${isStory ? 46 : 36}px Nunito, sans-serif`;
-  ctx.fillStyle = '#2C1810';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  wrapText(ctx, hookLine, pad, y, W - pad * 2, isStory ? 56 : 44);
-  y += isStory ? 130 : 100;
-
-  // Topic
-  const topic = caseData?.topic;
-  if (topic) {
-    ctx.font = `700 ${isStory ? 18 : 16}px Nunito, sans-serif`;
-    ctx.fillStyle = '#CCBBAA';
-    ctx.fillText(`Re: ${topic}`.toUpperCase(), pad, y);
-    y += isStory ? 36 : 28;
-  }
-
-  // IRON LAW: normalize percentages
-  const [normA, normB] = normalizePercents(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
-  const sideAWins = normA >= normB;
-  const isTie = normA === normB;
-  const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
-  const headline = isTie ? 'You Tied!' : `${winnerName} wins.`;
-
-  ctx.font = `900 ${isStory ? 56 : 44}px Nunito, sans-serif`;
-  const headGrad = ctx.createLinearGradient(pad, y, pad + 300, y + 60);
-  if (isTie) {
-    headGrad.addColorStop(0, '#FF416C');
-    headGrad.addColorStop(1, '#9B7FE8');
-  } else {
-    headGrad.addColorStop(0, '#FF416C');
-    headGrad.addColorStop(1, '#FF6B35');
-  }
-  ctx.fillStyle = headGrad;
-  ctx.fillText(headline, pad, y);
-  y += isStory ? 80 : 64;
-
-  // Score pills
-  const pillH = isStory ? 60 : 50;
-  const pillW = isStory ? 140 : 120;
-  const pillY = y;
-  const pillR = pillH / 2;
-
-  // Side A pill
-  ctx.globalAlpha = sideAWins || isTie ? 1 : 0.3;
-  ctx.fillStyle = SIDE_A_COLOR;
-  roundRect(ctx, pad, pillY, pillW, pillH, pillR);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${isStory ? 28 : 24}px Nunito, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.fillText(`${normA}%`, pad + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
-
-  // Lightning
-  ctx.font = `${isStory ? 32 : 28}px serif`;
-  ctx.fillText('⚡', pad + pillW + 24, pillY + pillH / 2 + 10);
-
-  // Side B pill
-  const bX = pad + pillW + 48;
-  ctx.globalAlpha = !sideAWins || isTie ? 1 : 0.3;
-  ctx.fillStyle = SIDE_B_COLOR;
-  roundRect(ctx, bX, pillY, pillW, pillH, pillR);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `800 ${isStory ? 28 : 24}px Nunito, sans-serif`;
-  ctx.fillText(`${normB}%`, bX + pillW / 2, pillY + pillH / 2 + (isStory ? 10 : 8));
-
-  // Names under pills
-  ctx.font = `600 ${isStory ? 16 : 14}px Nunito, sans-serif`;
-  ctx.fillStyle = '#999999';
-  ctx.fillText(caseData?.side_a_name || 'A', pad + pillW / 2, pillY + pillH + 22);
-  ctx.fillText(caseData?.side_b_name || 'B', bX + pillW / 2, pillY + pillH + 22);
-
-  y = pillY + pillH + 50;
-
-  // Confidence badge
-  const confidence = Math.max(normA, normB);
-  if (!isTie && confidence >= 60) {
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'left';
-    const badgeText = `🔥 ${confidence}% ${confidenceLabel}`;
-    ctx.font = `700 ${isStory ? 18 : 16}px Nunito, sans-serif`;
-    const tw = ctx.measureText(badgeText).width;
-    roundRect(ctx, pad, y, tw + 28, 40, 20);
-    ctx.fill();
-    ctx.shadowColor = 'rgba(0,0,0,0.06)';
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = '#333333';
-    ctx.fillText(badgeText, pad + 14, y + 27);
-    ctx.shadowBlur = 0;
-    y += 56;
-  }
-
-  // Summary (story only)
-  if (isStory) {
-    const summaryLine = extractFirstSentence(caseData?.explanation);
-    if (summaryLine) {
-      const winnerColor = isTie ? '#999999' : (sideAWins ? SIDE_A_COLOR : SIDE_B_COLOR);
-      ctx.fillStyle = 'rgba(255,255,255,0.56)';
-      const summaryW = W - pad * 2;
-      roundRect(ctx, pad, y, summaryW, 90, 20);
-      ctx.fill();
-      // Left border
-      ctx.fillStyle = winnerColor;
-      roundRect(ctx, pad, y, 4, 90, 2);
-      ctx.fill();
-      // Text
-      ctx.fillStyle = '#555555';
-      ctx.font = `400 ${18}px Nunito, sans-serif`;
-      ctx.textAlign = 'left';
-      wrapText(ctx, `"${summaryLine}"`, pad + 24, y + 30, summaryW - 48, 26);
-    }
-  }
-
-  // Bottom: small branding, not a CTA
-  const brandY = H - pad - 24;
-  ctx.font = `700 ${isStory ? 16 : 14}px Nunito, sans-serif`;
-  ctx.fillStyle = '#CCBBAA';
-  ctx.textAlign = 'center';
-  ctx.fillText('verdikt.app', W / 2, brandY);
-
-  return canvas;
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lineH: number) {
-  const words = text.split(' ');
-  let line = '';
-  let cy = y;
-  for (const word of words) {
-    const test = line + word + ' ';
-    if (ctx.measureText(test).width > maxW && line) {
-      ctx.fillText(line.trim(), x, cy);
-      line = word + ' ';
-      cy += lineH;
-    } else {
-      line = test;
-    }
-  }
-  if (line.trim()) ctx.fillText(line.trim(), x, cy);
-}
+const STYLES: { key: ShareCardStyle; label: string; labelZh: string }[] = [
+  { key: 'dramatic-reveal', label: 'Dramatic', labelZh: '震撼' },
+  { key: 'emotional-insight', label: 'Emotional', labelZh: '走心' },
+  { key: 'balanced-verdict', label: 'Balanced', labelZh: '理性' },
+];
 
 const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) => {
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [format, setFormat] = useState<CardFormat>('story');
+  const [style, setStyle] = useState<ShareCardStyle>('dramatic-reveal');
   const [rendering, setRendering] = useState(false);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isZh = lang === 'zh';
 
   const [compNormA, compNormB] = normalizePercents(caseData?.side_a_percentage || 0, caseData?.side_b_percentage || 0);
-  const sideAWins = compNormA >= compNormB;
   const isTie = compNormA === compNormB;
+  const sideAWins = compNormA >= compNormB;
   const winnerName = isTie ? null : (sideAWins ? caseData?.side_a_name : caseData?.side_b_name);
-  const confidence = Math.max(compNormA, compNormB);
+
+  const judge = getJudgeAvatar(caseData?.judge_id || 'default');
+
+  const shareUrl = `${window.location.origin}/share/${caseData?.share_token}`;
 
   const generateCard = useCallback(async () => {
     setRendering(true);
     try {
-      // Wait for fonts
-      if (document.fonts?.ready) await document.fonts.ready;
-
-      const canvas = drawCardToCanvas(format, caseData, t('share.confidence'));
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (blob) {
-        setImageBlob(blob);
-        setImageUrl((prev) => {
-          if (prev) URL.revokeObjectURL(prev);
-          return URL.createObjectURL(blob);
-        });
-      } else {
-        throw new Error('toBlob failed');
-      }
+      const data: ShareCardData = {
+        topic: caseData?.topic,
+        sideAName: caseData?.side_a_name || 'A',
+        sideBName: caseData?.side_b_name || 'B',
+        sideAPercent: caseData?.side_a_percentage || 0,
+        sideBPercent: caseData?.side_b_percentage || 0,
+        explanation: caseData?.explanation,
+        advice: caseData?.advice,
+        storyRecap: caseData?.story_recap,
+        judgeName: judge.name,
+        judgeAvatarSrc: judge.src,
+      };
+      const blob = await generateShareCard(style, data, format);
+      setImageBlob(blob);
+      setImageUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
     } catch (err) {
       console.error('Card generation error:', err);
       toast({ title: t('share.image_failed'), variant: 'destructive' });
     } finally {
       setRendering(false);
     }
-  }, [format, caseData, t, toast]);
+  }, [format, style, caseData, judge, t, toast]);
 
   useEffect(() => {
     if (open) {
@@ -266,58 +77,45 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
       const timer = setTimeout(generateCard, 100);
       return () => clearTimeout(timer);
     }
-  }, [open, format, generateCard]);
+  }, [open, format, style, generateCard]);
 
   const handleSaveImage = async () => {
     if (!imageBlob) return;
-    try {
-      const url = URL.createObjectURL(imageBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `verdikt-${format}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      toast({ title: t('share.image_saved') });
-    } catch {
-      toast({ title: t('share.image_failed'), variant: 'destructive' });
-    }
+    const url = URL.createObjectURL(imageBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `verdikt-${style}-${format}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast({ title: t('share.image_saved') });
   };
 
   const handleShareImage = async () => {
     if (!imageBlob) return;
-    const shareUrl = window.location.href;
-
     try {
-      const file = new File([imageBlob], `verdikt-${format}.png`, { type: 'image/png' });
-
+      const file = new File([imageBlob], `verdikt-${style}.png`, { type: 'image/png' });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: isTie ? t('share.tie_hook') || 'We tied.' : `${winnerName} ${t('result.wins') || 'wins'}.`,
+          title: isTie ? (t('share.tie_hook') || 'We tied.') : `${winnerName} ${t('result.wins') || 'wins'}.`,
+          url: shareUrl,
           files: [file],
         });
         return;
       }
-
       if (navigator.share) {
-        await navigator.share({
-          title: 'Verdikt',
-          url: shareUrl,
-        });
+        await navigator.share({ title: 'Verdikt', url: shareUrl });
         return;
       }
-
       handleSaveImage();
-    } catch {
-      /* user cancelled */
-    }
+    } catch { /* cancelled */ }
   };
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
+    navigator.clipboard.writeText(shareUrl);
     setCopied(true);
-    toast({ title: '🔗 ' + t('share.copied') });
+    toast({ title: t('share.copied') });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -348,7 +146,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-3">
               <h3 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 18, color: '#1A1A1A' }}>
                 {t('share.verdict_title')}
               </h3>
@@ -357,23 +155,41 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               </button>
             </div>
 
+            {/* Style selector */}
+            <div className="flex gap-1.5 mb-3">
+              {STYLES.map((s) => (
+                <button
+                  key={s.key}
+                  onClick={() => setStyle(s.key)}
+                  className="flex-1 py-2 rounded-xl text-xs font-bold transition-all"
+                  style={{
+                    background: style === s.key ? 'linear-gradient(135deg, #FF416C, #FF6B35)' : '#F5F5F5',
+                    color: style === s.key ? 'white' : '#999',
+                    fontFamily: 'Nunito, sans-serif',
+                  }}
+                >
+                  {isZh ? s.labelZh : s.label}
+                </button>
+              ))}
+            </div>
+
             {/* Format toggle */}
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-1.5 mb-4">
               {([
-                { key: 'story' as CardFormat, label: t('share.story_format'), icon: '📱' },
-                { key: 'square' as CardFormat, label: t('share.square_format'), icon: '⬜' },
+                { key: 'story' as CardFormat, label: isZh ? '长图' : 'Story' },
+                { key: 'square' as CardFormat, label: isZh ? '方图' : 'Square' },
               ]).map((f) => (
                 <button
                   key={f.key}
                   onClick={() => setFormat(f.key)}
-                  className="flex-1 py-2.5 rounded-xl text-sm font-bold transition-all"
+                  className="flex-1 py-2 rounded-xl text-xs font-bold transition-all"
                   style={{
-                    background: format === f.key ? 'linear-gradient(135deg, #FF416C, #FF6B35)' : '#F5F5F5',
+                    background: format === f.key ? '#2C1810' : '#F5F5F5',
                     color: format === f.key ? 'white' : '#999',
                     fontFamily: 'Nunito, sans-serif',
                   }}
                 >
-                  {f.icon} {f.label}
+                  {f.label}
                 </button>
               ))}
             </div>
@@ -384,7 +200,6 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                 <div className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: '#FF416C', borderTopColor: 'transparent' }} />
               </div>
             )}
-
             {imageUrl && (
               <img
                 src={imageUrl}
@@ -394,32 +209,23 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
               />
             )}
 
-            {/* Action buttons */}
+            {/* Actions */}
             <div className="space-y-3">
               <button
                 onClick={handleShareImage}
                 disabled={!imageBlob}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm text-white disabled:opacity-50"
-                style={{
-                  background: 'linear-gradient(135deg, #FF416C, #FF6B35)',
-                  fontFamily: 'Nunito, sans-serif',
-                }}
+                style={{ background: 'linear-gradient(135deg, #FF416C, #FF6B35)', fontFamily: 'Nunito' }}
               >
                 <Share2 className="w-4 h-4" />
                 {t('share.share_btn')}
               </button>
-
               <div className="flex gap-3">
                 <button
                   onClick={handleSaveImage}
                   disabled={!imageBlob}
                   className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm disabled:opacity-50"
-                  style={{
-                    background: '#FFFFFF',
-                    border: '2px solid #E5E5E5',
-                    color: '#1A1A1A',
-                    fontFamily: 'Nunito, sans-serif',
-                  }}
+                  style={{ background: '#FFF', border: '2px solid #E5E5E5', color: '#1A1A1A', fontFamily: 'Nunito' }}
                 >
                   <Download className="w-4 h-4" />
                   {t('share.save_btn')}
@@ -427,12 +233,7 @@ const VerdictShareCard = ({ open, onClose, caseData }: VerdictShareCardProps) =>
                 <button
                   onClick={handleCopyLink}
                   className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm"
-                  style={{
-                    background: '#FFFFFF',
-                    border: '2px solid #E5E5E5',
-                    color: '#1A1A1A',
-                    fontFamily: 'Nunito, sans-serif',
-                  }}
+                  style={{ background: '#FFF', border: '2px solid #E5E5E5', color: '#1A1A1A', fontFamily: 'Nunito' }}
                 >
                   {copied ? <Check className="w-4 h-4" style={{ color: '#07C160' }} /> : <Copy className="w-4 h-4" />}
                   {copied ? t('share.copied') : t('share.copy_link')}
