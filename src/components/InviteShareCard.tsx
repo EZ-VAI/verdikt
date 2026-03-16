@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import QRCode from 'qrcode';
 import { getJudgeAvatar, getSavedJudgeId } from '@/lib/judgeAvatars';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 type CardFormat = 'story' | 'square';
 type InviteStyle = 'playful' | 'urgent' | 'minimal';
