@@ -211,7 +211,7 @@ function drawJudgeBadge(ctx: CanvasRenderingContext2D, x: number, y: number, the
   ctx.fillText('⚖', x + radius, y + radius + 2);
 }
 
-function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCardCopy): HTMLCanvasElement {
+async function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCardCopy, shareLink: string): Promise<HTMLCanvasElement> {
   const W = 720;
   const H = format === 'story' ? 1280 : 720;
   const isStory = H > W;
@@ -225,9 +225,24 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   const theme = STYLE_THEMES[style];
   const pad = isStory ? 56 : 48;
   const panelW = W - pad * 2;
-  const panelH = isStory ? 804 : 484;
+  const panelH = isStory ? 844 : 520;
   const panelX = pad;
-  const panelY = isStory ? 168 : 118;
+  const panelY = isStory ? 150 : 100;
+  const qrDataUrl = await QRCode.toDataURL(shareLink, {
+    errorCorrectionLevel: 'M',
+    margin: 1,
+    width: isStory ? 180 : 140,
+    color: {
+      dark: '#111111',
+      light: '#0000',
+    },
+  });
+  const qrImage = new Image();
+  qrImage.src = qrDataUrl;
+  await new Promise<void>((resolve, reject) => {
+    qrImage.onload = () => resolve();
+    qrImage.onerror = () => reject(new Error('QR load failed'));
+  });
 
   drawBackdrop(ctx, W, H, theme);
 
@@ -273,28 +288,46 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   ctx.textBaseline = 'middle';
   ctx.fillText(copy.signature, panelX + (isStory ? 68 : 56), y + (isStory ? 44 : 36));
 
-  const ctaH = isStory ? 118 : 92;
-  const ctaW = panelW - (isStory ? 88 : 72);
-  const ctaX = panelX + (isStory ? 44 : 36);
-  const ctaY = panelY + panelH - (isStory ? 182 : 136);
+  const accessY = panelY + panelH - (isStory ? 260 : 184);
+  const accessH = isStory ? 198 : 146;
+  const accessX = panelX + (isStory ? 44 : 36);
+  const accessW = panelW - (isStory ? 88 : 72);
+  const qrSize = isStory ? 132 : 102;
 
-  roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 26);
+  roundRect(ctx, accessX, accessY, accessW, accessH, 28);
   ctx.fillStyle = theme.badgeFill;
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = theme.badgeStroke;
   ctx.stroke();
 
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  const qrBoxX = accessX + (isStory ? 24 : 18);
+  const qrBoxY = accessY + (isStory ? 24 : 20);
+  roundRect(ctx, qrBoxX, qrBoxY, qrSize, qrSize, 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.96)';
+  ctx.fill();
+  ctx.drawImage(qrImage, qrBoxX + 10, qrBoxY + 10, qrSize - 20, qrSize - 20);
+
+  const textX = qrBoxX + qrSize + (isStory ? 24 : 18);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
   ctx.fillStyle = theme.headline;
   ctx.font = `800 ${isStory ? 21 : 17}px Nunito, system-ui`;
-  ctx.fillText(copy.cta, ctaX + ctaW / 2, ctaY + (isStory ? 36 : 28));
+  wrapText(ctx, copy.cta, textX, accessY + (isStory ? 28 : 24), accessW - (textX - accessX) - 24, isStory ? 28 : 22, 2);
 
   ctx.fillStyle = theme.supporting;
   ctx.font = `700 ${isStory ? 18 : 14}px Nunito, system-ui`;
-  ctx.fillText(copy.linkHint, ctaX + ctaW / 2, ctaY + (isStory ? 76 : 58));
+  wrapText(ctx, copy.linkHint, textX, accessY + (isStory ? 78 : 62), accessW - (textX - accessX) - 24, isStory ? 24 : 20, 2);
 
+  const shortLink = shareLink
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '');
+  ctx.fillStyle = theme.headline;
+  ctx.font = `800 ${isStory ? 20 : 15}px Nunito, system-ui`;
+  wrapText(ctx, shortLink, accessX + 24, accessY + accessH - (isStory ? 48 : 34), accessW - 48, isStory ? 24 : 18, 1);
+
+  ctx.textAlign = 'center';
   ctx.fillStyle = theme.brand;
   ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
   ctx.fillText('Shared via Verdikt', W / 2, H - (isStory ? 44 : 32));
