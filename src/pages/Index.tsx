@@ -169,6 +169,7 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO />
+      <JudgeVideoPreloader />
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
       </AnimatePresence>
