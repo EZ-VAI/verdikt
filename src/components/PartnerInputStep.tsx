@@ -160,6 +160,18 @@ const PartnerInputStep = ({
             {t('partner.send_link')}
           </button>
 
+          {/* Share as styled card */}
+          <button
+            onClick={() => setInviteCardOpen(true)}
+            className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
+          >
+            <span className="text-lg shrink-0">🎨</span>
+            <div>
+              <p className="text-sm font-bold">{t('partner.share_card') || 'Share as a Card'}</p>
+              <p className="text-xs text-muted-foreground">{t('partner.share_card_desc') || 'Pick a style & send a visual invite'}</p>
+            </div>
+          </button>
+
           {/* Privacy reassurance */}
           <p className="text-xs text-center font-body text-muted-foreground px-4">
             🔒 {t('briefing.privacy_note')}

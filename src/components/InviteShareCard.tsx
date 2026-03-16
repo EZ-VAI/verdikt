@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Share2, Copy, Check } from 'lucide-react';
+import { Download, Share2, Copy, Check, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 interface InviteShareCardProps {
   open: boolean;
@@ -13,77 +13,13 @@ interface InviteShareCardProps {
 }
 
 type CardFormat = 'story' | 'square';
+type InviteStyle = 'playful' | 'urgent' | 'minimal';
 
-type Hsl = { h: number; s: number; l: number };
-
-
-function parseHsl(raw: string): Hsl | null {
-  const cleaned = raw
-    .replace(/hsl\(|\)/g, '')
-    .replace(/,/g, ' ')
-    .trim();
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length < 3) return null;
-  const h = Number.parseFloat(parts[0]);
-  const s = Number.parseFloat(parts[1].replace('%', ''));
-  const l = Number.parseFloat(parts[2].replace('%', ''));
-  if ([h, s, l].some((n) => Number.isNaN(n))) return null;
-  return { h, s, l };
-}
-
-function readCssHslVar(varName: string, fallback: string): Hsl {
-  try {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-    const parsed = raw ? parseHsl(raw) : null;
-    return parsed ?? parseHsl(fallback) ?? { h: 20, s: 90, l: 55 };
-  } catch {
-    return parseHsl(fallback) ?? { h: 20, s: 90, l: 55 };
-  }
-}
-
-function hslToRgb({ h, s, l }: Hsl): { r: number; g: number; b: number } {
-  // h: 0..360, s/l: 0..100
-  const hh = ((h % 360) + 360) % 360;
-  const ss = Math.max(0, Math.min(100, s)) / 100;
-  const ll = Math.max(0, Math.min(100, l)) / 100;
-
-  const c = (1 - Math.abs(2 * ll - 1)) * ss;
-  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
-  const m = ll - c / 2;
-
-  let r1 = 0,
-    g1 = 0,
-    b1 = 0;
-  if (hh < 60) {
-    r1 = c;
-    g1 = x;
-  } else if (hh < 120) {
-    r1 = x;
-    g1 = c;
-  } else if (hh < 180) {
-    g1 = c;
-    b1 = x;
-  } else if (hh < 240) {
-    g1 = x;
-    b1 = c;
-  } else if (hh < 300) {
-    r1 = x;
-    b1 = c;
-  } else {
-    r1 = c;
-    b1 = x;
-  }
-
-  const r = Math.round((r1 + m) * 255);
-  const g = Math.round((g1 + m) * 255);
-  const b = Math.round((b1 + m) * 255);
-  return { r, g, b };
-}
-
-function rgb(r: number, g: number, b: number, a?: number) {
-  if (typeof a === 'number') return `rgba(${r}, ${g}, ${b}, ${a})`;
-  return `rgb(${r}, ${g}, ${b})`;
-}
+const STYLES: { key: InviteStyle; label: string; labelZh: string }[] = [
+  { key: 'playful', label: 'Playful', labelZh: '可爱' },
+  { key: 'urgent', label: 'Dramatic', labelZh: '紧急' },
+  { key: 'minimal', label: 'Clean', labelZh: '简洁' },
+];
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
@@ -99,129 +35,235 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lineH: number, maxLines?: number) {
+function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lineH: number, maxLines?: number): number {
   const words = text.split(/\s+/).filter(Boolean);
   let line = '';
   let cy = y;
   let lines = 0;
-
   for (const word of words) {
     const test = line ? `${line} ${word}` : word;
     if (ctx.measureText(test).width > maxW && line) {
       ctx.fillText(line, x, cy);
       lines += 1;
-      if (maxLines && lines >= maxLines) return;
+      if (maxLines && lines >= maxLines) return cy + lineH;
       line = word;
       cy += lineH;
     } else {
       line = test;
     }
   }
-
   if (line) {
     ctx.fillText(line, x, cy);
+    cy += lineH;
   }
+  return cy;
 }
 
-function drawInviteCardToCanvas(format: CardFormat, opts: { title: string; shareText: string; shareLink: string }): HTMLCanvasElement {
-  const isStory = format === 'story';
-  const W = 720;
-  const H = isStory ? 1280 : 720;
+// ── Style: Playful ──
+function drawPlayful(ctx: CanvasRenderingContext2D, W: number, H: number, opts: { title: string; shareText: string; shareLink: string }) {
+  // Warm gradient bg
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#FFF5EB');
+  bg.addColorStop(0.5, '#FFE8D6');
+  bg.addColorStop(1, '#FFDDC1');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
 
+  // Scatter decorative dots
+  const dots = [
+    { x: W * 0.15, y: H * 0.08, r: 12, c: '#FF416C40' },
+    { x: W * 0.85, y: H * 0.12, r: 18, c: '#FF6B3540' },
+    { x: W * 0.1, y: H * 0.85, r: 14, c: '#FF416C30' },
+    { x: W * 0.9, y: H * 0.75, r: 10, c: '#FF6B3530' },
+  ];
+  dots.forEach(d => {
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = d.c;
+    ctx.fill();
+  });
+
+  const pad = 56;
+  const isStory = H > W;
+  let y = isStory ? H * 0.18 : H * 0.15;
+
+  // Emoji
+  ctx.font = `${isStory ? 64 : 48}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('⚖️', W / 2, y);
+  y += isStory ? 90 : 70;
+
+  // Headline
+  ctx.font = `900 ${isStory ? 52 : 40}px Nunito, system-ui`;
+  ctx.fillStyle = '#2C1810';
+  ctx.textAlign = 'center';
+  y = wrapText(ctx, "I need your side of the story.", W / 2, y, W - pad * 2, isStory ? 60 : 48, 3);
+  y += isStory ? 30 : 20;
+
+  // Share text card
+  const cardW = W - pad * 2;
+  const cardH = isStory ? 200 : 150;
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  roundRect(ctx, pad, y, cardW, cardH, 24);
+  ctx.fill();
+
+  ctx.font = `600 ${isStory ? 20 : 17}px Nunito, system-ui`;
+  ctx.fillStyle = '#555';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  wrapText(ctx, opts.shareText, pad + 24, y + 28, cardW - 48, isStory ? 30 : 26, isStory ? 5 : 4);
+  y += cardH + (isStory ? 40 : 30);
+
+  // CTA
+  const ctaH = isStory ? 68 : 56;
+  const cta = ctx.createLinearGradient(pad, y, W - pad, y);
+  cta.addColorStop(0, '#FF416C');
+  cta.addColorStop(1, '#FF6B35');
+  ctx.fillStyle = cta;
+  roundRect(ctx, pad, y, W - pad * 2, ctaH, ctaH / 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = `800 ${isStory ? 22 : 18}px Nunito, system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Tap to tell your side →', W / 2, y + ctaH / 2);
+
+  // Branding
+  ctx.fillStyle = '#CCBBAA';
+  ctx.font = `700 ${isStory ? 16 : 14}px Nunito, system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('verdikt.app', W / 2, H - 32);
+}
+
+// ── Style: Urgent / Dramatic ──
+function drawUrgent(ctx: CanvasRenderingContext2D, W: number, H: number, opts: { title: string; shareText: string; shareLink: string }) {
+  // Dark dramatic bg
+  const bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
+  bg.addColorStop(0, '#1A0A0A');
+  bg.addColorStop(0.5, '#2A0F0F');
+  bg.addColorStop(1, '#1A0A0A');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Red accent line at top
+  const accent = ctx.createLinearGradient(0, 0, W, 0);
+  accent.addColorStop(0, '#FF416C00');
+  accent.addColorStop(0.5, '#FF416C');
+  accent.addColorStop(1, '#FF416C00');
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, W, 3);
+
+  const pad = 56;
+  const isStory = H > W;
+  let y = isStory ? H * 0.22 : H * 0.18;
+
+  // Badge
+  ctx.fillStyle = 'rgba(255,65,108,0.15)';
+  const badgeW = 220;
+  roundRect(ctx, (W - badgeW) / 2, y, badgeW, 40, 20);
+  ctx.fill();
+  ctx.fillStyle = '#FF416C';
+  ctx.font = `800 14px Nunito, system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('YOU\'VE BEEN SUMMONED', W / 2, y + 20);
+  y += 70;
+
+  // Headline
+  ctx.font = `900 ${isStory ? 54 : 42}px Nunito, system-ui`;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  y = wrapText(ctx, "Your side is needed.", W / 2, y, W - pad * 2, isStory ? 62 : 50, 2);
+  y += isStory ? 24 : 16;
+
+  // Subtext
+  ctx.font = `600 ${isStory ? 20 : 17}px Nunito, system-ui`;
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  y = wrapText(ctx, opts.shareText, W / 2, y, W - pad * 2, isStory ? 30 : 26, 4);
+  y += isStory ? 50 : 36;
+
+  // CTA
+  const ctaH = isStory ? 68 : 56;
+  const cta = ctx.createLinearGradient(pad, y, W - pad, y);
+  cta.addColorStop(0, '#FF416C');
+  cta.addColorStop(1, '#FF6B35');
+  ctx.fillStyle = cta;
+  roundRect(ctx, pad, y, W - pad * 2, ctaH, ctaH / 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = `800 ${isStory ? 22 : 18}px Nunito, system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Tell Your Side →', W / 2, y + ctaH / 2);
+
+  // Branding
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.font = `700 ${isStory ? 16 : 14}px Nunito, system-ui`;
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('verdikt.app', W / 2, H - 32);
+}
+
+// ── Style: Minimal / Clean ──
+function drawMinimal(ctx: CanvasRenderingContext2D, W: number, H: number, opts: { title: string; shareText: string; shareLink: string }) {
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = 56;
+  const isStory = H > W;
+  let y = isStory ? H * 0.25 : H * 0.2;
+
+  // Thin accent line
+  ctx.fillStyle = '#FF416C';
+  ctx.fillRect(pad, y, 40, 4);
+  y += 30;
+
+  // Headline
+  ctx.font = `900 ${isStory ? 48 : 38}px Nunito, system-ui`;
+  ctx.fillStyle = '#1A1A1A';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  y = wrapText(ctx, "Tell me your side.", pad, y, W - pad * 2, isStory ? 56 : 46, 2);
+  y += isStory ? 20 : 14;
+
+  // Share text
+  ctx.font = `500 ${isStory ? 20 : 17}px Nunito, system-ui`;
+  ctx.fillStyle = '#888';
+  y = wrapText(ctx, opts.shareText, pad, y, W - pad * 2, isStory ? 30 : 26, 4);
+  y += isStory ? 40 : 28;
+
+  // Link pill
+  const linkH = 52;
+  ctx.fillStyle = '#F5F5F5';
+  roundRect(ctx, pad, y, W - pad * 2, linkH, linkH / 2);
+  ctx.fill();
+  ctx.font = `600 ${isStory ? 16 : 14}px Nunito, system-ui`;
+  ctx.fillStyle = '#999';
+  ctx.textBaseline = 'middle';
+  const linkText = opts.shareLink.length > 40 ? opts.shareLink.slice(0, 40) + '…' : opts.shareLink;
+  ctx.fillText(linkText, pad + 20, y + linkH / 2);
+
+  // Branding
+  ctx.fillStyle = '#DDD';
+  ctx.font = `700 ${isStory ? 16 : 14}px Nunito, system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('verdikt.app', W / 2, H - 32);
+}
+
+function drawInviteCard(style: InviteStyle, format: CardFormat, opts: { title: string; shareText: string; shareLink: string }): HTMLCanvasElement {
+  const W = 720;
+  const H = format === 'story' ? 1280 : 720;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
 
-  const primary = readCssHslVar('--primary', '20 90% 55%');
-  const secondary = readCssHslVar('--secondary', '30 40% 94%');
-  const background = readCssHslVar('--background', '35 100% 98%');
-  const muted = readCssHslVar('--muted', '30 25% 93%');
-
-  const p = hslToRgb(primary);
-  const s = hslToRgb(secondary);
-  const b = hslToRgb(background);
-  const m = hslToRgb(muted);
-
-  // Background gradient
-  const bg = ctx.createLinearGradient(0, 0, W * 0.4, H);
-  bg.addColorStop(0, rgb(b.r, b.g, b.b));
-  bg.addColorStop(0.55, rgb(s.r, s.g, s.b));
-  bg.addColorStop(1, rgb(m.r, m.g, m.b));
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  const pad = isStory ? 56 : 44;
-  let y = pad;
-
-  // Top badge
-  const badgeH = 52;
-  ctx.fillStyle = rgb(255, 255, 255, 0.7);
-  roundRect(ctx, pad, y, W - pad * 2, badgeH, 18);
-  ctx.fill();
-
-  ctx.font = `900 ${isStory ? 26 : 22}px Nunito, ui-sans-serif, system-ui`;
-  ctx.fillStyle = rgb(p.r, p.g, p.b);
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(opts.title, pad + 18, y + badgeH / 2 + 1);
-
-  y += badgeH + (isStory ? 48 : 34);
-
-  // Hero headline
-  ctx.font = `900 ${isStory ? 56 : 44}px Nunito, ui-sans-serif, system-ui`;
-  ctx.fillStyle = rgb(p.r, p.g, p.b);
-  ctx.textBaseline = 'top';
-  wrapText(ctx, 'Tell me your side.', pad, y, W - pad * 2, isStory ? 62 : 52, 2);
-  y += isStory ? 140 : 110;
-
-  // Share text card
-  const cardW = W - pad * 2;
-  const cardH = isStory ? 320 : 240;
-  ctx.fillStyle = rgb(255, 255, 255, 0.72);
-  roundRect(ctx, pad, y, cardW, cardH, 26);
-  ctx.fill();
-
-  // Left accent
-  ctx.fillStyle = rgb(p.r, p.g, p.b);
-  roundRect(ctx, pad, y, 6, cardH, 3);
-  ctx.fill();
-
-  ctx.fillStyle = rgb(20, 20, 20, 0.82);
-  ctx.font = `600 ${isStory ? 20 : 18}px Nunito, ui-sans-serif, system-ui`;
-  ctx.textAlign = 'left';
-  wrapText(ctx, opts.shareText, pad + 26, y + 38, cardW - 52, isStory ? 30 : 28, isStory ? 7 : 6);
-
-  y += cardH + (isStory ? 54 : 44);
-
-  // Link bar
-  const linkBarH = 64;
-  ctx.fillStyle = rgb(255, 255, 255, 0.75);
-  roundRect(ctx, pad, y, cardW, linkBarH, linkBarH / 2);
-  ctx.fill();
-
-  ctx.font = `700 ${isStory ? 18 : 16}px Nunito, ui-sans-serif, system-ui`;
-  ctx.fillStyle = rgb(20, 20, 20, 0.7);
-  ctx.textBaseline = 'middle';
-  const linkText = opts.shareLink.length > 44 ? `${opts.shareLink.slice(0, 44)}…` : opts.shareLink;
-  ctx.fillText(linkText, pad + 22, y + linkBarH / 2 + 1);
-
-  // Bottom CTA
-  const ctaH = isStory ? 70 : 58;
-  const ctaY = H - pad - ctaH;
-  const cta = ctx.createLinearGradient(pad, ctaY, W - pad, ctaY);
-  cta.addColorStop(0, rgb(p.r, p.g, p.b));
-  // A slightly shifted hue for depth
-  const p2 = hslToRgb({ h: primary.h + 18, s: primary.s, l: Math.max(30, primary.l - 6) });
-  cta.addColorStop(1, rgb(p2.r, p2.g, p2.b));
-  ctx.fillStyle = cta;
-  roundRect(ctx, pad, ctaY, W - pad * 2, ctaH, ctaH / 2);
-  ctx.fill();
-
-  ctx.fillStyle = rgb(255, 255, 255);
-  ctx.font = `900 ${isStory ? 24 : 20}px Nunito, ui-sans-serif, system-ui`;
-  ctx.textAlign = 'center';
-  ctx.fillText('Open link to write your side →', W / 2, ctaY + ctaH / 2 + (isStory ? 9 : 7));
+  if (style === 'playful') drawPlayful(ctx, W, H, opts);
+  else if (style === 'urgent') drawUrgent(ctx, W, H, opts);
+  else drawMinimal(ctx, W, H, opts);
 
   return canvas;
 }
@@ -231,9 +273,11 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [format, setFormat] = useState<CardFormat>('story');
+  const [style, setStyle] = useState<InviteStyle>('playful');
   const [rendering, setRendering] = useState(false);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isZh = lang === 'zh';
 
   const resolvedTitle = useMemo(() => title || t('share.title') || 'Verdikt', [title, t]);
   const resolvedShareText = useMemo(
@@ -245,14 +289,13 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     setRendering(true);
     try {
       if (document.fonts?.ready) await document.fonts.ready;
-      const canvas = drawInviteCardToCanvas(format, {
+      const canvas = drawInviteCard(style, format, {
         title: resolvedTitle,
         shareText: resolvedShareText,
         shareLink,
       });
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('toBlob failed');
-
       setImageBlob(blob);
       setImageUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
@@ -264,7 +307,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     } finally {
       setRendering(false);
     }
-  }, [format, resolvedTitle, resolvedShareText, shareLink, t, toast]);
+  }, [format, style, resolvedTitle, resolvedShareText, shareLink, t, toast]);
 
   useEffect(() => {
     if (!open) return;
@@ -272,7 +315,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     setImageUrl(null);
     const timer = setTimeout(generateCard, 100);
     return () => clearTimeout(timer);
-  }, [open, format, generateCard]);
+  }, [open, format, style, generateCard]);
 
   const handleClose = () => {
     if (imageUrl) URL.revokeObjectURL(imageUrl);
@@ -283,45 +326,31 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
 
   const handleSaveImage = async () => {
     if (!imageBlob) return;
-    try {
-      const url = URL.createObjectURL(imageBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `verdikt-invite-${format}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      toast({ title: t('share.image_saved') || 'Image saved' });
-    } catch {
-      toast({ title: t('share.image_failed') || 'Could not save image', variant: 'destructive' });
-    }
+    const url = URL.createObjectURL(imageBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `verdikt-invite-${style}-${format}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast({ title: t('share.image_saved') || 'Image saved' });
   };
 
   const handleShareImage = async () => {
     if (!imageBlob) return;
     try {
-      const file = new File([imageBlob], `verdikt-invite-${format}.png`, { type: 'image/png' });
-
+      const file = new File([imageBlob], `verdikt-invite-${style}.png`, { type: 'image/png' });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          title: resolvedTitle,
-          text: resolvedShareText,
-          url: shareLink,
-          files: [file],
-        });
+        await navigator.share({ title: resolvedTitle, text: resolvedShareText, url: shareLink, files: [file] });
         return;
       }
-
       if (navigator.share) {
         await navigator.share({ title: resolvedTitle, text: resolvedShareText, url: shareLink });
         return;
       }
-
       await handleSaveImage();
-    } catch {
-      /* user cancelled */
-    }
+    } catch { /* cancelled */ }
   };
 
   const handleCopyLink = async () => {
@@ -332,88 +361,119 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(v) => {
-        if (!v) handleClose();
-      }}
-    >
-      <DialogContent className="max-w-sm rounded-3xl p-5">
-        <DialogHeader>
-          <DialogTitle className="font-display text-base">{t('share.more_ways') || 'More ways to share'}</DialogTitle>
-          <DialogDescription className="font-body text-xs">
-            {t('share.more_desc') || 'Generate a shareable card (image) and send it anywhere.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="flex gap-2">
-          {([
-            { key: 'story' as const, label: t('share.story_format') || 'Story' },
-            { key: 'square' as const, label: t('share.square_format') || 'Square' },
-          ] as const).map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFormat(f.key)}
-              className={
-                'flex-1 py-2.5 rounded-xl text-sm font-bold transition-colors border-2 ' +
-                (format === f.key
-                  ? 'bg-accent border-primary text-foreground'
-                  : 'bg-secondary border-border text-muted-foreground hover:bg-accent')
-              }
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4">
-          {rendering && !imageUrl && (
-            <div className="flex items-center justify-center py-10">
-              <div className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            </div>
-          )}
-
-          {imageUrl && (
-            <img
-              src={imageUrl}
-              alt="Invite share card"
-              className="w-full rounded-2xl border border-border"
-              loading="lazy"
-            />
-          )}
-        </div>
-
-        <div className="mt-4 space-y-3">
-          <button
-            onClick={handleShareImage}
-            disabled={!imageBlob}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl text-primary-foreground font-bold text-sm disabled:opacity-50 btn-3d"
-            style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))' }}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[90] flex items-center justify-center px-4"
+          style={{ background: 'rgba(0,0,0,0.5)' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={handleClose}
+        >
+          <motion.div
+            className="w-full max-w-sm bg-background"
+            style={{ borderRadius: '24px', padding: '20px', maxHeight: '90vh', overflow: 'auto' }}
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            onClick={(e) => e.stopPropagation()}
           >
-            <Share2 className="w-4 h-4" />
-            {t('share.share_btn') || 'Share'}
-          </button>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-display text-lg font-extrabold text-foreground">
+                {t('partner.share_card') || 'Share as a Card'}
+              </h3>
+              <button onClick={handleClose} className="p-1">
+                <X className="w-5 h-5 text-muted-foreground" />
+              </button>
+            </div>
 
-          <div className="flex gap-3">
-            <button
-              onClick={handleSaveImage}
-              disabled={!imageBlob}
-              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm bg-secondary border-2 border-border hover:bg-accent transition-colors disabled:opacity-50"
-            >
-              <Download className="w-4 h-4" />
-              {t('share.save_btn') || 'Save'}
-            </button>
-            <button
-              onClick={handleCopyLink}
-              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm bg-secondary border-2 border-border hover:bg-accent transition-colors"
-            >
-              {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
-              {copied ? t('share.copied') || 'Copied' : t('share.copy_link') || 'Copy link'}
-            </button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+            {/* Style selector */}
+            <div className="flex gap-1.5 mb-3">
+              {STYLES.map((s) => (
+                <button
+                  key={s.key}
+                  onClick={() => setStyle(s.key)}
+                  className="flex-1 py-2 rounded-xl text-xs font-bold transition-all"
+                  style={{
+                    background: style === s.key ? 'linear-gradient(135deg, #FF416C, #FF6B35)' : undefined,
+                    color: style === s.key ? 'white' : '#999',
+                    fontFamily: 'Nunito, sans-serif',
+                  }}
+                  {...(style !== s.key ? { className: 'flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-muted' } : {})}
+                >
+                  {isZh ? s.labelZh : s.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Format toggle */}
+            <div className="flex gap-1.5 mb-4">
+              {([
+                { key: 'story' as CardFormat, label: isZh ? '长图' : 'Story' },
+                { key: 'square' as CardFormat, label: isZh ? '方图' : 'Square' },
+              ]).map((f) => (
+                <button
+                  key={f.key}
+                  onClick={() => setFormat(f.key)}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                    format === f.key ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Preview */}
+            {rendering && !imageUrl && (
+              <div className="flex items-center justify-center py-12">
+                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              </div>
+            )}
+            {imageUrl && (
+              <img
+                src={imageUrl}
+                alt="Invite card"
+                className="w-full rounded-2xl mb-4 border border-border"
+                style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
+              />
+            )}
+
+            {/* Actions */}
+            <div className="space-y-3">
+              <button
+                onClick={handleShareImage}
+                disabled={!imageBlob}
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm text-primary-foreground disabled:opacity-50 btn-3d"
+                style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))' }}
+              >
+                <Share2 className="w-4 h-4" />
+                {t('share.share_btn') || 'Share'}
+              </button>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleSaveImage}
+                  disabled={!imageBlob}
+                  className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm bg-secondary border-2 border-border disabled:opacity-50"
+                >
+                  <Download className="w-4 h-4" />
+                  {t('share.save_btn') || 'Save'}
+                </button>
+                <button
+                  onClick={handleCopyLink}
+                  className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-bold text-sm bg-secondary border-2 border-border"
+                >
+                  {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+                  {copied ? t('share.copied') || 'Copied' : t('share.copy_link') || 'Copy link'}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
