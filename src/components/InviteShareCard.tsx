@@ -212,7 +212,13 @@ function drawJudgeBadge(ctx: CanvasRenderingContext2D, x: number, y: number, the
   ctx.fillText('⚖', x + radius, y + radius + 2);
 }
 
-async function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCardCopy, shareLink: string): Promise<HTMLCanvasElement> {
+async function drawInviteCard(
+  style: InviteStyle,
+  format: CardFormat,
+  copy: InviteCardCopy,
+  shareLink: string,
+  shareSummary?: string,
+): Promise<HTMLCanvasElement> {
   const W = 720;
   const H = format === 'story' ? 1280 : 720;
   const isStory = H > W;
@@ -270,13 +276,37 @@ async function drawInviteCard(style: InviteStyle, format: CardFormat, copy: Invi
   ctx.font = `900 ${isStory ? 54 : 38}px Nunito, system-ui`;
   y = wrapText(ctx, copy.headline, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 62 : 44, 3);
 
-  y += isStory ? 14 : 10;
-
+  y += isStory ? 16 : 12;
   ctx.fillStyle = theme.supporting;
-  ctx.font = `600 ${isStory ? 24 : 18}px Nunito, system-ui`;
-  y = wrapText(ctx, copy.supporting, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 36 : 28, 4);
+  ctx.font = `600 ${isStory ? 22 : 17}px Nunito, system-ui`;
+  y = wrapText(ctx, copy.supporting, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 34 : 26, 3);
 
-  y += isStory ? 22 : 16;
+  if (shareSummary?.trim()) {
+    y += isStory ? 28 : 20;
+    const summaryX = panelX + (isStory ? 44 : 36);
+    const summaryW = panelW - (isStory ? 88 : 72);
+    const summaryH = isStory ? 148 : 116;
+
+    roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
+    ctx.fillStyle = theme.badgeFill;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = theme.badgeStroke;
+    ctx.stroke();
+
+    ctx.fillStyle = theme.badgeText;
+    ctx.font = `800 ${isStory ? 16 : 13}px Nunito, system-ui`;
+    ctx.textBaseline = 'top';
+    ctx.fillText(isZhText(copy.cta) ? 'ARGUMENT AT A GLANCE' : 'ARGUMENT AT A GLANCE', summaryX + 24, y + 22);
+
+    ctx.fillStyle = theme.headline;
+    ctx.font = `800 ${isStory ? 30 : 22}px Nunito, system-ui`;
+    wrapText(ctx, shareSummary.trim(), summaryX + 24, y + (isStory ? 54 : 44), summaryW - 48, isStory ? 34 : 26, 3);
+
+    y += summaryH;
+  }
+
+  y += isStory ? 24 : 18;
   roundRect(ctx, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 88 : 72, 24);
   ctx.fillStyle = theme.badgeFill;
   ctx.fill();
