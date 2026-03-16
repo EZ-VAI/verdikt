@@ -336,7 +336,7 @@ async function drawInviteCard(style: InviteStyle, format: CardFormat, copy: Invi
   return canvas;
 }
 
-const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteShareCardProps) => {
+const InviteShareCard = ({ open, onClose, shareLink, shareText, shareSummary, title }: InviteShareCardProps) => {
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -349,6 +349,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
 
   const resolvedTitle = useMemo(() => title || t('partner.invite_card_title') || 'Invite card', [title, t]);
   const copy = useMemo(() => getInviteCopy(isZh), [isZh]);
+  const trimmedSummary = shareSummary?.trim();
   const shareMessage = useMemo(
     () => shareText || `${copy.headline} ${shareLink}`,
     [copy.headline, shareLink, shareText],

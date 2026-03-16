@@ -50,6 +50,7 @@ const PartnerInputStep = ({
   onPartnerAvatarChange,
   mode = 'real_talk',
   shareText,
+  inviteSummary,
 }: PartnerInputStepProps) => {
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
