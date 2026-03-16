@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock } from 'lucide-react';
-import ShareSheet from '@/components/ShareSheet';
+import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock, Link2 } from 'lucide-react';
 import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
 
@@ -67,7 +66,6 @@ const PartnerInputStep = ({
 
   const resolvedShareText = shareText || (isQuick ? t('partner.share_text_quick') : t('partner.share_text'));
 
-  // Rotate tips in waiting room
   useEffect(() => {
     if (currentMode !== 'waiting') return;
     const interval = setInterval(() => {
@@ -77,32 +75,29 @@ const PartnerInputStep = ({
   }, [currentMode]);
 
   const triggerNativeShare = useCallback(async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: t('share.title'),
-          text: resolvedShareText,
-          url: shareLink,
-        });
-        // User completed the share — go to waiting room
-        setCurrentMode('waiting');
-        return;
-      } catch {
-        // User cancelled or share failed — show fallback share UI
-      }
+    if (!navigator.share) {
+      setCurrentMode('share');
+      return false;
     }
-    // No native share or cancelled — show manual share options
-    setCurrentMode('share');
-  }, [shareLink, resolvedShareText, t]);
 
-  const handleSendToPartner = useCallback(() => {
-    triggerNativeShare();
-  }, [triggerNativeShare]);
+    try {
+      await navigator.share({
+        title: t('partner.invite_link_title'),
+        text: resolvedShareText,
+        url: shareLink,
+      });
+      setCurrentMode('waiting');
+      return true;
+    } catch {
+      setCurrentMode('share');
+      return false;
+    }
+  }, [shareLink, resolvedShareText, t]);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(shareLink);
     setCopied(true);
-    toast({ title: '🔗 Link copied!' });
+    toast({ title: '🔗 ' + (t('share.copied') || 'Copied') });
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -141,48 +136,65 @@ const PartnerInputStep = ({
 
       <div className="text-center">
         <h2 className="font-display text-lg font-bold">{t('partner.now')}</h2>
-        <p className="text-xs text-muted-foreground font-body mt-1">
+        <p className="mt-1 font-body text-xs text-muted-foreground">
           {currentMode === 'review' ? t('partner.reviewed') : currentMode === 'waiting' ? t('partner.waiting_desc') : t('partner.how')}
         </p>
       </div>
 
       {currentMode === 'choose' && (
         <div className="space-y-3">
-          {/* Primary: Generate and share a styled invite card */}
           <button
             onClick={() => setInviteCardOpen(true)}
-            className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
-            style={{
-              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
-            }}
+            className="w-full rounded-[28px] border border-primary/15 bg-card p-4 text-left shadow-sm transition-all hover:border-primary/30 hover:shadow-md"
           >
-            <Share2 className="w-5 h-5" />
-            {t('partner.share_card_primary')}
-          </button>
-
-          {/* Secondary: Simple link sharing */}
-          <button
-            onClick={handleSendToPartner}
-            className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
-          >
-            <span className="text-lg shrink-0">🔗</span>
-            <div>
-              <p className="text-sm font-bold">{t('partner.share_link_secondary')}</p>
-              <p className="text-xs text-muted-foreground">{t('partner.share_link_secondary_desc')}</p>
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary/70">
+                  {t('partner.invite_card_label')}
+                </p>
+                <h3 className="text-base font-bold text-foreground">{t('partner.share_card_primary')}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t('partner.share_card_primary_desc')}</p>
+              </div>
+              <div className="rounded-2xl bg-primary/10 p-3 text-primary">
+                <Share2 className="h-5 w-5" />
+              </div>
+            </div>
+            <div
+              className="btn-3d flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-primary-foreground"
+              style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))' }}
+            >
+              <Share2 className="h-4 w-4" />
+              {t('partner.invite_card_cta')}
             </div>
           </button>
 
-          {/* Privacy reassurance */}
-          <p className="text-xs text-center font-body text-muted-foreground px-4">
+          <button
+            onClick={() => setCurrentMode('share')}
+            className="w-full rounded-[28px] border border-border bg-secondary/60 p-4 text-left transition-colors hover:border-primary/25"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {t('partner.invite_link_label')}
+                </p>
+                <h3 className="text-base font-bold text-foreground">{t('partner.share_link_secondary')}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t('partner.share_link_secondary_desc')}</p>
+              </div>
+              <div className="rounded-2xl bg-background p-3 text-muted-foreground shadow-sm">
+                <Link2 className="h-5 w-5" />
+              </div>
+            </div>
+          </button>
+
+          <p className="px-4 text-center font-body text-xs text-muted-foreground">
             🔒 {t('briefing.privacy_note')}
           </p>
 
-          {/* Secondary: Type it yourself */}
           <button
             onClick={() => setCurrentMode('avatar')}
-            className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
+            className="w-full flex items-center gap-3 rounded-2xl border-2 border-border bg-secondary p-4 text-left transition-colors hover:border-primary/50"
           >
-            <Send className="w-5 h-5 text-primary shrink-0" />
+            <Send className="h-5 w-5 shrink-0 text-primary" />
             <div>
               <p className="text-sm font-bold">{t('partner.type_it')}</p>
               <p className="text-xs text-muted-foreground">{t('partner.type_desc')}</p>
@@ -191,52 +203,83 @@ const PartnerInputStep = ({
         </div>
       )}
 
-      {/* Fallback share UI (when native share unavailable or cancelled) */}
       {currentMode === 'share' && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-          <div className="p-4 rounded-2xl bg-secondary border-2 border-border">
-            <p className="text-sm font-bold mb-3">{t('partner.send_to')}</p>
-            <ShareSheet
-              shareLink={shareLink}
-              text={resolvedShareText}
-              onMore={() => setInviteCardOpen(true)}
-              onShareAction={() => setCurrentMode('waiting')}
-            />
+          <div className="rounded-[28px] border border-border bg-card p-4 shadow-sm">
+            <div className="mb-4">
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {t('partner.invite_link_label')}
+              </p>
+              <h3 className="text-base font-bold text-foreground">{t('partner.invite_link_title')}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t('partner.invite_link_panel_desc')}</p>
+            </div>
+
+            <div className="mb-3 flex gap-2">
+              <input
+                readOnly
+                value={shareLink}
+                className="flex-1 rounded-2xl border border-border bg-muted px-4 py-3 text-xs font-body text-foreground focus:outline-none"
+              />
+              <button
+                onClick={handleCopy}
+                className="rounded-2xl border border-border bg-background px-4 text-foreground transition-colors hover:bg-accent"
+                aria-label={t('share.copy_link')}
+              >
+                {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {navigator.share && (
+                <button
+                  onClick={triggerNativeShare}
+                  className="btn-3d flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-primary-foreground"
+                  style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))' }}
+                >
+                  <Share2 className="h-4 w-4" />
+                  {t('partner.share_link_cta')}
+                </button>
+              )}
+              <button
+                onClick={() => setCurrentMode('waiting')}
+                className="w-full rounded-2xl border-2 border-border bg-secondary py-3 text-sm font-bold transition-colors hover:bg-accent"
+              >
+                {t('partner.link_sent')}
+              </button>
+            </div>
           </div>
+
           <button
             onClick={() => setCurrentMode('choose')}
-            className="text-xs text-muted-foreground underline block mx-auto"
+            className="mx-auto block text-xs text-muted-foreground underline"
           >
             {t('partner.back')}
           </button>
         </motion.div>
       )}
 
-      {/* Waiting room */}
       {currentMode === 'waiting' && (
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           className="space-y-6"
         >
-          {/* Animated waiting indicator */}
           <div className="flex flex-col items-center py-6">
             <motion.div
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4"
+              className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10"
             >
-              <Clock className="w-10 h-10 text-primary" />
+              <Clock className="h-10 w-10 text-primary" />
             </motion.div>
             <h3 className="font-display text-base font-bold text-foreground">
               {t('partner.waiting_title')}
             </h3>
-            <p className="text-xs text-muted-foreground font-body mt-1 text-center max-w-[260px]">
+            <p className="mt-1 max-w-[260px] text-center font-body text-xs text-muted-foreground">
               {t('partner.waiting_subtitle')}
             </p>
           </div>
 
-          {/* Rotating tips */}
           <AnimatePresence mode="wait">
             <motion.div
               key={tipIndex}
@@ -244,59 +287,52 @@ const PartnerInputStep = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
-              className="p-4 rounded-2xl bg-secondary border-2 border-border text-center"
+              className="rounded-2xl border-2 border-border bg-secondary p-4 text-center"
             >
               <p className="text-sm font-body text-foreground">{WAITING_TIPS[tipIndex]}</p>
             </motion.div>
           </AnimatePresence>
 
-          {/* Progress dots */}
           <div className="flex justify-center gap-1.5">
             {WAITING_TIPS.map((_, i) => (
               <div
                 key={i}
-                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                  i === tipIndex ? 'bg-primary' : 'bg-border'
-                }`}
+                className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${i === tipIndex ? 'bg-primary' : 'bg-border'}`}
               />
             ))}
           </div>
 
-          {/* Mini-game */}
           <WaitingRoomGame />
 
-          {/* Copy link fallback */}
           <div className="flex gap-2">
             <input
               readOnly
               value={shareLink}
-              className="flex-1 p-3 rounded-xl bg-muted border border-border text-xs font-body truncate focus:outline-none"
+              className="flex-1 rounded-xl border border-border bg-muted p-3 text-xs font-body truncate focus:outline-none"
             />
             <button
               onClick={handleCopy}
-              className="p-3 rounded-xl bg-muted text-muted-foreground hover:bg-accent transition-colors"
+              className="rounded-xl bg-muted p-3 text-muted-foreground transition-colors hover:bg-accent"
             >
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </button>
           </div>
 
-          {/* Re-share or type it yourself */}
           <div className="flex gap-2">
             <button
-              onClick={triggerNativeShare}
-              className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
+              onClick={() => setCurrentMode('share')}
+              className="flex-1 rounded-2xl border-2 border-border bg-secondary py-3 text-sm font-bold transition-colors hover:bg-accent"
             >
               {t('partner.reshare')}
             </button>
             <button
               onClick={() => setCurrentMode('avatar')}
-              className="flex-1 py-3 rounded-2xl bg-secondary border-2 border-border text-sm font-bold hover:bg-accent transition-colors"
+              className="flex-1 rounded-2xl border-2 border-border bg-secondary py-3 text-sm font-bold transition-colors hover:bg-accent"
             >
               {t('partner.type_instead')}
             </button>
           </div>
 
-          {/* Floating "Done sharing" button */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -305,13 +341,13 @@ const PartnerInputStep = ({
           >
             <button
               onClick={() => setCurrentMode('avatar')}
-              className="flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm text-primary-foreground shadow-lg btn-3d"
+              className="btn-3d flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg"
               style={{
                 background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
                 boxShadow: '0 8px 24px -4px hsl(var(--primary) / 0.4)',
               }}
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="h-4 w-4" />
               {t('partner.done_sharing') || 'Done sharing — type their side'}
             </button>
           </motion.div>
