@@ -164,6 +164,8 @@ const Index = () => {
     setShowOnboardingFlow(false);
   };
 
+  const shouldShowHome = !showOnboarding && !showOnboardingFlow;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO />
@@ -175,207 +177,215 @@ const Index = () => {
           <OnboardingFlow onComplete={handleOnboardingFlowComplete} />
         )}
       </AnimatePresence>
-      <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
-        {/* Language picker above hero */}
-        <div className="w-full max-w-sm flex justify-end mb-3">
-          <LanguagePicker />
-        </div>
 
-        {/* Hero mascot */}
-        <motion.div
-          className="mb-3"
-          initial={{ opacity: 0, scale: 0.5, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
-        >
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
-            style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
-          >
-            <div className="w-full h-full">
-              <AutoPlayVideo
-                src={getJudgeVideo(judgeId)}
-                fallbackSrc={getJudgeAvatar(judgeId).src}
-                fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
-                className="w-full h-full object-cover pointer-events-none"
-                style={judgeId === 'default' ? undefined : { filter: 'brightness(1.1) saturate(1.03)' }}
-              />
+      {shouldShowHome && (
+        <>
+          <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
+            {/* Language picker above hero */}
+            <div className="w-full max-w-sm flex justify-end mb-3">
+              <LanguagePicker />
             </div>
-          </motion.div>
-        </motion.div>
 
-        {/* Small judge switcher button */}
-        <motion.button
-          onClick={() => setShowJudgePicker(!showJudgePicker)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border mb-1"
-          style={{ background: 'hsl(30 60% 97.5%)' }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.45 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <Sparkles className="w-3 h-3 text-primary" />
-          <span className="text-[11px] font-display font-bold text-foreground/70">
-            {getJudgeAvatar(judgeId).name}
-          </span>
-          <span className="text-[10px] text-muted-foreground">▾</span>
-        </motion.button>
-
-        <AnimatePresence>
-          {showJudgePicker && (
+            {/* Hero mascot */}
             <motion.div
-              className="w-full max-w-sm mb-2"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25 }}
+              className="mb-3"
+              initial={{ opacity: 0, scale: 0.5, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.6, type: 'spring', bounce: 0.45 }}
             >
-              <div className="p-3 rounded-2xl border border-border" style={{ background: 'hsl(30 60% 97.5%)' }}>
-                <JudgeAvatarPicker isPremium onLockedTap={() => {}} />
-              </div>
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-[220px] h-[220px] overflow-hidden rounded-[32px]"
+                style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+              >
+                <div className="w-full h-full">
+                  <AutoPlayVideo
+                    src={getJudgeVideo(judgeId)}
+                    fallbackSrc={getJudgeAvatar(judgeId).src}
+                    fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
+                    className="w-full h-full object-cover pointer-events-none"
+                    style={judgeId === 'default' ? undefined : { filter: 'brightness(1.1) saturate(1.03)' }}
+                  />
+                </div>
+              </motion.div>
             </motion.div>
-          )}
-        </AnimatePresence>
 
-        {/* Brand name */}
-        <motion.h1
-          className="text-4xl font-black mb-0 text-primary"
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.4 }}
-        >
-          Verdikt
-        </motion.h1>
-
-        {/* Slogan */}
-        <motion.p
-          className="text-lg font-bold text-center mb-1 text-foreground"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.4 }}
-        >
-          Let the cat decide.
-        </motion.p>
-
-        {/* Supporting line */}
-        <motion.p
-          className="text-xs text-center mb-5 text-muted-foreground/60"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.38, duration: 0.4 }}
-        >
-          AI companion for relationship arguments.
-        </motion.p>
-
-        {/* Mode cards */}
-        <div className="w-full max-w-sm flex flex-col gap-4">
-          {/* Quick Settle */}
-          <motion.button
-            onClick={() => handleStart('quick')}
-            disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
-            style={{ ...cardBase, background: modeAccents.quick.bg }}
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5, duration: 0.4, ease: 'easeOut' }}
-            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
-          >
-            <div
-              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
-              style={{ boxShadow: `0 0 0 2.5px ${modeAccents.quick.ring}` }}
+            {/* Small judge switcher button */}
+            <motion.button
+              onClick={() => setShowJudgePicker(!showJudgePicker)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border mb-1"
+              style={{ background: 'hsl(30 60% 97.5%)' }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.45 }}
+              whileTap={{ scale: 0.95 }}
             >
-              <img src={quickSettleIcon} alt={t('home.quick_settle')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-[17px] leading-snug text-foreground">
-                {loading === 'quick' ? t('home.opening') : t('home.quick_settle')}
-              </p>
-              <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
-                {t('home.quick_desc')}
-              </p>
-            </div>
-            <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.quick.dot }} />
-          </motion.button>
+              <Sparkles className="w-3 h-3 text-primary" />
+              <span className="text-[11px] font-display font-bold text-foreground/70">
+                {getJudgeAvatar(judgeId).name}
+              </span>
+              <span className="text-[10px] text-muted-foreground">▾</span>
+            </motion.button>
 
-          {/* Real Talk */}
-          <motion.button
-            onClick={() => handleStart('real_talk')}
-            disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
-            style={{ ...cardBase, background: modeAccents.real.bg }}
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.65, duration: 0.4, ease: 'easeOut' }}
-            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
-          >
-            <div
-              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
-              style={{ boxShadow: `0 0 0 2.5px ${modeAccents.real.ring}` }}
+            <AnimatePresence>
+              {showJudgePicker && (
+                <motion.div
+                  className="w-full max-w-sm mb-2"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <div className="p-3 rounded-2xl border border-border" style={{ background: 'hsl(30 60% 97.5%)' }}>
+                    <JudgeAvatarPicker isPremium onLockedTap={() => {}} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Brand name */}
+            <motion.h1
+              className="text-4xl font-black mb-0 text-primary"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.4 }}
             >
-              <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-[17px] leading-snug text-foreground">
-                {loading === 'real' ? t('home.opening') : t('home.real_talk')}
-              </p>
-              <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
-                {t('home.real_desc')}
-              </p>
-            </div>
-            <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.real.dot }} />
-          </motion.button>
+              Verdikt
+            </motion.h1>
 
-          {/* Live Verdikt */}
-          <motion.button
-            onClick={() => navigate('/live')}
-            disabled={loading !== null}
-            className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
-            style={{ ...cardBase, background: modeAccents.live.bg }}
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' }}
-            whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
-          >
-            <div
-              className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
-              style={{ boxShadow: `0 0 0 2.5px ${modeAccents.live.ring}` }}
+            {/* Slogan */}
+            <motion.p
+              className="text-lg font-bold text-center mb-1 text-foreground"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.4 }}
             >
-              <img src={liveVerdiktIcon} alt={t('home.live_verdikt')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-[17px] leading-snug text-foreground">
-                {t('home.live_verdikt')}
-              </p>
-              <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
-                {t('home.live_desc')}
-              </p>
-            </div>
-            <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.live.dot }} />
-          </motion.button>
-        </div>
+              Let the cat decide.
+            </motion.p>
 
-        {/* Peace streak pill - only show if user has case history */}
-        {peaceStreak !== null && (
-          <div className="mt-6">
-            <PeaceStreakPill days={peaceStreak} />
+            {/* Supporting line */}
+            <motion.p
+              className="text-xs text-center mb-5 text-muted-foreground/60"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.38, duration: 0.4 }}
+            >
+              AI companion for relationship arguments.
+            </motion.p>
+
+            {/* Mode cards */}
+            <div className="w-full max-w-sm flex flex-col gap-4">
+              {/* Quick Settle */}
+              <motion.button
+                onClick={() => handleStart('quick')}
+                disabled={loading !== null}
+                className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
+                style={{ ...cardBase, background: modeAccents.quick.bg }}
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5, duration: 0.4, ease: 'easeOut' }}
+                whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
+              >
+                <div
+                  className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
+                  style={{ boxShadow: `0 0 0 2.5px ${modeAccents.quick.ring}` }}
+                >
+                  <img src={quickSettleIcon} alt={t('home.quick_settle')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-[17px] leading-snug text-foreground">
+                    {loading === 'quick' ? t('home.opening') : t('home.quick_settle')}
+                  </p>
+                  <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
+                    {t('home.quick_desc')}
+                  </p>
+                </div>
+                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.quick.dot }} />
+              </motion.button>
+
+              {/* Real Talk */}
+              <motion.button
+                onClick={() => handleStart('real_talk')}
+                disabled={loading !== null}
+                className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
+                style={{ ...cardBase, background: modeAccents.real.bg }}
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.65, duration: 0.4, ease: 'easeOut' }}
+                whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
+              >
+                <div
+                  className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
+                  style={{ boxShadow: `0 0 0 2.5px ${modeAccents.real.ring}` }}
+                >
+                  <img src={realTalkIcon} alt={t('home.real_talk')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-[17px] leading-snug text-foreground">
+                    {loading === 'real' ? t('home.opening') : t('home.real_talk')}
+                  </p>
+                  <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
+                    {t('home.real_desc')}
+                  </p>
+                </div>
+                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.real.dot }} />
+              </motion.button>
+
+              {/* Live Verdikt */}
+              <motion.button
+                onClick={() => navigate('/live')}
+                disabled={loading !== null}
+                className="w-full flex items-center gap-4 p-5 text-left disabled:opacity-50 transition-all duration-150"
+                style={{ ...cardBase, background: modeAccents.live.bg }}
+                initial={{ opacity: 0, x: -40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.8, duration: 0.4, ease: 'easeOut' }}
+                whileTap={{ scale: 1.02, boxShadow: '0 4px 24px rgba(0,0,0,0.10)' }}
+              >
+                <div
+                  className="w-11 h-11 rounded-2xl overflow-hidden shrink-0"
+                  style={{ boxShadow: `0 0 0 2.5px ${modeAccents.live.ring}` }}
+                >
+                  <img src={liveVerdiktIcon} alt={t('home.live_verdikt')} className="w-full h-full object-cover" style={{ filter: 'brightness(1.04) saturate(0.95)' }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-[17px] leading-snug text-foreground">
+                    {t('home.live_verdikt')}
+                  </p>
+                  <p className="text-[13px] mt-0.5 text-foreground/55 leading-snug">
+                    {t('home.live_desc')}
+                  </p>
+                </div>
+                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: modeAccents.live.dot }} />
+              </motion.button>
+            </div>
+
+            {/* Peace streak pill - only show if user has case history */}
+            {peaceStreak !== null && (
+              <div className="mt-6">
+                <PeaceStreakPill days={peaceStreak} />
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {!isInstalled && (
-        <motion.button
-          onClick={triggerInstall}
-          className="fixed bottom-24 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg cursor-pointer"
-          initial={{ opacity: 0, x: 80 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 1.2, type: 'spring', damping: 20, stiffness: 200 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <Download className="w-4 h-4 pointer-events-none" />
-          <span className="text-sm font-display font-bold pointer-events-none">Install App</span>
-        </motion.button>
+          {!isInstalled && (
+            <motion.button
+              onClick={triggerInstall}
+              className="fixed bottom-24 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg cursor-pointer"
+              initial={{ opacity: 0, x: 80 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 1.2, type: 'spring', damping: 20, stiffness: 200 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Download className="w-4 h-4 pointer-events-none" />
+              <span className="text-sm font-display font-bold pointer-events-none">Install App</span>
+            </motion.button>
+          )}
+
+          <LegalFooter />
+          <BottomNav />
+        </>
       )}
 
       <UsageLimitModal
@@ -383,9 +393,6 @@ const Index = () => {
         onClose={() => setLimitModal({ ...limitModal, open: false })}
         reason={limitModal.reason}
       />
-
-      <LegalFooter />
-      <BottomNav />
     </div>
   );
 };
