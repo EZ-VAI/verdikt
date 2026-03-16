@@ -342,7 +342,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'partner.invite_card_modal_desc': '分享图片，同时附上真正可打开的邀请链接。',
     'partner.invite_card_modal_note': '图片本身不能点，对方需要打开你消息里的链接。',
     'partner.share_card_primary': '分享邀请卡',
-    'partner.share_card_primary_desc': '会把图片和真实链接一起发出去。'
+    'partner.share_card_primary_desc': '会把图片和真实链接一起发出去。',
     'partner.share_link_secondary': '发送纯邀请链接',
     'partner.share_link_secondary_desc': '只发链接。',
     'partner.invite_link_label': '邀请链接',

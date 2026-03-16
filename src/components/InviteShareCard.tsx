@@ -272,20 +272,27 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   ctx.textBaseline = 'middle';
   ctx.fillText(copy.signature, panelX + (isStory ? 68 : 56), y + (isStory ? 44 : 36));
 
-  const ctaH = isStory ? 88 : 70;
+  const ctaH = isStory ? 118 : 92;
   const ctaW = panelW - (isStory ? 88 : 72);
   const ctaX = panelX + (isStory ? 44 : 36);
-  const ctaY = panelY + panelH - (isStory ? 152 : 114);
+  const ctaY = panelY + panelH - (isStory ? 182 : 136);
 
-  roundRect(ctx, ctaX, ctaY, ctaW, ctaH, ctaH / 2);
-  ctx.fillStyle = theme.ctaFill;
+  roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 26);
+  ctx.fillStyle = theme.badgeFill;
   ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = theme.badgeStroke;
+  ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.ctaText;
-  ctx.font = `800 ${isStory ? 23 : 18}px Nunito, system-ui`;
-  ctx.fillText(copy.cta, ctaX + ctaW / 2, ctaY + ctaH / 2 + 1);
+  ctx.fillStyle = theme.headline;
+  ctx.font = `800 ${isStory ? 21 : 17}px Nunito, system-ui`;
+  ctx.fillText(copy.cta, ctaX + ctaW / 2, ctaY + (isStory ? 36 : 28));
+
+  ctx.fillStyle = theme.supporting;
+  ctx.font = `700 ${isStory ? 18 : 14}px Nunito, system-ui`;
+  ctx.fillText(copy.linkHint, ctaX + ctaW / 2, ctaY + (isStory ? 76 : 58));
 
   ctx.fillStyle = theme.brand;
   ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
