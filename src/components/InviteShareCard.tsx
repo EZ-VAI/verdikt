@@ -301,21 +301,56 @@ async function drawInviteCard(
     const summaryW = panelW - (isStory ? 88 : 72);
     const summaryH = isStory ? 148 : 116;
 
-    roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
-    ctx.fillStyle = theme.badgeFill;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = theme.badgeStroke;
-    ctx.stroke();
+    if (style === 'playful') {
+      roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
+      ctx.fillStyle = theme.badgeFill;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.badgeStroke;
+      ctx.stroke();
+      roundRect(ctx, summaryX + 16, y + 16, 8, summaryH - 32, 8);
+      ctx.fillStyle = theme.ctaFill;
+      ctx.fill();
+    } else if (style === 'urgent') {
+      roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
+      ctx.fillStyle = 'rgba(255, 245, 239, 0.04)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 217, 197, 0.22)';
+      ctx.stroke();
+      const glow = ctx.createLinearGradient(summaryX, y, summaryX + summaryW, y + summaryH);
+      glow.addColorStop(0, 'rgba(255, 217, 197, 0.18)');
+      glow.addColorStop(1, 'rgba(170, 70, 46, 0.04)');
+      ctx.fillStyle = glow;
+      ctx.fill();
+      roundRect(ctx, summaryX + 20, y + 18, summaryW - 40, 2, 1);
+      ctx.fillStyle = 'rgba(255, 217, 197, 0.5)';
+      ctx.fill();
+    } else {
+      roundRect(ctx, summaryX, y, summaryW, summaryH, 20);
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(34, 28, 24, 0.12)';
+      ctx.stroke();
+    }
 
     ctx.fillStyle = theme.badgeText;
     ctx.font = `800 ${isStory ? 16 : 13}px Nunito, system-ui`;
     ctx.textBaseline = 'top';
-    ctx.fillText('ARGUMENT AT A GLANCE', summaryX + 24, y + 22);
+    ctx.fillText('ARGUMENT AT A GLANCE', summaryX + (style === 'playful' ? 40 : 24), y + 22);
 
     ctx.fillStyle = theme.headline;
     ctx.font = `800 ${isStory ? 30 : 22}px Nunito, system-ui`;
-    wrapText(ctx, shareSummary.trim(), summaryX + 24, y + (isStory ? 54 : 44), summaryW - 48, isStory ? 34 : 26, 3);
+    wrapText(
+      ctx,
+      shareSummary.trim(),
+      summaryX + (style === 'playful' ? 40 : 24),
+      y + (isStory ? 54 : 44),
+      summaryW - (style === 'playful' ? 64 : 48),
+      isStory ? 34 : 26,
+      3,
+    );
 
     y += summaryH;
   }
