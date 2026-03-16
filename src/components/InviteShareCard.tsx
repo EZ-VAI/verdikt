@@ -20,6 +20,7 @@ interface InviteCardCopy {
   headline: string;
   supporting: string;
   cta: string;
+  linkHint: string;
   signature: string;
 }
 
@@ -152,7 +153,8 @@ function getInviteCopy(isZh: boolean): InviteCardCopy {
       eyebrow: '给你的一张邀请卡',
       headline: '我想听听你的版本。',
       supporting: 'Verdikt 会听完双方，再做判断。',
-      cta: '打开链接，说说你的想法',
+      cta: '链接在消息里',
+      linkHint: '打开下面这个链接即可进入',
       signature: '不是为了赢，只是想更公平一点。',
     };
   }
@@ -161,7 +163,8 @@ function getInviteCopy(isZh: boolean): InviteCardCopy {
     eyebrow: 'A note before the verdict',
     headline: 'I want your side too.',
     supporting: 'Verdikt hears both sides before it decides.',
-    cta: 'Open the link and tell your side',
+    cta: 'Open the link in the message',
+    linkHint: 'Use the link below to join',
     signature: 'Not to win — just to make this fairer.',
   };
 }
@@ -269,20 +272,27 @@ function drawInviteCard(style: InviteStyle, format: CardFormat, copy: InviteCard
   ctx.textBaseline = 'middle';
   ctx.fillText(copy.signature, panelX + (isStory ? 68 : 56), y + (isStory ? 44 : 36));
 
-  const ctaH = isStory ? 88 : 70;
+  const ctaH = isStory ? 118 : 92;
   const ctaW = panelW - (isStory ? 88 : 72);
   const ctaX = panelX + (isStory ? 44 : 36);
-  const ctaY = panelY + panelH - (isStory ? 152 : 114);
+  const ctaY = panelY + panelH - (isStory ? 182 : 136);
 
-  roundRect(ctx, ctaX, ctaY, ctaW, ctaH, ctaH / 2);
-  ctx.fillStyle = theme.ctaFill;
+  roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 26);
+  ctx.fillStyle = theme.badgeFill;
   ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = theme.badgeStroke;
+  ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.ctaText;
-  ctx.font = `800 ${isStory ? 23 : 18}px Nunito, system-ui`;
-  ctx.fillText(copy.cta, ctaX + ctaW / 2, ctaY + ctaH / 2 + 1);
+  ctx.fillStyle = theme.headline;
+  ctx.font = `800 ${isStory ? 21 : 17}px Nunito, system-ui`;
+  ctx.fillText(copy.cta, ctaX + ctaW / 2, ctaY + (isStory ? 36 : 28));
+
+  ctx.fillStyle = theme.supporting;
+  ctx.font = `700 ${isStory ? 18 : 14}px Nunito, system-ui`;
+  ctx.fillText(copy.linkHint, ctaX + ctaW / 2, ctaY + (isStory ? 76 : 58));
 
   ctx.fillStyle = theme.brand;
   ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
