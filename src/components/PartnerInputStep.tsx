@@ -148,27 +148,27 @@ const PartnerInputStep = ({
 
       {currentMode === 'choose' && (
         <div className="space-y-3">
-          {/* Primary: Send to partner via native share */}
+          {/* Primary: Generate and share a styled invite card */}
           <button
-            onClick={handleSendToPartner}
+            onClick={() => setInviteCardOpen(true)}
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-primary-foreground font-bold text-base btn-3d"
             style={{
               background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)))',
             }}
           >
             <Share2 className="w-5 h-5" />
-            {t('partner.send_link')}
+            {t('partner.share_card_primary')}
           </button>
 
-          {/* Share as styled card */}
+          {/* Secondary: Simple link sharing */}
           <button
-            onClick={() => setInviteCardOpen(true)}
+            onClick={handleSendToPartner}
             className="w-full flex items-center gap-3 p-4 rounded-2xl bg-secondary border-2 border-border hover:border-primary/50 transition-colors text-left"
           >
-            <span className="text-lg shrink-0">🎨</span>
+            <span className="text-lg shrink-0">🔗</span>
             <div>
-              <p className="text-sm font-bold">{t('partner.share_card') || 'Share as a Card'}</p>
-              <p className="text-xs text-muted-foreground">{t('partner.share_card_desc') || 'Pick a style & send a visual invite'}</p>
+              <p className="text-sm font-bold">{t('partner.share_link_secondary')}</p>
+              <p className="text-xs text-muted-foreground">{t('partner.share_link_secondary_desc')}</p>
             </div>
           </button>
 
