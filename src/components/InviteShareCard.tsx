@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Share2, Copy, Check, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import QRCode from 'qrcode';
+import { getJudgeAvatar, getSavedJudgeId } from '@/lib/judgeAvatars';
 import { useToast } from '@/hooks/use-toast';
-import { useLanguage } from '@/contexts/LanguageContext';
 
 type CardFormat = 'story' | 'square';
 type InviteStyle = 'playful' | 'urgent' | 'minimal';
