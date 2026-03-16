@@ -14,7 +14,7 @@ import PeaceStreakPill from '@/components/PeaceStreakPill';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS } from '@/lib/judgeAvatars';
+import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS, JUDGE_VIDEO_MAP } from '@/lib/judgeAvatars';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
