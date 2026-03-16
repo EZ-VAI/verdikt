@@ -150,19 +150,19 @@ function getInviteCopy(isZh: boolean): InviteCardCopy {
   if (isZh) {
     return {
       eyebrow: '给你的一张邀请卡',
-      headline: '这次我不想只让系统听我一边。',
-      supporting: '我想认真听听你的版本。Verdikt 会把我们两边的话都听完，再给出判断。',
-      cta: '打开链接，说说你的视角',
-      signature: '不是为了赢，是为了更公平地聊清楚。',
+      headline: '我想听听你的版本。',
+      supporting: 'Verdikt 会听完双方，再做判断。',
+      cta: '打开链接，说说你的想法',
+      signature: '不是为了赢，只是想更公平一点。',
     };
   }
 
   return {
     eyebrow: 'A note before the verdict',
-    headline: 'I don’t want this judged from my side alone.',
-    supporting: 'I want your version too. Verdikt listens to both people before it makes the call.',
+    headline: 'I want your side too.',
+    supporting: 'Verdikt hears both sides before it decides.',
     cta: 'Open the link and tell your side',
-    signature: 'Not to win — to make this feel fair.',
+    signature: 'Not to win — just to make this fairer.',
   };
 }
 
