@@ -743,21 +743,34 @@ const JudgmentResult = () => {
                 </ScrollReveal>
               )}
 
-              {/* === The Take — pill cards === */}
               {caseData.explanation && (
                 <ScrollReveal delay={0.1}>
                   <div>
-                    <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
+                    <div className="mb-3 flex items-center gap-2">
+                      <p style={sectionTitle}>{t('result.the_take')}</p>
+                      <div
+                        className="rounded-full border px-3 py-1 text-[11px] font-bold"
+                        style={{
+                          color: judgeStyle.accent,
+                          background: judgeStyle.tint,
+                          borderColor: judgeStyle.border,
+                          fontFamily: 'Nunito, sans-serif',
+                        }}
+                      >
+                        {judgeDisplayName}
+                      </div>
+                    </div>
                     <div className="flex flex-col" style={{ gap: '14px' }}>
                       {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                         <div
                           key={i}
                           className="flex items-start gap-3"
                           style={{
-                            background: '#FFFFFF',
+                            background: i === 0 ? judgeStyle.tint : '#FFFFFF',
                             borderRadius: '12px',
                             boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
                             padding: '16px 18px',
+                            border: `1px solid ${i === 0 ? judgeStyle.border : 'rgba(0,0,0,0.04)'}`,
                           }}
                         >
                           <div
@@ -766,33 +779,46 @@ const JudgmentResult = () => {
                               width: '6px',
                               height: '6px',
                               borderRadius: '50%',
-                              backgroundColor: getPillDotColor(sentence),
+                              backgroundColor: i === 0 ? judgeStyle.accent : getPillDotColor(sentence),
                             }}
                           />
                           <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                            {sentence}
+                            {i === 0 ? `${judgeTakePrefix} ${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}` : sentence}
                           </p>
                         </div>
                       ))}
                     </div>
                   </div>
-              </ScrollReveal>
+                </ScrollReveal>
               )}
 
-              {/* === Why this verdict — reasoning section === */}
               {(caseData as any)?.reasoning && (
                 <ScrollReveal delay={0.1}>
-                  <div style={cardStyle}>
-                    <p style={sectionTitle} className="mb-3">
-                      💭 {isQuick ? t('result.heres_why') : t('result.why_verdict')}
-                    </p>
+                  <div style={{ ...cardStyle, borderTop: `3px solid ${judgeStyle.accent}` }}>
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <p style={sectionTitle}>
+                        {isQuick ? t('result.heres_why') : t('result.why_verdict')}
+                      </p>
+                      <div
+                        className="rounded-full border px-3 py-1 text-[11px] font-bold"
+                        style={{
+                          color: judgeStyle.accent,
+                          background: judgeStyle.tint,
+                          borderColor: judgeStyle.border,
+                          fontFamily: 'Nunito, sans-serif',
+                        }}
+                      >
+                        {judgeDisplayName}
+                      </div>
+                    </div>
                     <p style={{
                       fontSize: '14px',
                       color: BODY_COLOR,
                       lineHeight: 1.8,
                       fontFamily: 'Nunito, sans-serif',
                     }}>
-                      {(caseData as any).reasoning}
+                      <span style={{ color: judgeStyle.accent, fontWeight: 800 }}>{judgeTakePrefix}</span>{' '}
+                      {(caseData as any).reasoning.charAt(0).toLowerCase() + (caseData as any).reasoning.slice(1)}
                     </p>
                   </div>
                 </ScrollReveal>
