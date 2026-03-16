@@ -297,7 +297,7 @@ async function drawInviteCard(
     ctx.fillStyle = theme.badgeText;
     ctx.font = `800 ${isStory ? 16 : 13}px Nunito, system-ui`;
     ctx.textBaseline = 'top';
-    ctx.fillText(isZhText(copy.cta) ? 'ARGUMENT AT A GLANCE' : 'ARGUMENT AT A GLANCE', summaryX + 24, y + 22);
+    ctx.fillText('ARGUMENT AT A GLANCE', summaryX + 24, y + 22);
 
     ctx.fillStyle = theme.headline;
     ctx.font = `800 ${isStory ? 30 : 22}px Nunito, system-ui`;
