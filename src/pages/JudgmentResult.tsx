@@ -29,7 +29,7 @@ import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { normalizePercents } from '@/lib/utils';
-import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
+import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
 import { usePreloadVideo } from '@/hooks/usePreloadVideo';
 import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 
@@ -52,6 +52,71 @@ const sectionTitle = {
   color: SIDE_A_COLOR,
   fontWeight: 700,
   fontFamily: 'Nunito, sans-serif',
+};
+
+const JUDGE_STYLE_MAP: Record<string, {
+  accent: string;
+  tint: string;
+  border: string;
+  labelEn: string;
+  labelZh: string;
+  verbEn: 'found' | 'believes';
+  verbZh: '认为' | '判断';
+}> = {
+  default: {
+    accent: '#FF6B35',
+    tint: 'rgba(255, 107, 53, 0.08)',
+    border: 'rgba(255, 107, 53, 0.16)',
+    labelEn: 'Mubabawu',
+    labelZh: 'Mubabawu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
+  classic: {
+    accent: '#C08457',
+    tint: 'rgba(192, 132, 87, 0.09)',
+    border: 'rgba(192, 132, 87, 0.18)',
+    labelEn: 'Wulalamu',
+    labelZh: 'Wulalamu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
+  officer: {
+    accent: '#E56B6F',
+    tint: 'rgba(229, 107, 111, 0.08)',
+    border: 'rgba(229, 107, 111, 0.18)',
+    labelEn: 'Polipupu',
+    labelZh: 'Polipupu',
+    verbEn: 'found',
+    verbZh: '判断',
+  },
+  royal: {
+    accent: '#D4A373',
+    tint: 'rgba(212, 163, 115, 0.1)',
+    border: 'rgba(212, 163, 115, 0.2)',
+    labelEn: 'Wowuwu',
+    labelZh: 'Wowuwu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
+  noir: {
+    accent: '#6D6875',
+    tint: 'rgba(109, 104, 117, 0.1)',
+    border: 'rgba(109, 104, 117, 0.2)',
+    labelEn: 'Bakaku',
+    labelZh: 'Bakaku',
+    verbEn: 'found',
+    verbZh: '判断',
+  },
+  witch: {
+    accent: '#9C6644',
+    tint: 'rgba(156, 102, 68, 0.1)',
+    border: 'rgba(156, 102, 68, 0.2)',
+    labelEn: 'Wachuchu',
+    labelZh: 'Wachuchu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
 };
 
 /** Scroll-reveal wrapper */
@@ -327,6 +392,11 @@ const JudgmentResult = () => {
   const isJudged = caseData?.status === 'judged' && revealDone;
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
+  const judgeId = getSavedJudgeId();
+  const judge = getJudgeAvatar(judgeId);
+  const judgeStyle = JUDGE_STYLE_MAP[judgeId] || JUDGE_STYLE_MAP.default;
+  const judgeDisplayName = isZh ? judgeStyle.labelZh : judgeStyle.labelEn;
+  const judgeTakePrefix = `${judgeDisplayName} ${isZh ? t(`result.${judgeStyle.verbZh}`) : t(`result.${judgeStyle.verbEn}`)}`;
 
   // IRON LAW: percentages must always total exactly 100
   const [sideAPercent, sideBPercent] = normalizePercents(
@@ -359,9 +429,6 @@ const JudgmentResult = () => {
 
   return (
     <div className="min-h-screen" style={{ background: '#FFFBF5', paddingBottom: '40px' }}>
-      <div className="absolute top-4 right-4 z-50">
-        <LanguagePicker />
-      </div>
       {showConfetti && <Confetti color={winnerColor} count={30} duration={2} />}
       <VerdictShareCard open={showShareCard} onClose={() => setShowShareCard(false)} caseData={caseData} />
       <CaseClosedStamp show={showStamp} onDone={() => setShowStamp(false)} />
@@ -393,9 +460,8 @@ const JudgmentResult = () => {
       )}
 
       <div className="max-w-md mx-auto px-4 pt-6 pb-8">
-        {/* Header */}
         <motion.div
-          className="flex items-center gap-3 mb-6"
+          className="mb-6 flex items-start gap-3"
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
         >
@@ -406,15 +472,24 @@ const JudgmentResult = () => {
           >
             <ArrowLeft className="w-5 h-5" style={{ color: TEXT_COLOR }} />
           </button>
-          <div className="flex-1">
-            <h1 className="text-xl font-extrabold" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
-              {isJudged ? (isQuick ? t('result.verdict_title') : t('result.verdict')) : t('result.case_room')}
-            </h1>
-            <p className="text-xs" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>
-              {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
-            </p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 pr-1">
+                <h1 className="text-xl font-extrabold" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+                  {isJudged ? (isQuick ? t('result.verdict_title') : t('result.verdict')) : t('result.case_room')}
+                </h1>
+                <p className="text-xs" style={{ color: '#999999', fontFamily: 'Nunito, sans-serif' }}>
+                  {isJudged ? (isQuick ? t('result.verdict_subtitle') : t('result.spoken')) : t('result.waiting_judgment')}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-start gap-2 pl-1">
+                <LanguagePicker />
+                <div className="pt-0.5">
+                  <JudgeCat size="sm" verdictMood={judgeMood} />
+                </div>
+              </div>
+            </div>
           </div>
-          <JudgeCat size="sm" verdictMood={judgeMood} />
         </motion.div>
 
         {!bothSubmitted && (
@@ -668,21 +743,34 @@ const JudgmentResult = () => {
                 </ScrollReveal>
               )}
 
-              {/* === The Take — pill cards === */}
               {caseData.explanation && (
                 <ScrollReveal delay={0.1}>
                   <div>
-                    <p style={sectionTitle} className="mb-3">{t('result.the_take')}</p>
+                    <div className="mb-3 flex items-center gap-2">
+                      <p style={sectionTitle}>{t('result.the_take')}</p>
+                      <div
+                        className="rounded-full border px-3 py-1 text-[11px] font-bold"
+                        style={{
+                          color: judgeStyle.accent,
+                          background: judgeStyle.tint,
+                          borderColor: judgeStyle.border,
+                          fontFamily: 'Nunito, sans-serif',
+                        }}
+                      >
+                        {judgeDisplayName}
+                      </div>
+                    </div>
                     <div className="flex flex-col" style={{ gap: '14px' }}>
                       {extractSentences(caseData.explanation, 3).map((sentence, i) => (
                         <div
                           key={i}
                           className="flex items-start gap-3"
                           style={{
-                            background: '#FFFFFF',
+                            background: i === 0 ? judgeStyle.tint : '#FFFFFF',
                             borderRadius: '12px',
                             boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
                             padding: '16px 18px',
+                            border: `1px solid ${i === 0 ? judgeStyle.border : 'rgba(0,0,0,0.04)'}`,
                           }}
                         >
                           <div
@@ -691,33 +779,46 @@ const JudgmentResult = () => {
                               width: '6px',
                               height: '6px',
                               borderRadius: '50%',
-                              backgroundColor: getPillDotColor(sentence),
+                              backgroundColor: i === 0 ? judgeStyle.accent : getPillDotColor(sentence),
                             }}
                           />
                           <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                            {sentence}
+                            {i === 0 ? `${judgeTakePrefix} ${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}` : sentence}
                           </p>
                         </div>
                       ))}
                     </div>
                   </div>
-              </ScrollReveal>
+                </ScrollReveal>
               )}
 
-              {/* === Why this verdict — reasoning section === */}
               {(caseData as any)?.reasoning && (
                 <ScrollReveal delay={0.1}>
-                  <div style={cardStyle}>
-                    <p style={sectionTitle} className="mb-3">
-                      💭 {isQuick ? t('result.heres_why') : t('result.why_verdict')}
-                    </p>
+                  <div style={{ ...cardStyle, borderTop: `3px solid ${judgeStyle.accent}` }}>
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <p style={sectionTitle}>
+                        {isQuick ? t('result.heres_why') : t('result.why_verdict')}
+                      </p>
+                      <div
+                        className="rounded-full border px-3 py-1 text-[11px] font-bold"
+                        style={{
+                          color: judgeStyle.accent,
+                          background: judgeStyle.tint,
+                          borderColor: judgeStyle.border,
+                          fontFamily: 'Nunito, sans-serif',
+                        }}
+                      >
+                        {judgeDisplayName}
+                      </div>
+                    </div>
                     <p style={{
                       fontSize: '14px',
                       color: BODY_COLOR,
                       lineHeight: 1.8,
                       fontFamily: 'Nunito, sans-serif',
                     }}>
-                      {(caseData as any).reasoning}
+                      <span style={{ color: judgeStyle.accent, fontWeight: 800 }}>{judgeTakePrefix}</span>{' '}
+                      {(caseData as any).reasoning.charAt(0).toLowerCase() + (caseData as any).reasoning.slice(1)}
                     </p>
                   </div>
                 </ScrollReveal>
