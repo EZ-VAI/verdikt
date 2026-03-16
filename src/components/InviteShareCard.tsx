@@ -13,6 +13,7 @@ interface InviteShareCardProps {
   onClose: () => void;
   shareLink: string;
   shareText?: string;
+  shareSummary?: string;
   title?: string;
 }
 
@@ -335,7 +336,7 @@ async function drawInviteCard(style: InviteStyle, format: CardFormat, copy: Invi
   return canvas;
 }
 
-const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteShareCardProps) => {
+const InviteShareCard = ({ open, onClose, shareLink, shareText, shareSummary, title }: InviteShareCardProps) => {
   const [imageBlob, setImageBlob] = useState<Blob | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -348,6 +349,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
 
   const resolvedTitle = useMemo(() => title || t('partner.invite_card_title') || 'Invite card', [title, t]);
   const copy = useMemo(() => getInviteCopy(isZh), [isZh]);
+  const trimmedSummary = shareSummary?.trim();
   const shareMessage = useMemo(
     () => shareText || `${copy.headline} ${shareLink}`,
     [copy.headline, shareLink, shareText],
@@ -357,7 +359,14 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     setRendering(true);
     try {
       if (document.fonts?.ready) await document.fonts.ready;
-      const canvas = await drawInviteCard(style, format, copy, shareLink);
+      const canvas = await drawInviteCard(
+        style,
+        format,
+        trimmedSummary
+          ? { ...copy, supporting: trimmedSummary }
+          : copy,
+        shareLink,
+      );
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('toBlob failed');
       setImageBlob(blob);
@@ -371,7 +380,7 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, title }: InviteS
     } finally {
       setRendering(false);
     }
-  }, [copy, format, shareLink, style, t, toast]);
+  }, [copy, format, shareLink, style, t, toast, trimmedSummary]);
 
   useEffect(() => {
     if (!open) return;

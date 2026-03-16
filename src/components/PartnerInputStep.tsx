@@ -26,6 +26,7 @@ interface PartnerInputStepProps {
   onPartnerAvatarChange: (id: number) => void;
   mode?: 'quick' | 'real_talk';
   shareText?: string;
+  inviteSummary?: string;
 }
 
 const WAITING_TIPS = [
@@ -49,6 +50,7 @@ const PartnerInputStep = ({
   onPartnerAvatarChange,
   mode = 'real_talk',
   shareText,
+  inviteSummary,
 }: PartnerInputStepProps) => {
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
@@ -132,6 +134,7 @@ const PartnerInputStep = ({
         onClose={() => setInviteCardOpen(false)}
         shareLink={shareLink}
         shareText={resolvedShareText}
+        shareSummary={inviteSummary}
       />
 
       <div className="text-center">

@@ -603,6 +603,7 @@ const WritePerspective = () => {
             }}
             mode={mode}
             shareText={shareText}
+            inviteSummary={inviteSummary}
           />
         )}
       </div>
