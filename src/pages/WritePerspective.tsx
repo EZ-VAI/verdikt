@@ -354,10 +354,7 @@ const WritePerspective = () => {
     ? [t('steps.topic'), 'Avatar', t('steps.write'), t('steps.partner')]
     : ['Avatar', t('steps.write'), '💭', t('steps.review'), t('steps.partner')];
 
-  // Compute share text with invite summary
-  const shareText = inviteSummary
-    ? t('partner.invite_with_summary').replace('{summary}', inviteSummary)
-    : isQuick ? t('partner.share_text_quick') : t('partner.share_text');
+  const shareText = isQuick ? t('partner.share_text_quick') : t('partner.share_text');
 
   return (
     <div className="min-h-screen pb-20 bg-background">
