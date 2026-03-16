@@ -16,7 +16,6 @@ import ContentSafetyScreen from '@/components/ContentSafetyScreen';
 import SessionIntake from '@/components/SessionIntake';
 import ShortInputWarning from '@/components/ShortInputWarning';
 
-import CatLongTextReaction from '@/components/CatLongTextReaction';
 import CatPartnerJoinedToast from '@/components/CatPartnerJoinedToast';
 import OpenInAppBanner from '@/components/OpenInAppBanner';
 import { detectUnsafeContent } from '@/lib/contentSafety';
@@ -63,9 +62,7 @@ const WritePerspective = () => {
   const [inviteSummary, setInviteSummary] = useState('');
   const [showSafetyScreen, setShowSafetyScreen] = useState(false);
   const [showShortWarning, setShowShortWarning] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
   const [showPartnerJoinedToast, setShowPartnerJoinedToast] = useState(false);
-  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isA = side === 'a';
   const mode: 'quick' | 'real_talk' = (caseData as any)?.mode === 'quick' ? 'quick' : 'real_talk';
@@ -476,21 +473,16 @@ const WritePerspective = () => {
                   onInterim={setInterimVoice}
                 />
               </div>
-              <div className="relative overflow-hidden">
+              <div>
                 <textarea
                   value={interimVoice ? story + (story ? ' ' : '') + interimVoice : story}
                   onChange={(e) => {
                     setStory(e.target.value);
                     setInterimVoice('');
-                    setIsTyping(true);
-                    if (typingTimeout.current) clearTimeout(typingTimeout.current);
-                    typingTimeout.current = setTimeout(() => setIsTyping(false), 1500);
                   }}
                   placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
                   className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
                 />
-                
-                <CatLongTextReaction charCount={story.length} />
               </div>
               <div className="flex justify-between items-center mt-1">
                 <p className="text-xs text-muted-foreground font-body">{story.length} {t('write.chars')}</p>
