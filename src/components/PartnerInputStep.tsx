@@ -134,6 +134,7 @@ const PartnerInputStep = ({
         onClose={() => setInviteCardOpen(false)}
         shareLink={shareLink}
         shareText={resolvedShareText}
+        shareSummary={inviteSummary}
       />
 
       <div className="text-center">
