@@ -29,7 +29,7 @@ import { CAT_AVATARS } from '@/lib/catAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { normalizePercents } from '@/lib/utils';
-import { getSavedJudgeId, getJudgeRevealVideo } from '@/lib/judgeAvatars';
+import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judgeAvatars';
 import { usePreloadVideo } from '@/hooks/usePreloadVideo';
 import deliberatingVideo from '@/assets/animations/deliberating.mp4';
 
@@ -52,6 +52,71 @@ const sectionTitle = {
   color: SIDE_A_COLOR,
   fontWeight: 700,
   fontFamily: 'Nunito, sans-serif',
+};
+
+const JUDGE_STYLE_MAP: Record<string, {
+  accent: string;
+  tint: string;
+  border: string;
+  labelEn: string;
+  labelZh: string;
+  verbEn: 'found' | 'believes';
+  verbZh: '认为' | '判断';
+}> = {
+  default: {
+    accent: '#FF6B35',
+    tint: 'rgba(255, 107, 53, 0.08)',
+    border: 'rgba(255, 107, 53, 0.16)',
+    labelEn: 'Mubabawu',
+    labelZh: 'Mubabawu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
+  classic: {
+    accent: '#C08457',
+    tint: 'rgba(192, 132, 87, 0.09)',
+    border: 'rgba(192, 132, 87, 0.18)',
+    labelEn: 'Wulalamu',
+    labelZh: 'Wulalamu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
+  officer: {
+    accent: '#E56B6F',
+    tint: 'rgba(229, 107, 111, 0.08)',
+    border: 'rgba(229, 107, 111, 0.18)',
+    labelEn: 'Polipupu',
+    labelZh: 'Polipupu',
+    verbEn: 'found',
+    verbZh: '判断',
+  },
+  royal: {
+    accent: '#D4A373',
+    tint: 'rgba(212, 163, 115, 0.1)',
+    border: 'rgba(212, 163, 115, 0.2)',
+    labelEn: 'Wowuwu',
+    labelZh: 'Wowuwu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
+  noir: {
+    accent: '#6D6875',
+    tint: 'rgba(109, 104, 117, 0.1)',
+    border: 'rgba(109, 104, 117, 0.2)',
+    labelEn: 'Bakaku',
+    labelZh: 'Bakaku',
+    verbEn: 'found',
+    verbZh: '判断',
+  },
+  witch: {
+    accent: '#9C6644',
+    tint: 'rgba(156, 102, 68, 0.1)',
+    border: 'rgba(156, 102, 68, 0.2)',
+    labelEn: 'Wachuchu',
+    labelZh: 'Wachuchu',
+    verbEn: 'believes',
+    verbZh: '认为',
+  },
 };
 
 /** Scroll-reveal wrapper */
