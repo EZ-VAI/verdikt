@@ -1,5 +1,5 @@
 // Judge-reactive hero animation
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Sparkles } from 'lucide-react';
@@ -12,10 +12,10 @@ import OnboardingFlow, { ONBOARDING_FLOW_KEY } from '@/components/OnboardingFlow
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import PeaceStreakPill from '@/components/PeaceStreakPill';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
+import JudgeVideoPreloader from '@/components/JudgeVideoPreloader';
 import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS, JUDGE_VIDEO_MAP } from '@/lib/judgeAvatars';
-import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
+import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange } from '@/lib/judgeAvatars';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
 import liveVerdiktIcon from '@/assets/live-verdikt-icon.png';
@@ -45,16 +45,6 @@ const Index = () => {
 
   // Listen for judge avatar changes
   useEffect(() => onJudgeChange(setJudgeId), []);
-
-  useEffect(() => {
-    Object.values(JUDGE_VIDEO_MAP).forEach((src) => {
-      const video = document.createElement('video');
-      video.src = src;
-      video.preload = 'auto';
-      video.muted = true;
-      video.playsInline = true;
-    });
-  }, []);
 
   // Calculate peace streak and check milestones
   useEffect(() => {
@@ -179,6 +169,7 @@ const Index = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO />
+      <JudgeVideoPreloader />
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
       </AnimatePresence>
