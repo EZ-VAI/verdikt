@@ -14,7 +14,7 @@ import PeaceStreakPill from '@/components/PeaceStreakPill';
 import JudgeAvatarPicker from '@/components/JudgeAvatarPicker';
 import { createCase, getAllCases } from '@/lib/api';
 import { canUseMode, incrementUsage } from '@/lib/premium';
-import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS } from '@/lib/judgeAvatars';
+import { getSavedJudgeId, getJudgeVideo, getJudgeAvatar, onJudgeChange, JUDGE_AVATARS, JUDGE_VIDEO_MAP } from '@/lib/judgeAvatars';
 import mubabawuPoster from '@/assets/mubabawu-poster.jpeg';
 import quickSettleIcon from '@/assets/quick-settle-icon.png';
 import realTalkIcon from '@/assets/real-talk-icon.png';
@@ -45,6 +45,16 @@ const Index = () => {
 
   // Listen for judge avatar changes
   useEffect(() => onJudgeChange(setJudgeId), []);
+
+  useEffect(() => {
+    Object.values(JUDGE_VIDEO_MAP).forEach((src) => {
+      const video = document.createElement('video');
+      video.src = src;
+      video.preload = 'auto';
+      video.muted = true;
+      video.playsInline = true;
+    });
+  }, []);
 
   // Calculate peace streak and check milestones
   useEffect(() => {
@@ -200,13 +210,17 @@ const Index = () => {
                 style={{ background: '#FFFBF5', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
               >
                 <div className="w-full h-full">
-                  <AutoPlayVideo
-                    src={getJudgeVideo(judgeId)}
-                    fallbackSrc={getJudgeAvatar(judgeId).src}
-                    fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
-                    className="w-full h-full object-cover pointer-events-none"
-                    style={judgeId === 'default' ? undefined : { filter: 'brightness(1.1) saturate(1.03)' }}
-                  />
+                <AutoPlayVideo
+                  src={getJudgeVideo(judgeId)}
+                  fallbackSrc={getJudgeAvatar(judgeId).src}
+                  fallbackAlt={`${getJudgeAvatar(judgeId).name} idle`}
+                  className="w-full h-full object-cover pointer-events-none"
+                  style={judgeId === 'noir'
+                    ? { filter: 'brightness(1.1) saturate(1.03)', transform: 'scale(1.035) translateX(-4px)' }
+                    : judgeId === 'default'
+                      ? undefined
+                      : { filter: 'brightness(1.1) saturate(1.03)' }}
+                />
                 </div>
               </motion.div>
             </motion.div>
