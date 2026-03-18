@@ -109,7 +109,15 @@ const MutualReview = () => {
       .update({ [field]: true } as any)
       .eq('id', caseData.id);
     setCaseData((prev: any) => ({ ...prev, [field]: true }));
-    // Navigate immediately — the other side will follow via realtime
+  };
+
+  const handleSeeVerdict = async () => {
+    if (!caseData?.id) return;
+    // Update status to deliberating — realtime will push both devices to result
+    await supabase
+      .from('cases')
+      .update({ status: 'deliberating' } as any)
+      .eq('id', caseData.id);
     navigate(`/case/${token}/result`);
   };
 
