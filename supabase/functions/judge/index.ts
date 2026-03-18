@@ -166,7 +166,7 @@ Your job:
 1. Overall percentage split (must total 100) — each number represents how RIGHT that person is, not how wrong. The person with the higher number wins. Be decisive, not 50/50.
 2. Explanation: Write exactly 3 separate short sentences (not bullets, not a list). Each sentence is a standalone finding about the quarrel, max 15 words each. Separate sentences with newlines.${langSuffix}
 3. Reasoning: Write 7-8 casual sentences explaining WHY you made this verdict. Walk through your thought process like a friend breaking it down. Be specific — reference what each person said or did. Sound warm and real, not clinical.${langSuffix}
-4. Advice: Exactly 1 sentence, max 20 words. Must end with a period.${langSuffix}
+4. Advice: Write exactly 3 specific, actionable suggestions separated by newlines. Each must be 1 concrete sentence (max 20 words) that references THIS specific situation — not generic relationship advice. Bad: "Communicate more openly." Good: "Next time you're upset about dishes, say it before it builds up." Be practical, not preachy.${langSuffix}
 5. Category scores: identify 3-5 specific topics from this quarrel. For each, give side_a and side_b percentages that total 100 (higher = more right), and a one-sentence reason (max 12 words).${langSuffix}`;
 }
 
