@@ -189,6 +189,19 @@ export async function updateCaseClarification(caseId: string, question: string, 
   if (error) throw error;
 }
 
+export async function detectClarification(storyA: string, storyB: string, nameA?: string, nameB?: string, topic?: string) {
+  const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ storyA, storyB, nameA, nameB, topic, mode: 'detect_clarification' }),
+  });
+  if (!resp.ok) return { clarification_question: null };
+  return resp.json();
+}
+
 export function subscribeToCaseChanges(caseId: string, callback: (payload: any) => void) {
   return supabase
     .channel(`case-${caseId}`)
