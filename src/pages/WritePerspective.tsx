@@ -45,6 +45,8 @@ const WritePerspective = () => {
   const [name, setName] = useState('');
   const [story, setStory] = useState('');
   const [interimVoice, setInterimVoice] = useState('');
+  const [voiceListening, setVoiceListening] = useState(false);
+  const storyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [suggestion, setSuggestion] = useState('');
