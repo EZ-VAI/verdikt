@@ -40,8 +40,8 @@ serve(async (req) => {
               role: "system",
               content: `Write one short invite summary for the other partner.
 Summarize what the conflict is actually about in a way that feels specific and complete, based only on the provided context.
-Mention the concrete issue, and if helpful, the emotional stake or what they want to resolve.
-Keep it to 9 words or fewer.
+Capture BOTH sides of the tension — what happened AND how the person feels about the other's reaction. For example, if someone says "I told a joke and she thinks it's disrespectful but I think she's overreacting," the summary should reflect both the joke issue AND the disagreement about the reaction, not just one side.
+Keep it to 12 words or fewer.
 No quotes. No punctuation. No emojis. No names. No vague fillers like "relationship issue" or "a disagreement" unless there is truly no detail.
 Return ONLY the summary text.`
             },
