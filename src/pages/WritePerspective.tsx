@@ -579,12 +579,7 @@ const WritePerspective = () => {
               partnerPerspective={partnerPerspective}
               loadingPerspective={perspectiveLoading}
               onRequestPerspective={handleRequestPerspective}
-              onProceed={async (clarificationAnswer?: string) => {
-                if (clarificationAnswer && caseData?.id) {
-                  try { await updateCaseClarification(caseData.id, reviewData?.clarification_question || '', clarificationAnswer); } catch { /* non-critical */ }
-                }
-                setStep('partner');
-              }}
+              onProceed={() => setStep('partner')}
             />
           ) : null
         )}
