@@ -331,6 +331,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'review.partner_feel': '对方可能的感受',
     'review.analyzing': '分析中...',
     'review.continue': '下一步',
+    'review.clarification_placeholder': '补充一下也行，不写也没事...',
+    'review.skip_clarification': '跳过',
     'partner.title': '对方的说法',
     'partner.subtitle': '听听另一边',
     'partner.now': '到对方了',
