@@ -59,6 +59,71 @@ Return ONLY the summary text.`
       });
     }
 
+    // Detect clarification mode — analyzes BOTH stories for vague references
+    if (mode === "detect_clarification") {
+      if (!storyA || !storyB) {
+        return new Response(JSON.stringify({ clarification_question: null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const contextParts = [
+        topic ? `Topic: ${topic}` : null,
+        `${nameA || "Person A"}'s side: ${storyA}`,
+        `${nameB || "Person B"}'s side: ${storyB}`,
+      ].filter(Boolean).join("\n\n");
+
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "system",
+              content: `You are analyzing both sides of a couple's argument. Your ONLY job is to detect if BOTH sides reference the same specific thing (an event, a joke, a comment, an action) without either side explaining what it actually is — and knowing what it is would significantly change how a fair judgment is made.
+
+Examples of vague references worth asking about:
+- Both mention "the joke" but neither says what the joke was
+- Both reference "what happened last weekend" without details
+- Both talk about "the comment" without quoting it
+
+Do NOT ask if:
+- At least one side already explains the thing clearly enough
+- The missing detail wouldn't change the verdict
+- The stories are generally clear about what happened
+
+If you detect a vague reference worth clarifying, return a SHORT, casual question. The tone should be like a curious friend — warm, not interrogating. One sentence max. Be specific about what's missing.
+
+If both stories are clear enough, return null.
+
+Return ONLY a JSON object: {"clarification_question": "your question here" } or {"clarification_question": null}`
+            },
+            { role: "user", content: contextParts }
+          ],
+        }),
+      });
+
+      if (!resp.ok) throw new Error("AI gateway error");
+      const data = await resp.json();
+      let content = data.choices[0].message.content.trim();
+      // Strip markdown code fences if present
+      content = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      try {
+        const parsed = JSON.parse(content);
+        return new Response(JSON.stringify({ clarification_question: parsed.clarification_question || null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } catch {
+        return new Response(JSON.stringify({ clarification_question: null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     if (!story || story.length < 20) {
       return new Response(JSON.stringify({ error: "Story too short" }), {
         status: 400,
