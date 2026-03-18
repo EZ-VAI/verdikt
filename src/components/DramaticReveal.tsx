@@ -5,14 +5,14 @@ import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judg
 import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 
 interface DramaticRevealProps {
-  winnerName: string;
+  loserName: string;
   isTie: boolean;
   tieNameA?: string;
   tieNameB?: string;
   onComplete: () => void;
 }
 
-const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
+const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
   const { lang } = useLanguage();
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
   const onCompleteRef = useRef(onComplete);
@@ -63,12 +63,12 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
   }, []);
 
   const REVEAL_TAGLINES: Record<string, { en: string; zh: string; enTie: string; zhTie: string }> = {
-    default: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    classic: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    officer: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    royal: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    noir: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    witch: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    default: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    classic: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    officer: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    royal: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    noir: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    witch: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
   };
 
   const revealTagline = REVEAL_TAGLINES[judgeId] || REVEAL_TAGLINES.default;
@@ -78,7 +78,7 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
 
   const displayName = isTie
     ? `${tieNameA} & ${tieNameB}`
-    : winnerName;
+    : loserName;
 
   useEffect(() => {
     videoReadyRef.current = false;
@@ -119,7 +119,7 @@ const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: D
       {phase !== 'exit' ? (
         <motion.div
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center"
-          style={{ background: '#1A1A1A' }}
+          style={{ background: '#2C2420' }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6, ease: 'easeInOut' }}

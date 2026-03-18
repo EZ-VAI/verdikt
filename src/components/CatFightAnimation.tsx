@@ -60,7 +60,7 @@ const CatFightAnimation = (_props: CatFightAnimationProps) => {
       <motion.div
         className="w-[180px] h-[180px] rounded-[36px] overflow-hidden mb-10"
         style={{
-          background: '#FFFBF5',
+          background: '#FFF5E4',
           boxShadow: '0 8px 40px rgba(255, 65, 108, 0.08)',
           WebkitMaskImage: '-webkit-radial-gradient(white, black)',
         }}

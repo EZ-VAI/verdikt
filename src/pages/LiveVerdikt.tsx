@@ -268,12 +268,12 @@ const LiveVerdikt = () => {
   // Determine loser name for dramatic reveal
   const getRevealProps = () => {
     if (!result?.winner) {
-      return { winnerName: nameA, isTie: true, tieNameA: nameA, tieNameB: nameB };
+      return { loserName: nameA, isTie: true, tieNameA: nameA, tieNameB: nameB };
     }
     const aWins = result.winner.personAPercent > result.winner.personBPercent;
     const isTie = result.winner.personAPercent === result.winner.personBPercent;
     return {
-      winnerName: aWins ? nameA : nameB,
+      loserName: aWins ? nameB : nameA,
       isTie,
       tieNameA: nameA,
       tieNameB: nameB,
@@ -335,7 +335,7 @@ const LiveVerdikt = () => {
         )}
         {step === 'deliberating' && (
           <motion.div key="deliberating" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="min-h-screen flex items-center justify-center" style={{ background: '#FFFBF5' }}>
+            className="min-h-screen flex items-center justify-center" style={{ background: '#FFF5E4' }}>
             <CatFightAnimation />
           </motion.div>
         )}
