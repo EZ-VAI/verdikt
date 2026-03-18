@@ -50,6 +50,8 @@ export type Database = {
         Row: {
           advice: string | null
           category_scores: Json | null
+          clarification_answer: string | null
+          clarification_question: string | null
           created_at: string
           explanation: string | null
           id: string
@@ -84,6 +86,8 @@ export type Database = {
         Insert: {
           advice?: string | null
           category_scores?: Json | null
+          clarification_answer?: string | null
+          clarification_question?: string | null
           created_at?: string
           explanation?: string | null
           id?: string
@@ -118,6 +122,8 @@ export type Database = {
         Update: {
           advice?: string | null
           category_scores?: Json | null
+          clarification_answer?: string | null
+          clarification_question?: string | null
           created_at?: string
           explanation?: string | null
           id?: string

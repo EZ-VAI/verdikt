@@ -202,7 +202,10 @@ serve(async (req) => {
 
     const topicLine = caseData.topic ? `Topic: ${caseData.topic}\n\n` : '';
     const trueIntentLine = caseData.true_intent ? `\n\n[Private context - ${caseData.side_a_name}'s underlying need: "${caseData.true_intent}"]` : '';
-    const storyContext = `${topicLine}${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}${trueIntentLine}`;
+    const clarificationLine = caseData.clarification_question && caseData.clarification_answer
+      ? `\n\n[Clarification — Q: "${caseData.clarification_question}" A: "${caseData.clarification_answer}"]`
+      : '';
+    const storyContext = `${topicLine}${caseData.side_a_name}'s story: ${caseData.side_a_story}\n\n${caseData.side_b_name}'s story: ${caseData.side_b_story}${trueIntentLine}${clarificationLine}`;
 
     let otherHalfPerspective = "";
     let storyRecap = "";
