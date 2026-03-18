@@ -273,7 +273,7 @@ const LiveVerdikt = () => {
     const aWins = result.winner.personAPercent > result.winner.personBPercent;
     const isTie = result.winner.personAPercent === result.winner.personBPercent;
     return {
-      winnerName: aWins ? nameA : nameB,
+      loserName: aWins ? nameB : nameA,
       isTie,
       tieNameA: nameA,
       tieNameB: nameB,
