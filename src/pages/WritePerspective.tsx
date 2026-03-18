@@ -24,7 +24,6 @@ import {
   subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
   updateCaseAvatar, updateCaseTopic, updateCaseTrueIntent,
   generateInviteSummary, updateCaseInviteSummary,
-  updateCaseClarification,
 } from '@/lib/api';
 import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
