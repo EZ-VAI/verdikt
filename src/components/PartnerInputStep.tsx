@@ -86,7 +86,6 @@ const PartnerInputStep = ({
       await navigator.share({
         title: t('partner.invite_link_title'),
         text: resolvedShareText,
-        url: shareLink,
       });
       setCurrentMode('waiting');
       return true;
