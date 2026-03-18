@@ -550,6 +550,56 @@ const JudgmentResult = () => {
               </motion.div>
             ))}
 
+            {/* Clarification Card */}
+            <AnimatePresence>
+              {clarificationLoading && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  style={{ ...cardStyle, padding: '16px' }}
+                  className="flex items-center gap-2 justify-center"
+                >
+                  <Loader2 className="w-4 h-4 animate-spin" style={{ color: SIDE_A_COLOR }} />
+                  <span className="text-xs" style={{ color: '#999' }}>{t('review.analyzing')}</span>
+                </motion.div>
+              )}
+              {!clarificationLoading && clarificationQuestion && !clarificationSkipped && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  style={{ ...cardStyle, padding: '16px', border: `1.5px solid rgba(255, 107, 53, 0.2)` }}
+                  className="space-y-3"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <MessageCircleQuestion className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#FF6B35' }} />
+                    <p className="text-sm leading-relaxed" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+                      {clarificationQuestion}
+                    </p>
+                  </div>
+                  <textarea
+                    value={clarificationAnswer}
+                    onChange={(e) => setClarificationAnswer(e.target.value)}
+                    placeholder={t('review.clarification_placeholder')}
+                    className="w-full min-h-[68px] p-3 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#FF6B35]/30"
+                    style={{
+                      background: '#FFF8F2',
+                      border: '1px solid rgba(255, 107, 53, 0.15)',
+                      color: TEXT_COLOR,
+                      fontFamily: 'Nunito, sans-serif',
+                    }}
+                  />
+                  <button
+                    onClick={() => setClarificationSkipped(true)}
+                    className="text-xs font-medium transition-colors hover:opacity-80"
+                    style={{ color: '#999' }}
+                  >
+                    {t('review.skip_clarification')}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
             <motion.button
               onClick={handleJudge}
               className="w-full flex items-center justify-center gap-2 font-extrabold text-white"
