@@ -422,10 +422,7 @@ async function drawInviteCard(
   ctx.font = `600 ${isStory ? 16 : 13}px Nunito, system-ui`;
   wrapText(ctx, copy.linkHint, textX, y + (isStory ? 72 : 54), accessW - (textX - accessX) - 20, isStory ? 22 : 18, 2);
 
-  const shortLink = shareLink.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
-  ctx.fillStyle = theme.badgeText;
-  ctx.font = `800 ${isStory ? 17 : 13}px Nunito, system-ui`;
-  wrapText(ctx, shortLink, accessX + 20, y + accessH - (isStory ? 36 : 28), accessW - 40, isStory ? 22 : 16, 1);
+  // URL removed — link is already in the shared message
 
   // Footer branding
   ctx.textAlign = 'center';
