@@ -53,12 +53,8 @@ const MutualReview = () => {
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
       setCaseData(updated);
-      // If either side is ready, navigate both to result/deliberation
-      if (updated.side_a_ready || updated.side_b_ready) {
-        navigate(`/case/${token}/result`);
-      }
-      // If judged, navigate to result
-      if (updated.status === 'judged') {
+      // If status changed to deliberating or judged, navigate both devices
+      if (updated.status === 'deliberating' || updated.status === 'judged') {
         navigate(`/case/${token}/result`);
       }
     });
