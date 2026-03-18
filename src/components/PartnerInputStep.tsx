@@ -438,14 +438,21 @@ const PartnerInputStep = ({
               />
             </div>
             <textarea
+              ref={partnerTextareaRef}
               value={interimVoice ? partnerStory + (partnerStory ? ' ' : '') + interimVoice : partnerStory}
               onChange={(e) => {
                 setPartnerStory(e.target.value);
                 setInterimVoice('');
               }}
               placeholder={isQuick ? t('partner.quick_placeholder') : t('partner.story_placeholder')}
-              className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-36'}`}
+              className={`w-full p-3 rounded-xl bg-secondary border-2 text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-36'} ${voiceListening ? 'border-destructive/60 animate-pulse' : 'border-border'}`}
             />
+            {voiceListening && (
+              <div className="flex items-center gap-1.5 mt-1">
+                <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                <span className="text-xs text-destructive font-body">Listening…</span>
+              </div>
+            )}
             <div className="flex justify-between items-center mt-1">
               <p className="text-xs text-muted-foreground font-body">{partnerStory.length} {t('write.chars')}</p>
               {!isQuick && partnerStory.trim().length > 0 && partnerStory.trim().length < minChars && (
