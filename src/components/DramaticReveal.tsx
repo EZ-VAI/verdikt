@@ -63,12 +63,12 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
   }, []);
 
   const REVEAL_TAGLINES: Record<string, { en: string; zh: string; enTie: string; zhTie: string }> = {
-    default: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    classic: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    officer: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    royal: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    noir: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
-    witch: { en: 'Congratulations.', zh: '恭喜你。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    default: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    classic: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    officer: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    royal: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    noir: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
+    witch: { en: '…we need to talk.', zh: '……我们需要谈谈。', enTie: 'Both of you. It\'s a tie.', zhTie: '你们俩，打平了。' },
   };
 
   const revealTagline = REVEAL_TAGLINES[judgeId] || REVEAL_TAGLINES.default;
