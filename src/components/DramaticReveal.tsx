@@ -5,14 +5,14 @@ import { getSavedJudgeId, getJudgeRevealVideo, getJudgeAvatar } from '@/lib/judg
 import revealFallbackVideo from '@/assets/mubabawu_thinking.mp4';
 
 interface DramaticRevealProps {
-  winnerName: string;
+  loserName: string;
   isTie: boolean;
   tieNameA?: string;
   tieNameB?: string;
   onComplete: () => void;
 }
 
-const DramaticReveal = ({ winnerName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
+const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: DramaticRevealProps) => {
   const { lang } = useLanguage();
   const [phase, setPhase] = useState<'silence' | 'thinking' | 'name' | 'line' | 'exit'>('silence');
   const onCompleteRef = useRef(onComplete);
