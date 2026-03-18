@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { safeGoBack } from '@/lib/navigation';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft, Eye, Share2 } from 'lucide-react';
+import { Loader2, Gavel, ArrowLeft, Eye, Share2, MessageCircleQuestion } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import FullStoriesSection from '@/components/FullStoriesSection';
 import PercentageBar from '@/components/PercentageBar';
