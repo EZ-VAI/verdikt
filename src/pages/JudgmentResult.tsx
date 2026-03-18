@@ -349,6 +349,13 @@ const JudgmentResult = () => {
   const handleJudge = async () => {
     if (!caseData) return;
 
+    // Save clarification answer if provided
+    if (clarificationAnswer.trim() && clarificationQuestion && caseData.id) {
+      try {
+        await updateCaseClarification(caseData.id, clarificationQuestion, clarificationAnswer.trim());
+      } catch { /* non-critical */ }
+    }
+
     // Prime reveal playback from direct user gesture for stricter mobile browsers
     const revealSrc = getJudgeRevealVideo(getSavedJudgeId());
     if (revealSrc) {
