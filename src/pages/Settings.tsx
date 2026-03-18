@@ -22,7 +22,7 @@ import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { LANGUAGES } from '@/lib/i18n';
 
 const DEFAULT_LABELS = ['cooked', 'serious', 'angry', 'happy'];
-const APP_VERSION = '1.0.0-beta';
+const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
 
 interface SlotState {
   image_url: string | null;
