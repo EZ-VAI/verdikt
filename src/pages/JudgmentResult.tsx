@@ -859,9 +859,36 @@ const JudgmentResult = () => {
                 <ScrollReveal delay={0.1}>
                   <div style={{ ...cardStyle, borderLeft: `3px solid ${SIDE_A_COLOR}` }}>
                     <p style={{ ...sectionTitle, color: '#999999', fontWeight: 400 }} className="mb-2">{t('result.advice')}</p>
-                    <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
-                      {trimWords(caseData.advice, 20)}
-                    </p>
+                    {(() => {
+                      const lines = caseData.advice.split('\n').filter((l: string) => l.trim());
+                      if (lines.length > 1) {
+                        return (
+                          <div className="space-y-3">
+                            {lines.map((line: string, i: number) => (
+                              <div key={i} className="flex gap-3 items-start">
+                                <span style={{ 
+                                  minWidth: '24px', height: '24px', borderRadius: '50%', 
+                                  background: 'linear-gradient(135deg, #FF416C, #FF6B35)', 
+                                  color: '#fff', fontSize: '12px', fontWeight: 700,
+                                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                  flexShrink: 0, marginTop: '1px'
+                                }}>
+                                  {i + 1}
+                                </span>
+                                <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                                  {line.replace(/^\d+[\.\)]\s*/, '').trim()}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+                      return (
+                        <p style={{ fontSize: '15px', color: BODY_COLOR, lineHeight: 1.6, fontFamily: 'Nunito, sans-serif' }}>
+                          {trimWords(caseData.advice, 20)}
+                        </p>
+                      );
+                    })()}
                   </div>
                 </ScrollReveal>
               )}

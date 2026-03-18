@@ -311,7 +311,7 @@ STRICT RULES:
               side_b_percentage: { type: "number", description: "How RIGHT side B is (0-100). Higher = more right." },
               explanation: { type: "string", description: `Exactly 3 short sentences separated by newlines, each max 15 words.${langSuffix}` },
               reasoning: { type: "string", description: `Casual explanation of why this verdict was reached.${langSuffix}` },
-              advice: { type: "string", description: `Exactly 1 casual sentence, max 20 words.${langSuffix}` },
+              advice: { type: "string", description: `${isQuick ? 'Exactly 1 casual sentence, max 20 words.' : '3 specific actionable suggestions separated by newlines, each max 20 words, referencing this specific situation.'}${langSuffix}` },
               category_scores: {
                 type: "array",
                 items: {
