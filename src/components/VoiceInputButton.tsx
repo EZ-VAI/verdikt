@@ -87,6 +87,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, onListeningChange, disabled
     recognition.onerror = (event: any) => {
       console.error('Speech recognition error:', event.error);
       setListening(false);
+      onListeningChange?.(false);
       if (event.error === 'not-allowed') {
         toast({ title: 'Microphone access denied. Check browser settings.', variant: 'destructive' });
       } else if (event.error === 'network') {
