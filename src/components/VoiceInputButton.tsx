@@ -113,6 +113,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, onListeningChange, disabled
     try {
       recognition.start();
       setListening(true);
+      onListeningChange?.(true);
       // Release the permission stream after recognition has started
       if (permStream) {
         permStream.getTracks().forEach(track => track.stop());
