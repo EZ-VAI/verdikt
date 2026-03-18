@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock, Link2, RefreshCw } from 'lucide-react';
 import InviteShareCard from '@/components/InviteShareCard';
