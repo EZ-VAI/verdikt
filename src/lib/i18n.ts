@@ -998,6 +998,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'review.partner_feel': 'パートナーが感じていること',
     'review.analyzing': '分析中...',
     'review.continue': '次のステップへ',
+    'review.clarification_placeholder': 'ちょっとメモしてもいいよ...',
+    'review.skip_clarification': 'スキップ',
     'partner.title': '相手の言い分',
     'partner.subtitle': '相手の視点を得る',
     'partner.now': 'さて、相手の番です',
