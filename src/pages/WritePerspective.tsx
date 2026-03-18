@@ -471,7 +471,15 @@ const WritePerspective = () => {
                 </label>
                 <VoiceInputButton
                   onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)}
-                  onInterim={setInterimVoice}
+                  onInterim={(text) => {
+                    setInterimVoice(text);
+                    requestAnimationFrame(() => {
+                      if (storyTextareaRef.current) {
+                        storyTextareaRef.current.scrollTop = storyTextareaRef.current.scrollHeight;
+                      }
+                    });
+                  }}
+                  onListeningChange={setVoiceListening}
                 />
               </div>
               <div>
