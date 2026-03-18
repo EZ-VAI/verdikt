@@ -1,0 +1,1 @@
+ALTER TABLE public.cases ADD COLUMN IF NOT EXISTS clarification_question text DEFAULT NULL, ADD COLUMN IF NOT EXISTS clarification_answer text DEFAULT NULL;
