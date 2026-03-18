@@ -335,7 +335,7 @@ const LiveVerdikt = () => {
         )}
         {step === 'deliberating' && (
           <motion.div key="deliberating" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="min-h-screen flex items-center justify-center" style={{ background: '#FFFBF5' }}>
+            className="min-h-screen flex items-center justify-center" style={{ background: '#FFF5E4' }}>
             <CatFightAnimation />
           </motion.div>
         )}

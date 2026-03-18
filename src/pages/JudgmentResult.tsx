@@ -446,7 +446,7 @@ const JudgmentResult = () => {
 
       {showReveal && caseData?.status === 'judged' && (
         <DramaticReveal
-          winnerName={sideAWins ? (caseData?.side_a_name || 'Partner A') : (caseData?.side_b_name || 'Partner B')}
+          loserName={sideAWins ? (caseData?.side_b_name || 'Partner B') : (caseData?.side_a_name || 'Partner A')}
           isTie={(caseData?.side_a_percentage || 0) === (caseData?.side_b_percentage || 0)}
           tieNameA={caseData?.side_a_name || 'Partner A'}
           tieNameB={caseData?.side_b_name || 'Partner B'}
