@@ -270,7 +270,7 @@ const WritePerspective = () => {
       } catch { /* non-critical */ }
       const updated = await submitStory(caseData.id, otherSide, partnerStory, partnerName);
       setCaseData(updated);
-      navigate(`/case/${token}/result`);
+      navigate(`/case/${token}/review`);
     } catch {
       toast({ title: t('error.submit_failed'), variant: 'destructive' });
     } finally {
