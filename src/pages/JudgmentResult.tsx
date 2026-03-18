@@ -225,6 +225,11 @@ const JudgmentResult = () => {
       setCaseData(data);
       setLoading(false);
 
+      if (data.status === 'judging') {
+        setJudging(true);
+        return;
+      }
+
       if (data.status !== 'judged') return;
 
       const alreadySeen = revealSeenKey ? sessionStorage.getItem(revealSeenKey) === '1' : false;
@@ -246,8 +251,11 @@ const JudgmentResult = () => {
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
-      if (payload.new.status === 'judged' && judging) {
-        const elapsed = Date.now() - judgingStartRef.current;
+      if (payload.new.status === 'judging') {
+        setCaseData(payload.new);
+        setJudging(true);
+      } else if (payload.new.status === 'judged') {
+        const elapsed = judgingStartRef.current ? Date.now() - judgingStartRef.current : 6500;
         const remaining = Math.max(0, 6500 - elapsed);
         setTimeout(() => {
           setCaseData(payload.new);
