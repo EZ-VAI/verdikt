@@ -202,7 +202,7 @@ async function drawJudgeBadge(
   isStory: boolean,
   judgeAvatarSrc: string,
 ) {
-  const size = isStory ? 92 : 76;
+  const size = isStory ? 80 : 64;
   const radius = size / 2;
   const image = new Image();
   image.src = judgeAvatarSrc;
