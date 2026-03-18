@@ -354,7 +354,8 @@ const WritePerspective = () => {
     ? [t('steps.topic'), 'Avatar', t('steps.write'), t('steps.partner')]
     : ['Avatar', t('steps.write'), '💭', t('steps.review'), t('steps.partner')];
 
-  const shareText = isQuick ? t('partner.share_text_quick') : t('partner.share_text');
+  const caseTopic = topic || caseData?.topic || '';
+  const shareText = (isQuick ? t('partner.share_text_quick') : t('partner.share_text')).replace('{topic}', caseTopic || (isQuick ? 'this' : 'something'));
 
   return (
     <div className="min-h-screen pb-20 bg-background">
