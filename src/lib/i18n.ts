@@ -52,6 +52,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'review.partner_feel': 'What your partner might feel',
     'review.analyzing': 'Analyzing...',
     'review.continue': 'Continue to Next Step',
+    'review.clarification_placeholder': 'Add a quick note if you want...',
+    'review.skip_clarification': 'Skip this',
     'partner.title': "Partner's Side",
     'partner.subtitle': 'Get their perspective',
     'partner.now': 'Now, their side',
