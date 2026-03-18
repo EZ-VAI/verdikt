@@ -1193,6 +1193,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'review.partner_feel': '파트너가 느낄 수 있는 것',
     'review.analyzing': '분석 중...',
     'review.continue': '다음 단계로',
+    'review.clarification_placeholder': '간단히 적어도 돼요...',
+    'review.skip_clarification': '건너뛰기',
     'partner.title': '상대방의 입장',
     'partner.subtitle': '상대방의 관점을 얻으세요',
     'partner.now': '이제, 상대방 차례입니다',
