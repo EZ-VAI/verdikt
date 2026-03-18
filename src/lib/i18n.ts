@@ -121,7 +121,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'waiting.game_best': 'Best',
     'result.verdict': 'The Verdict',
     'result.verdict_title': 'The Verdict',
-    'result.verdict_subtitle': 'Here's what we think.',
+    'result.verdict_subtitle': "Here's what we think.",
     'result.case_room': 'Case Room',
     'result.spoken': 'The judge has spoken',
     'result.waiting_judgment': 'Waiting for judgment...',
