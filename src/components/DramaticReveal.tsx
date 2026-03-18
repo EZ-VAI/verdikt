@@ -78,7 +78,7 @@ const DramaticReveal = ({ loserName, isTie, tieNameA, tieNameB, onComplete }: Dr
 
   const displayName = isTie
     ? `${tieNameA} & ${tieNameB}`
-    : winnerName;
+    : loserName;
 
   useEffect(() => {
     videoReadyRef.current = false;
