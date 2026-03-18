@@ -21,6 +21,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, onListeningChange, disabled
     if (listening) {
       recognitionRef.current?.stop();
       setListening(false);
+      onListeningChange?.(false);
       return;
     }
 
