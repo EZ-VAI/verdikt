@@ -115,7 +115,7 @@ const WritePerspective = () => {
   const [verdictReady, setVerdictReady] = useState(false);
   const [partnerSubmitted, setPartnerSubmitted] = useState(false);
 
-  useEffect(() => {
+   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
@@ -124,8 +124,9 @@ const WritePerspective = () => {
         setVerdictReady(true);
         setPartnerSubmitted(false);
       } else if (updated.status === 'ready') {
-        // Both sides submitted — partner just finished
-        setPartnerSubmitted(true);
+        // Both sides submitted — auto-navigate to mutual review
+        navigate(`/case/${token}/review`);
+        return;
       }
       // Detect partner B joining (side_b_story just appeared)
       const prev = caseData;
@@ -193,11 +194,11 @@ const WritePerspective = () => {
       setCaseData(updated);
 
       if (updated.status === 'ready') {
-        // Partner B just submitted — notify Partner A
+        // Both sides submitted — go to mutual review
         if (!isA && caseData?.id) {
-          sendPushNotification(caseData.id, 'Verdikt 🐱⚖️', 'Your partner submitted their side! The verdict is in.').catch(() => {});
+          sendPushNotification(caseData.id, 'Verdikt 🐱⚖️', 'Your partner submitted their side! Time to review together.').catch(() => {});
         }
-        navigate(`/case/${token}/result`);
+        navigate(`/case/${token}/review`);
         return;
       }
 
@@ -269,7 +270,7 @@ const WritePerspective = () => {
       } catch { /* non-critical */ }
       const updated = await submitStory(caseData.id, otherSide, partnerStory, partnerName);
       setCaseData(updated);
-      navigate(`/case/${token}/result`);
+      navigate(`/case/${token}/review`);
     } catch {
       toast({ title: t('error.submit_failed'), variant: 'destructive' });
     } finally {
