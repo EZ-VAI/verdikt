@@ -115,7 +115,7 @@ const WritePerspective = () => {
   const [verdictReady, setVerdictReady] = useState(false);
   const [partnerSubmitted, setPartnerSubmitted] = useState(false);
 
-  useEffect(() => {
+   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
@@ -124,8 +124,9 @@ const WritePerspective = () => {
         setVerdictReady(true);
         setPartnerSubmitted(false);
       } else if (updated.status === 'ready') {
-        // Both sides submitted — partner just finished
-        setPartnerSubmitted(true);
+        // Both sides submitted — auto-navigate to mutual review
+        navigate(`/case/${token}/review`);
+        return;
       }
       // Detect partner B joining (side_b_story just appeared)
       const prev = caseData;
