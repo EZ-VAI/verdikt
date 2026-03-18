@@ -214,7 +214,6 @@ Keep each bullet to ONE clear sentence. No paragraphs. Address the user in secon
 1. Organizes their input into a clear, logical narrative
 2. Identifies specific pain points (concrete issues causing friction)
 3. Highlights areas of emotional dissatisfaction (feelings of being unheard, disrespected, etc.)
-4. Detects if the story references something specific but never explains what it actually is (e.g., "the joke was too mean" without saying what the joke was, or "what they did last week" without explaining what happened). If knowing this detail would significantly help judge the situation fairly, generate a short, casual clarification question. If the story is clear enough, leave clarification_question as null.
 
 IMPORTANT: The input may come from voice dictation — it can be messy, rambling, repetitive, full of filler words ("like", "you know", "basically"), slang, or stream-of-consciousness. Your job is to cut through the noise and extract the real issues. Treat informal speech the same as polished writing — the substance matters, not the grammar.
 
@@ -222,12 +221,6 @@ Be neutral, empathetic, and precise. Use markdown formatting. Structure the outp
 - **Summary**: 2-3 sentence overview of the situation
 - **Key Pain Points**: Bullet list of specific issues
 - **Emotional Undertones**: What emotions are driving this conflict
-
-The clarification question (if any) should be:
-- Casual and warm, like a curious friend — NOT like an interrogation
-- One sentence max
-- Specific about what's missing (e.g., "Just curious — what was the joke about?" not "Can you provide more details?")
-- Only ask if the missing detail would genuinely change how a fair judgment is made
 Keep the entire review concise — no more than 200 words.`
         },
         { role: "user", content: `${userName || "This person"}'s story:\n\n${story}` }
@@ -250,10 +243,6 @@ Keep the entire review concise — no more than 200 words.`
                 type: "array",
                 items: { type: "string" },
                 description: "List of emotional themes driving the conflict"
-              },
-              clarification_question: {
-                type: "string",
-                description: "A casual, short question asking about a vague reference that would help judge fairly. Null if story is clear enough.",
               },
             },
             required: ["summary", "pain_points", "emotional_undertones"],
