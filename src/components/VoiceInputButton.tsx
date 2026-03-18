@@ -105,6 +105,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, onListeningChange, disabled
         lastInterim = '';
       }
       setListening(false);
+      onListeningChange?.(false);
       if (onInterim) onInterim('');
     };
 
