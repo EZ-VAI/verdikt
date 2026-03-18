@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { safeGoBack } from '@/lib/navigation';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { Loader2, Gavel, ArrowLeft, Eye, Share2 } from 'lucide-react';
+import { Loader2, Gavel, ArrowLeft, Eye, Share2, MessageCircleQuestion } from 'lucide-react';
 import JudgeCat from '@/components/JudgeCat';
 import FullStoriesSection from '@/components/FullStoriesSection';
 import PercentageBar from '@/components/PercentageBar';
@@ -21,7 +21,7 @@ import TauntSelectionSheet from '@/components/TauntSelectionSheet';
 import TauntOverlay from '@/components/TauntOverlay';
 import CatLopsidedReaction from '@/components/CatLopsidedReaction';
 import VerdictLoginWall from '@/components/VerdictLoginWall';
-import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
+import { getCaseByToken, requestJudgment, subscribeToCaseChanges, detectClarification, updateCaseClarification } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -188,6 +188,11 @@ const JudgmentResult = () => {
   const [tauntDelivered, setTauntDelivered] = useState(false);
   const [showTauntOverlay, setShowTauntOverlay] = useState(false);
   const [showRubItIn, setShowRubItIn] = useState(false);
+  const [clarificationQuestion, setClarificationQuestion] = useState<string | null>(null);
+  const [clarificationAnswer, setClarificationAnswer] = useState('');
+  const [clarificationSkipped, setClarificationSkipped] = useState(false);
+  const [clarificationLoading, setClarificationLoading] = useState(false);
+  const clarificationCheckedRef = useRef(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   // Preload deliberating + reveal videos as early as possible for stability.
   usePreloadVideo(deliberatingVideo);
@@ -300,6 +305,27 @@ const JudgmentResult = () => {
     if (viewerIsLoser) setShowTauntOverlay(true);
   }, [caseData?.status, revealDone]);
 
+  // Detect clarification when both stories are ready
+  useEffect(() => {
+    if (!caseData || caseData.status === 'judged' || clarificationCheckedRef.current) return;
+    if (!caseData.side_a_story || !caseData.side_b_story) return;
+    clarificationCheckedRef.current = true;
+    setClarificationLoading(true);
+    detectClarification(
+      caseData.side_a_story,
+      caseData.side_b_story,
+      caseData.side_a_name,
+      caseData.side_b_name,
+      caseData.topic
+    ).then((result) => {
+      setClarificationQuestion(result.clarification_question || null);
+    }).catch(() => {
+      // Non-critical
+    }).finally(() => {
+      setClarificationLoading(false);
+    });
+  }, [caseData?.id, caseData?.side_a_story, caseData?.side_b_story]);
+
   const handleSendTaunt = async (tauntType: string) => {
     if (!caseData?.id) return;
     setTauntSending(true);
@@ -322,6 +348,13 @@ const JudgmentResult = () => {
 
   const handleJudge = async () => {
     if (!caseData) return;
+
+    // Save clarification answer if provided
+    if (clarificationAnswer.trim() && clarificationQuestion && caseData.id) {
+      try {
+        await updateCaseClarification(caseData.id, clarificationQuestion, clarificationAnswer.trim());
+      } catch { /* non-critical */ }
+    }
 
     // Prime reveal playback from direct user gesture for stricter mobile browsers
     const revealSrc = getJudgeRevealVideo(getSavedJudgeId());
@@ -517,6 +550,56 @@ const JudgmentResult = () => {
               </motion.div>
             ))}
 
+            {/* Clarification Card */}
+            <AnimatePresence>
+              {clarificationLoading && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  style={{ ...cardStyle, padding: '16px' }}
+                  className="flex items-center gap-2 justify-center"
+                >
+                  <Loader2 className="w-4 h-4 animate-spin" style={{ color: SIDE_A_COLOR }} />
+                  <span className="text-xs" style={{ color: '#999' }}>{t('review.analyzing')}</span>
+                </motion.div>
+              )}
+              {!clarificationLoading && clarificationQuestion && !clarificationSkipped && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  style={{ ...cardStyle, padding: '16px', border: `1.5px solid rgba(255, 107, 53, 0.2)` }}
+                  className="space-y-3"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <MessageCircleQuestion className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#FF6B35' }} />
+                    <p className="text-sm leading-relaxed" style={{ color: TEXT_COLOR, fontFamily: 'Nunito, sans-serif' }}>
+                      {clarificationQuestion}
+                    </p>
+                  </div>
+                  <textarea
+                    value={clarificationAnswer}
+                    onChange={(e) => setClarificationAnswer(e.target.value)}
+                    placeholder={t('review.clarification_placeholder')}
+                    className="w-full min-h-[68px] p-3 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#FF6B35]/30"
+                    style={{
+                      background: '#FFF8F2',
+                      border: '1px solid rgba(255, 107, 53, 0.15)',
+                      color: TEXT_COLOR,
+                      fontFamily: 'Nunito, sans-serif',
+                    }}
+                  />
+                  <button
+                    onClick={() => setClarificationSkipped(true)}
+                    className="text-xs font-medium transition-colors hover:opacity-80"
+                    style={{ color: '#999' }}
+                  >
+                    {t('review.skip_clarification')}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
             <motion.button
               onClick={handleJudge}
               className="w-full flex items-center justify-center gap-2 font-extrabold text-white"

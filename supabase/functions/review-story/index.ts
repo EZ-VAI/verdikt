@@ -9,7 +9,7 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const { story, userName, mode, trueIntent, topic } = await req.json();
+    const { story, userName, mode, trueIntent, topic, storyA, storyB, nameA, nameB } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -57,6 +57,71 @@ Return ONLY the summary text.`
       return new Response(JSON.stringify({ invite_summary: summary }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Detect clarification mode — analyzes BOTH stories for vague references
+    if (mode === "detect_clarification") {
+      if (!storyA || !storyB) {
+        return new Response(JSON.stringify({ clarification_question: null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const contextParts = [
+        topic ? `Topic: ${topic}` : null,
+        `${nameA || "Person A"}'s side: ${storyA}`,
+        `${nameB || "Person B"}'s side: ${storyB}`,
+      ].filter(Boolean).join("\n\n");
+
+      const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "system",
+              content: `You are analyzing both sides of a couple's argument. Your ONLY job is to detect if BOTH sides reference the same specific thing (an event, a joke, a comment, an action) without either side explaining what it actually is — and knowing what it is would significantly change how a fair judgment is made.
+
+Examples of vague references worth asking about:
+- Both mention "the joke" but neither says what the joke was
+- Both reference "what happened last weekend" without details
+- Both talk about "the comment" without quoting it
+
+Do NOT ask if:
+- At least one side already explains the thing clearly enough
+- The missing detail wouldn't change the verdict
+- The stories are generally clear about what happened
+
+If you detect a vague reference worth clarifying, return a SHORT, casual question. The tone should be like a curious friend — warm, not interrogating. One sentence max. Be specific about what's missing.
+
+If both stories are clear enough, return null.
+
+Return ONLY a JSON object: {"clarification_question": "your question here" } or {"clarification_question": null}`
+            },
+            { role: "user", content: contextParts }
+          ],
+        }),
+      });
+
+      if (!resp.ok) throw new Error("AI gateway error");
+      const data = await resp.json();
+      let content = data.choices[0].message.content.trim();
+      // Strip markdown code fences if present
+      content = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      try {
+        const parsed = JSON.parse(content);
+        return new Response(JSON.stringify({ clarification_question: parsed.clarification_question || null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } catch {
+        return new Response(JSON.stringify({ clarification_question: null }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     if (!story || story.length < 20) {
@@ -149,7 +214,6 @@ Keep each bullet to ONE clear sentence. No paragraphs. Address the user in secon
 1. Organizes their input into a clear, logical narrative
 2. Identifies specific pain points (concrete issues causing friction)
 3. Highlights areas of emotional dissatisfaction (feelings of being unheard, disrespected, etc.)
-4. Detects if the story references something specific but never explains what it actually is (e.g., "the joke was too mean" without saying what the joke was, or "what they did last week" without explaining what happened). If knowing this detail would significantly help judge the situation fairly, generate a short, casual clarification question. If the story is clear enough, leave clarification_question as null.
 
 IMPORTANT: The input may come from voice dictation — it can be messy, rambling, repetitive, full of filler words ("like", "you know", "basically"), slang, or stream-of-consciousness. Your job is to cut through the noise and extract the real issues. Treat informal speech the same as polished writing — the substance matters, not the grammar.
 
@@ -157,12 +221,6 @@ Be neutral, empathetic, and precise. Use markdown formatting. Structure the outp
 - **Summary**: 2-3 sentence overview of the situation
 - **Key Pain Points**: Bullet list of specific issues
 - **Emotional Undertones**: What emotions are driving this conflict
-
-The clarification question (if any) should be:
-- Casual and warm, like a curious friend — NOT like an interrogation
-- One sentence max
-- Specific about what's missing (e.g., "Just curious — what was the joke about?" not "Can you provide more details?")
-- Only ask if the missing detail would genuinely change how a fair judgment is made
 Keep the entire review concise — no more than 200 words.`
         },
         { role: "user", content: `${userName || "This person"}'s story:\n\n${story}` }
@@ -185,10 +243,6 @@ Keep the entire review concise — no more than 200 words.`
                 type: "array",
                 items: { type: "string" },
                 description: "List of emotional themes driving the conflict"
-              },
-              clarification_question: {
-                type: "string",
-                description: "A casual, short question asking about a vague reference that would help judge fairly. Null if story is clear enough.",
               },
             },
             required: ["summary", "pain_points", "emotional_undertones"],
