@@ -426,7 +426,15 @@ const PartnerInputStep = ({
               </label>
               <VoiceInputButton
                 onTranscript={(text) => setPartnerStory((prev) => prev + (prev ? ' ' : '') + text)}
-                onInterim={setInterimVoice}
+                onInterim={(text) => {
+                  setInterimVoice(text);
+                  requestAnimationFrame(() => {
+                    if (partnerTextareaRef.current) {
+                      partnerTextareaRef.current.scrollTop = partnerTextareaRef.current.scrollHeight;
+                    }
+                  });
+                }}
+                onListeningChange={setVoiceListening}
               />
             </div>
             <textarea
