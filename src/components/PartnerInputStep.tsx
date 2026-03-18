@@ -27,6 +27,7 @@ interface PartnerInputStepProps {
   mode?: 'quick' | 'real_talk';
   shareText?: string;
   inviteSummary?: string;
+  onRefreshCheck?: () => Promise<void>;
 }
 
 const WAITING_TIPS = [
