@@ -113,11 +113,8 @@ const MutualReview = () => {
       .update({ [field]: true } as any)
       .eq('id', caseData.id);
     setCaseData((prev: any) => ({ ...prev, [field]: true }));
-    // Check if both are now ready
-    const otherReady = isA ? caseData?.side_b_ready : caseData?.side_a_ready;
-    if (otherReady) {
-      navigate(`/case/${token}/result`);
-    }
+    // Navigate immediately — the other side will follow via realtime
+    navigate(`/case/${token}/result`);
   };
 
   if (loading) {
