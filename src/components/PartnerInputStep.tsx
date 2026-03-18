@@ -130,7 +130,12 @@ const PartnerInputStep = ({
     >
       <InviteShareCard
         open={inviteCardOpen}
-        onClose={() => setInviteCardOpen(false)}
+        onClose={() => {
+          setInviteCardOpen(false);
+          // After sharing card, show success toast and go to waiting
+          toast({ title: '✅ ' + (t('partner.card_sent') || 'Message sent successfully!') });
+          setCurrentMode('waiting');
+        }}
         shareLink={shareLink}
         shareText={resolvedShareText}
         shareSummary={inviteSummary}
