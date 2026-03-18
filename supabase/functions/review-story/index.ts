@@ -39,11 +39,14 @@ serve(async (req) => {
             {
               role: "system",
               content: `Write one short invite summary for the other partner.
-Summarize what the conflict is actually about in a way that feels specific and complete, based only on the provided context.
-Capture BOTH sides of the tension — what happened AND how the person feels about the other's reaction. For example, if someone says "I told a joke and she thinks it's disrespectful but I think she's overreacting," the summary should reflect both the joke issue AND the disagreement about the reaction, not just one side.
-Keep it to 15 words or fewer.
-No quotes. No punctuation. No emojis. No names. No vague fillers like "relationship issue" or "a disagreement" unless there is truly no detail.
-Return ONLY the summary text.`
+Read the user's story carefully. In your own words, summarize what the argument is about in one natural, grammatically correct sentence.
+Capture BOTH sides of the tension — the issue itself AND their feeling about the other person's reaction. For example, if someone says "I told a joke and she got mad but I think she's overreacting," a good summary would be: "whether a joke crossed the line or the reaction was too much"
+Rules:
+- Must be a natural, readable English phrase — not keywords or fragments
+- 15 words max
+- No quotes, no punctuation at the end, no emojis, no names
+- No vague fillers like "a disagreement" or "relationship issue"
+- Return ONLY the summary text, nothing else.`
             },
             { role: "user", content: contextParts }
           ],
