@@ -563,9 +563,10 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, shareSummary, ti
           <motion.div
             className="w-full max-w-sm overflow-auto rounded-[28px] border border-border/70 bg-background p-5 shadow-xl"
             style={{ maxHeight: '90vh' }}
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
+            initial={{ y: 60, opacity: 0, scale: 0.97 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 40, opacity: 0, scale: 0.97 }}
+            transition={{ type: 'spring', damping: 22, stiffness: 260 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-4">
