@@ -41,6 +41,7 @@ const App = () => (
                   <Route path="/" element={<Index />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/case/:token/side/:side" element={<WritePerspective />} />
+                  <Route path="/case/:token/review" element={<MutualReview />} />
                   <Route path="/case/:token/result" element={<JudgmentResult />} />
                   <Route path="/history" element={<CaseHistory />} />
                   <Route path="/report" element={<MonthlyReport />} />
