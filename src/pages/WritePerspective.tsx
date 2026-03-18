@@ -45,6 +45,8 @@ const WritePerspective = () => {
   const [name, setName] = useState('');
   const [story, setStory] = useState('');
   const [interimVoice, setInterimVoice] = useState('');
+  const [voiceListening, setVoiceListening] = useState(false);
+  const storyTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [suggestion, setSuggestion] = useState('');
@@ -469,19 +471,34 @@ const WritePerspective = () => {
                 </label>
                 <VoiceInputButton
                   onTranscript={(text) => setStory((prev) => prev + (prev ? ' ' : '') + text)}
-                  onInterim={setInterimVoice}
+                  onInterim={(text) => {
+                    setInterimVoice(text);
+                    requestAnimationFrame(() => {
+                      if (storyTextareaRef.current) {
+                        storyTextareaRef.current.scrollTop = storyTextareaRef.current.scrollHeight;
+                      }
+                    });
+                  }}
+                  onListeningChange={setVoiceListening}
                 />
               </div>
               <div>
                 <textarea
+                  ref={storyTextareaRef}
                   value={interimVoice ? story + (story ? ' ' : '') + interimVoice : story}
                   onChange={(e) => {
                     setStory(e.target.value);
                     setInterimVoice('');
                   }}
                   placeholder={isQuick ? t('write.quick_placeholder') : t('write.story_placeholder')}
-                  className={`w-full p-3 rounded-xl bg-secondary border-2 border-border text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'}`}
+                  className={`w-full p-3 rounded-xl bg-secondary border-2 text-sm font-body resize-none focus:outline-none focus:ring-2 focus:ring-primary ${isQuick ? 'h-24' : 'h-40'} ${voiceListening ? 'border-destructive/60 animate-pulse' : 'border-border'}`}
                 />
+                {voiceListening && (
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                    <span className="text-xs text-destructive font-body">Listening…</span>
+                  </div>
+                )}
               </div>
               <div className="flex justify-between items-center mt-1">
                 <p className="text-xs text-muted-foreground font-body">{story.length} {t('write.chars')}</p>

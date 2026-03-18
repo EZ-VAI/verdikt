@@ -7,10 +7,11 @@ import { LANGUAGES } from '@/lib/i18n';
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
   onInterim?: (text: string) => void;
+  onListeningChange?: (listening: boolean) => void;
   disabled?: boolean;
 }
 
-const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButtonProps) => {
+const VoiceInputButton = ({ onTranscript, onInterim, onListeningChange, disabled }: VoiceInputButtonProps) => {
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
@@ -20,6 +21,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
     if (listening) {
       recognitionRef.current?.stop();
       setListening(false);
+      onListeningChange?.(false);
       return;
     }
 
@@ -85,6 +87,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
     recognition.onerror = (event: any) => {
       console.error('Speech recognition error:', event.error);
       setListening(false);
+      onListeningChange?.(false);
       if (event.error === 'not-allowed') {
         toast({ title: 'Microphone access denied. Check browser settings.', variant: 'destructive' });
       } else if (event.error === 'network') {
@@ -102,6 +105,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
         lastInterim = '';
       }
       setListening(false);
+      onListeningChange?.(false);
       if (onInterim) onInterim('');
     };
 
@@ -109,6 +113,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
     try {
       recognition.start();
       setListening(true);
+      onListeningChange?.(true);
       // Release the permission stream after recognition has started
       if (permStream) {
         permStream.getTracks().forEach(track => track.stop());
@@ -120,7 +125,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, disabled }: VoiceInputButto
       }
       toast({ title: 'Could not start voice input. Try again.', variant: 'destructive' });
     }
-  }, [listening, onTranscript, toast, lang]);
+  }, [listening, onTranscript, onListeningChange, toast, lang]);
 
   return (
     <button
