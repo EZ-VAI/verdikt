@@ -431,7 +431,10 @@ const InviteShareCard = ({ open, onClose, shareLink, shareText, shareSummary, ti
   const copy = useMemo(() => getInviteCopy(isZh), [isZh]);
   const trimmedSummary = shareSummary?.trim();
   const shareMessage = useMemo(
-    () => shareText || `${copy.headline} ${shareLink}`,
+    () => {
+      const raw = shareText || `${copy.headline} {link}`;
+      return raw.replace('{link}', shareLink);
+    },
     [copy.headline, shareLink, shareText],
   );
 

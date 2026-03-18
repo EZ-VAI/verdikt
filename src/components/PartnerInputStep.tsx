@@ -66,7 +66,7 @@ const PartnerInputStep = ({
   const isQuick = mode === 'quick';
   const minChars = isQuick ? 1 : 80;
 
-  const resolvedShareText = shareText || (isQuick ? t('partner.share_text_quick') : t('partner.share_text'));
+  const resolvedShareText = (shareText || (isQuick ? t('partner.share_text_quick') : t('partner.share_text'))).replace('{link}', shareLink);
 
   useEffect(() => {
     if (currentMode !== 'waiting') return;
@@ -86,7 +86,6 @@ const PartnerInputStep = ({
       await navigator.share({
         title: t('partner.invite_link_title'),
         text: resolvedShareText,
-        url: shareLink,
       });
       setCurrentMode('waiting');
       return true;
