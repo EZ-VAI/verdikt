@@ -181,6 +181,14 @@ export async function updateCaseInviteSummary(caseId: string, inviteSummary: str
   if (error) throw error;
 }
 
+export async function updateCaseClarification(caseId: string, question: string, answer: string) {
+  const { error } = await supabase
+    .from('cases')
+    .update({ clarification_question: question, clarification_answer: answer } as any)
+    .eq('id', caseId);
+  if (error) throw error;
+}
+
 export function subscribeToCaseChanges(caseId: string, callback: (payload: any) => void) {
   return supabase
     .channel(`case-${caseId}`)
