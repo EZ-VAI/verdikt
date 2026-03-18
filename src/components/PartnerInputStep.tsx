@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock, Link2 } from 'lucide-react';
+import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock, Link2, RefreshCw } from 'lucide-react';
 import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
 
@@ -27,6 +27,7 @@ interface PartnerInputStepProps {
   mode?: 'quick' | 'real_talk';
   shareText?: string;
   inviteSummary?: string;
+  onRefreshCheck?: () => Promise<void>;
 }
 
 const WAITING_TIPS = [
@@ -51,7 +52,9 @@ const PartnerInputStep = ({
   mode = 'real_talk',
   shareText,
   inviteSummary,
+  onRefreshCheck,
 }: PartnerInputStepProps) => {
+  const [refreshing, setRefreshing] = useState(false);
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
   const [interimVoice, setInterimVoice] = useState('');
@@ -286,6 +289,20 @@ const PartnerInputStep = ({
             <p className="mt-1 max-w-[260px] text-center font-body text-xs text-muted-foreground">
               {t('partner.waiting_subtitle')}
             </p>
+            {onRefreshCheck && (
+              <button
+                onClick={async () => {
+                  setRefreshing(true);
+                  try { await onRefreshCheck(); } catch { /* handled by parent */ }
+                  setTimeout(() => setRefreshing(false), 800);
+                }}
+                disabled={refreshing}
+                className="mt-3 flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary border border-border text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? 'Checking...' : 'Check status'}
+              </button>
+            )}
           </div>
 
           <AnimatePresence mode="wait">

@@ -603,6 +603,14 @@ const WritePerspective = () => {
             mode={mode}
             shareText={shareText}
             inviteSummary={inviteSummary}
+            onRefreshCheck={async () => {
+              if (!caseData?.id) return;
+              const fresh = await getCaseByToken(token!);
+              setCaseData(fresh);
+              if (fresh.status === 'ready') {
+                navigate(`/case/${token}/review`);
+              }
+            }}
           />
         )}
       </div>

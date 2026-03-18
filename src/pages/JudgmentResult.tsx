@@ -429,7 +429,8 @@ const JudgmentResult = () => {
   const judge = getJudgeAvatar(judgeId);
   const judgeStyle = JUDGE_STYLE_MAP[judgeId] || JUDGE_STYLE_MAP.default;
   const judgeDisplayName = isZh ? judgeStyle.labelZh : judgeStyle.labelEn;
-  const judgeTakePrefix = `${judgeDisplayName} ${isZh ? t(`result.${judgeStyle.verbZh}`) : t(`result.${judgeStyle.verbEn}`)}`;
+  const judgeVerb = isZh ? judgeStyle.verbZh : t(`result.judge_${judgeStyle.verbEn}`);
+  const judgeTakePrefix = `${judgeDisplayName} ${judgeVerb}`;
 
   // IRON LAW: percentages must always total exactly 100
   const [sideAPercent, sideBPercent] = normalizePercents(
