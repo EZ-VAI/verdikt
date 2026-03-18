@@ -188,6 +188,11 @@ const JudgmentResult = () => {
   const [tauntDelivered, setTauntDelivered] = useState(false);
   const [showTauntOverlay, setShowTauntOverlay] = useState(false);
   const [showRubItIn, setShowRubItIn] = useState(false);
+  const [clarificationQuestion, setClarificationQuestion] = useState<string | null>(null);
+  const [clarificationAnswer, setClarificationAnswer] = useState('');
+  const [clarificationSkipped, setClarificationSkipped] = useState(false);
+  const [clarificationLoading, setClarificationLoading] = useState(false);
+  const clarificationCheckedRef = useRef(false);
   const { isInstalled, triggerInstall } = useInstallPrompt();
   // Preload deliberating + reveal videos as early as possible for stability.
   usePreloadVideo(deliberatingVideo);
