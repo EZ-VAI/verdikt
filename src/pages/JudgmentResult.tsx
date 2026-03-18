@@ -305,6 +305,27 @@ const JudgmentResult = () => {
     if (viewerIsLoser) setShowTauntOverlay(true);
   }, [caseData?.status, revealDone]);
 
+  // Detect clarification when both stories are ready
+  useEffect(() => {
+    if (!caseData || caseData.status === 'judged' || clarificationCheckedRef.current) return;
+    if (!caseData.side_a_story || !caseData.side_b_story) return;
+    clarificationCheckedRef.current = true;
+    setClarificationLoading(true);
+    detectClarification(
+      caseData.side_a_story,
+      caseData.side_b_story,
+      caseData.side_a_name,
+      caseData.side_b_name,
+      caseData.topic
+    ).then((result) => {
+      setClarificationQuestion(result.clarification_question || null);
+    }).catch(() => {
+      // Non-critical
+    }).finally(() => {
+      setClarificationLoading(false);
+    });
+  }, [caseData?.id, caseData?.side_a_story, caseData?.side_b_story]);
+
   const handleSendTaunt = async (tauntType: string) => {
     if (!caseData?.id) return;
     setTauntSending(true);
