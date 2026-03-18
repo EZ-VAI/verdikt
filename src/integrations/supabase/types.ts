@@ -66,11 +66,13 @@ export type Database = {
           side_a_avatar: number | null
           side_a_name: string | null
           side_a_percentage: number | null
+          side_a_ready: boolean
           side_a_story: string | null
           side_a_summary: string | null
           side_b_avatar: number | null
           side_b_name: string | null
           side_b_percentage: number | null
+          side_b_ready: boolean
           side_b_story: string | null
           side_b_summary: string | null
           status: string
@@ -102,11 +104,13 @@ export type Database = {
           side_a_avatar?: number | null
           side_a_name?: string | null
           side_a_percentage?: number | null
+          side_a_ready?: boolean
           side_a_story?: string | null
           side_a_summary?: string | null
           side_b_avatar?: number | null
           side_b_name?: string | null
           side_b_percentage?: number | null
+          side_b_ready?: boolean
           side_b_story?: string | null
           side_b_summary?: string | null
           status?: string
@@ -138,11 +142,13 @@ export type Database = {
           side_a_avatar?: number | null
           side_a_name?: string | null
           side_a_percentage?: number | null
+          side_a_ready?: boolean
           side_a_story?: string | null
           side_a_summary?: string | null
           side_b_avatar?: number | null
           side_b_name?: string | null
           side_b_percentage?: number | null
+          side_b_ready?: boolean
           side_b_story?: string | null
           side_b_summary?: string | null
           status?: string
