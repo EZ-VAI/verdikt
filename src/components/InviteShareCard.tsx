@@ -156,8 +156,8 @@ function getInviteCopy(isZh: boolean): InviteCardCopy {
       eyebrow: '给你的一张邀请卡',
       headline: '我想听听你的版本。',
       supporting: 'Verdikt 会听完双方，再做判断。',
-      cta: '链接在消息里',
-      linkHint: '打开下面这个链接即可进入',
+      cta: '扫描二维码',
+      linkHint: '或点击消息里的链接加入',
       signature: '不是为了赢，只是想更公平一点。',
     };
   }
@@ -166,8 +166,8 @@ function getInviteCopy(isZh: boolean): InviteCardCopy {
     eyebrow: 'A note before the verdict',
     headline: 'I want your side too.',
     supporting: 'Verdikt hears both sides before it decides.',
-    cta: 'Open the link in the message',
-    linkHint: 'Use the link below to join',
+    cta: 'Scan the QR code',
+    linkHint: 'or click on the link below',
     signature: 'Not to win — just to make this fairer.',
   };
 }
@@ -422,10 +422,7 @@ async function drawInviteCard(
   ctx.font = `600 ${isStory ? 16 : 13}px Nunito, system-ui`;
   wrapText(ctx, copy.linkHint, textX, y + (isStory ? 72 : 54), accessW - (textX - accessX) - 20, isStory ? 22 : 18, 2);
 
-  const shortLink = shareLink.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
-  ctx.fillStyle = theme.badgeText;
-  ctx.font = `800 ${isStory ? 17 : 13}px Nunito, system-ui`;
-  wrapText(ctx, shortLink, accessX + 20, y + accessH - (isStory ? 36 : 28), accessW - 40, isStory ? 22 : 16, 1);
+  // URL removed — link is already in the shared message
 
   // Footer branding
   ctx.textAlign = 'center';
