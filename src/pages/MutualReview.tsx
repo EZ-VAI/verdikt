@@ -322,8 +322,31 @@ const MutualReview = () => {
             </motion.button>
           </div>
 
-          {/* Status text */}
+          {/* Status text & See Verdict */}
           <AnimatePresence mode="wait">
+            {myReady && theirReady && (
+              <motion.div
+                key="see-verdict"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="space-y-2"
+              >
+                <motion.button
+                  onClick={handleSeeVerdict}
+                  className="w-full py-4 rounded-2xl font-bold text-sm text-primary-foreground shadow-lg"
+                  style={{
+                    background: 'linear-gradient(135deg, hsl(24 100% 57%), hsl(350 100% 65%))',
+                  }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  🔥 See Verdict
+                </motion.button>
+                <p className="text-center text-xs text-muted-foreground font-body">
+                  Either of you can tap — both will see the verdict together
+                </p>
+              </motion.div>
+            )}
             {myReady && !theirReady && (
               <motion.p
                 key="waiting"
