@@ -52,7 +52,9 @@ const PartnerInputStep = ({
   mode = 'real_talk',
   shareText,
   inviteSummary,
+  onRefreshCheck,
 }: PartnerInputStepProps) => {
+  const [refreshing, setRefreshing] = useState(false);
   const [currentMode, setCurrentMode] = useState<'choose' | 'share' | 'waiting' | 'avatar' | 'type' | 'review'>('choose');
   const [partnerStory, setPartnerStory] = useState('');
   const [interimVoice, setInterimVoice] = useState('');
