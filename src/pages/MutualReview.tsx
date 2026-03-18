@@ -47,7 +47,12 @@ const MutualReview = () => {
     });
   }, [token]);
 
-  // Realtime sync
+  // Realtime sync — use ref to avoid stale closures
+  const navigateRef = useRef(navigate);
+  const tokenRef = useRef(token);
+  navigateRef.current = navigate;
+  tokenRef.current = token;
+
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
@@ -55,7 +60,7 @@ const MutualReview = () => {
       setCaseData(updated);
       // If status changed to deliberating or judged, navigate both devices
       if (updated.status === 'deliberating' || updated.status === 'judged') {
-        navigate(`/case/${token}/result`);
+        navigateRef.current(`/case/${tokenRef.current}/result`);
       }
     });
     return () => { channel.unsubscribe(); };
