@@ -5,9 +5,10 @@ import "./index.css";
 
 // Auto-update: check every 60s, reload immediately when new SW activates
 const updateSW = registerSW({
-  onNeedRefresh() {
-    // Automatically reload to apply the update
-    updateSW(true);
+  async onNeedRefresh() {
+    // Activate new service worker, then reload the page
+    await updateSW(true);
+    window.location.reload();
   },
   onOfflineReady() {
     console.log("App ready for offline use");
