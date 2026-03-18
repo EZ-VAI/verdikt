@@ -87,10 +87,11 @@ const PartnerInputStep = ({
         title: t('partner.invite_link_title'),
         text: resolvedShareText,
       });
+      toast({ title: '✅ ' + (t('partner.card_sent') || 'Message sent successfully!') });
       setCurrentMode('waiting');
       return true;
     } catch {
-      setCurrentMode('share');
+      // User cancelled share — don't transition
       return false;
     }
   }, [shareLink, resolvedShareText, t]);
