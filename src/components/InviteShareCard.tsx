@@ -247,17 +247,14 @@ async function drawInviteCard(
   const judge = getJudgeAvatar(getSavedJudgeId());
   const pad = isStory ? 56 : 48;
   const panelW = W - pad * 2;
-  const panelH = isStory ? 844 : 520;
   const panelX = pad;
-  const panelY = isStory ? 150 : 100;
+  const panelY = isStory ? 120 : 80;
+
   const qrDataUrl = await QRCode.toDataURL(shareLink, {
     errorCorrectionLevel: 'M',
     margin: 1,
-    width: isStory ? 180 : 140,
-    color: {
-      dark: '#111111',
-      light: '#0000',
-    },
+    width: isStory ? 160 : 120,
+    color: { dark: '#2C2420', light: '#0000' },
   });
   const qrImage = new Image();
   qrImage.src = qrDataUrl;
@@ -266,154 +263,195 @@ async function drawInviteCard(
     qrImage.onerror = () => reject(new Error('QR load failed'));
   });
 
+  // Draw background
   drawBackdrop(ctx, W, H, theme);
 
-  roundRect(ctx, panelX, panelY, panelW, panelH, isStory ? 42 : 34);
+  // --- Measure content to compute panel height ---
+  const innerPad = isStory ? 44 : 36;
+  const contentW = panelW - innerPad * 2;
+  let contentH = 0;
+
+  // Judge badge + eyebrow row
+  const badgeSize = isStory ? 80 : 64;
+  contentH += badgeSize + (isStory ? 28 : 22); // badge row + gap
+
+  // Headline
+  ctx.font = `900 ${isStory ? 46 : 34}px Nunito, system-ui`;
+  const headlineLines = measureWrappedLines(ctx, copy.headline, contentW, 3);
+  const headlineLineH = isStory ? 54 : 40;
+  contentH += headlineLines * headlineLineH + (isStory ? 10 : 8);
+
+  // Supporting text
+  ctx.font = `600 ${isStory ? 20 : 16}px Nunito, system-ui`;
+  const supportLines = measureWrappedLines(ctx, copy.supporting, contentW, 2);
+  contentH += supportLines * (isStory ? 30 : 22) + (isStory ? 24 : 18);
+
+  // Summary block (the hero)
+  const hasSummary = !!shareSummary?.trim();
+  const summaryBlockH = hasSummary ? (isStory ? 180 : 140) : 0;
+  contentH += summaryBlockH + (hasSummary ? (isStory ? 24 : 18) : 0);
+
+  // Signature pill
+  contentH += (isStory ? 68 : 56) + (isStory ? 24 : 18);
+
+  // QR / link section
+  const qrSize = isStory ? 120 : 96;
+  const accessH = isStory ? 160 : 124;
+  contentH += accessH;
+
+  const panelH = contentH + innerPad * 2;
+
+  // Draw panel
+  roundRect(ctx, panelX, panelY, panelW, panelH, isStory ? 36 : 28);
   ctx.fillStyle = theme.panel;
   ctx.fill();
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.5;
   ctx.strokeStyle = theme.panelStroke;
   ctx.stroke();
 
-  let y = panelY + (isStory ? 48 : 38);
-  await drawJudgeBadge(ctx, panelX + (isStory ? 44 : 36), y, theme, isStory, judge.src);
+  // --- Draw content ---
+  let y = panelY + innerPad;
 
+  // Judge badge
+  await drawJudgeBadge(ctx, panelX + innerPad, y, theme, isStory, judge.src);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = theme.badgeText;
-  ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
-  ctx.fillText(copy.eyebrow, panelX + (isStory ? 156 : 128), y + (isStory ? 32 : 28));
+  ctx.font = `700 ${isStory ? 17 : 14}px Nunito, system-ui`;
+  ctx.fillText(copy.eyebrow, panelX + innerPad + badgeSize + (isStory ? 18 : 14), y + badgeSize / 2);
+  y += badgeSize + (isStory ? 28 : 22);
 
-  y += isStory ? 132 : 108;
-
+  // Headline
   ctx.textBaseline = 'top';
   ctx.fillStyle = theme.headline;
-  ctx.font = `900 ${isStory ? 54 : 38}px Nunito, system-ui`;
-  y = wrapText(ctx, copy.headline, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 62 : 44, 3);
+  ctx.font = `900 ${isStory ? 46 : 34}px Nunito, system-ui`;
+  y = wrapText(ctx, copy.headline, panelX + innerPad, y, contentW, headlineLineH, 3);
+  y += isStory ? 10 : 8;
 
-  y += isStory ? 16 : 12;
+  // Supporting
   ctx.fillStyle = theme.supporting;
-  ctx.font = `600 ${isStory ? 22 : 17}px Nunito, system-ui`;
-  y = wrapText(ctx, copy.supporting, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 34 : 26, 3);
+  ctx.font = `600 ${isStory ? 20 : 16}px Nunito, system-ui`;
+  y = wrapText(ctx, copy.supporting, panelX + innerPad, y, contentW, isStory ? 30 : 22, 2);
+  y += isStory ? 24 : 18;
 
-  if (shareSummary?.trim()) {
-    y += isStory ? 28 : 20;
-    const summaryX = panelX + (isStory ? 44 : 36);
-    const summaryW = panelW - (isStory ? 88 : 72);
-    const summaryH = isStory ? 148 : 116;
+  // Summary block — the central hero
+  if (hasSummary) {
+    const summaryX = panelX + innerPad;
+    const summaryW = contentW;
 
-    if (style === 'playful') {
-      roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
-      ctx.fillStyle = theme.badgeFill;
+    // Draw summary container with gradient left accent
+    roundRect(ctx, summaryX, y, summaryW, summaryBlockH, isStory ? 24 : 18);
+
+    if (style === 'urgent') {
+      ctx.fillStyle = 'rgba(255, 245, 228, 0.06)';
       ctx.fill();
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.badgeStroke;
+      ctx.strokeStyle = 'rgba(255, 122, 138, 0.20)';
       ctx.stroke();
-      roundRect(ctx, summaryX + 16, y + 16, 8, summaryH - 32, 8);
-      ctx.fillStyle = theme.ctaFill;
-      ctx.fill();
-    } else if (style === 'urgent') {
-      roundRect(ctx, summaryX, y, summaryW, summaryH, 28);
-      ctx.fillStyle = 'rgba(255, 245, 239, 0.04)';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(255, 217, 197, 0.22)';
-      ctx.stroke();
-      const glow = ctx.createLinearGradient(summaryX, y, summaryX + summaryW, y + summaryH);
-      glow.addColorStop(0, 'rgba(255, 217, 197, 0.18)');
-      glow.addColorStop(1, 'rgba(170, 70, 46, 0.04)');
-      ctx.fillStyle = glow;
-      ctx.fill();
-      roundRect(ctx, summaryX + 20, y + 18, summaryW - 40, 2, 1);
-      ctx.fillStyle = 'rgba(255, 217, 197, 0.5)';
-      ctx.fill();
     } else {
-      roundRect(ctx, summaryX, y, summaryW, summaryH, 20);
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fillStyle = style === 'playful' ? 'rgba(255, 245, 228, 0.95)' : 'rgba(255, 252, 248, 0.90)';
       ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(34, 28, 24, 0.12)';
+      ctx.strokeStyle = style === 'playful' ? 'rgba(255, 77, 106, 0.12)' : 'rgba(44, 36, 32, 0.08)';
       ctx.stroke();
     }
 
-    ctx.fillStyle = theme.badgeText;
-    ctx.font = `800 ${isStory ? 16 : 13}px Nunito, system-ui`;
-    ctx.textBaseline = 'top';
-    ctx.fillText('ARGUMENT AT A GLANCE', summaryX + (style === 'playful' ? 40 : 24), y + 22);
+    // Left accent bar (gradient pink → orange)
+    const accentBarW = isStory ? 5 : 4;
+    const accentBarH = summaryBlockH - (isStory ? 40 : 32);
+    const accentBarX = summaryX + (isStory ? 20 : 16);
+    const accentBarY = y + (isStory ? 20 : 16);
+    const barGrad = ctx.createLinearGradient(accentBarX, accentBarY, accentBarX, accentBarY + accentBarH);
+    barGrad.addColorStop(0, '#FF4D6A');
+    barGrad.addColorStop(1, '#FF6B35');
+    roundRect(ctx, accentBarX, accentBarY, accentBarW, accentBarH, accentBarW / 2);
+    ctx.fillStyle = barGrad;
+    ctx.fill();
 
+    // Summary text
+    const textStartX = summaryX + (isStory ? 40 : 32);
+    const textMaxW = summaryW - (isStory ? 60 : 48);
     ctx.fillStyle = theme.headline;
-    ctx.font = `800 ${isStory ? 30 : 22}px Nunito, system-ui`;
-    wrapText(
-      ctx,
-      shareSummary.trim(),
-      summaryX + (style === 'playful' ? 40 : 24),
-      y + (isStory ? 54 : 44),
-      summaryW - (style === 'playful' ? 64 : 48),
-      isStory ? 34 : 26,
-      3,
-    );
+    ctx.font = `800 ${isStory ? 26 : 20}px Nunito, system-ui`;
+    ctx.textBaseline = 'top';
+    wrapText(ctx, shareSummary!.trim(), textStartX, y + (isStory ? 24 : 18), textMaxW, isStory ? 36 : 28, 4);
 
-    y += summaryH;
+    y += summaryBlockH + (isStory ? 24 : 18);
   }
 
-  y += isStory ? 24 : 18;
-  roundRect(ctx, panelX + (isStory ? 44 : 36), y, panelW - (isStory ? 88 : 72), isStory ? 88 : 72, 24);
+  // Signature pill
+  const sigPillH = isStory ? 68 : 56;
+  roundRect(ctx, panelX + innerPad, y, contentW, sigPillH, isStory ? 20 : 16);
   ctx.fillStyle = theme.badgeFill;
   ctx.fill();
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1;
   ctx.strokeStyle = theme.badgeStroke;
   ctx.stroke();
-
   ctx.fillStyle = theme.supporting;
-  ctx.font = `700 ${isStory ? 20 : 16}px Nunito, system-ui`;
+  ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
   ctx.textBaseline = 'middle';
-  ctx.fillText(copy.signature, panelX + (isStory ? 68 : 56), y + (isStory ? 44 : 36));
+  ctx.fillText(copy.signature, panelX + innerPad + (isStory ? 22 : 18), y + sigPillH / 2);
+  y += sigPillH + (isStory ? 24 : 18);
 
-  const accessY = panelY + panelH - (isStory ? 260 : 184);
-  const accessH = isStory ? 198 : 146;
-  const accessX = panelX + (isStory ? 44 : 36);
-  const accessW = panelW - (isStory ? 88 : 72);
-  const qrSize = isStory ? 132 : 102;
+  // QR / link access section
+  const accessX = panelX + innerPad;
+  const accessW = contentW;
 
-  roundRect(ctx, accessX, accessY, accessW, accessH, 28);
+  roundRect(ctx, accessX, y, accessW, accessH, isStory ? 24 : 18);
   ctx.fillStyle = theme.badgeFill;
   ctx.fill();
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1;
   ctx.strokeStyle = theme.badgeStroke;
   ctx.stroke();
 
-  const qrBoxX = accessX + (isStory ? 24 : 18);
-  const qrBoxY = accessY + (isStory ? 24 : 20);
-  roundRect(ctx, qrBoxX, qrBoxY, qrSize, qrSize, 20);
+  const qrBoxX = accessX + (isStory ? 20 : 16);
+  const qrBoxY = y + (accessH - qrSize) / 2;
+  roundRect(ctx, qrBoxX, qrBoxY, qrSize, qrSize, isStory ? 16 : 12);
   ctx.fillStyle = 'rgba(255,255,255,0.96)';
   ctx.fill();
-  ctx.drawImage(qrImage, qrBoxX + 10, qrBoxY + 10, qrSize - 20, qrSize - 20);
+  ctx.drawImage(qrImage, qrBoxX + 8, qrBoxY + 8, qrSize - 16, qrSize - 16);
 
-  const textX = qrBoxX + qrSize + (isStory ? 24 : 18);
+  const textX = qrBoxX + qrSize + (isStory ? 20 : 16);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillStyle = theme.headline;
-  ctx.font = `800 ${isStory ? 21 : 17}px Nunito, system-ui`;
-  wrapText(ctx, copy.cta, textX, accessY + (isStory ? 28 : 24), accessW - (textX - accessX) - 24, isStory ? 28 : 22, 2);
+  ctx.font = `800 ${isStory ? 19 : 15}px Nunito, system-ui`;
+  wrapText(ctx, copy.cta, textX, y + (isStory ? 24 : 18), accessW - (textX - accessX) - 20, isStory ? 26 : 20, 2);
 
   ctx.fillStyle = theme.supporting;
-  ctx.font = `700 ${isStory ? 18 : 14}px Nunito, system-ui`;
-  wrapText(ctx, copy.linkHint, textX, accessY + (isStory ? 78 : 62), accessW - (textX - accessX) - 24, isStory ? 24 : 20, 2);
+  ctx.font = `600 ${isStory ? 16 : 13}px Nunito, system-ui`;
+  wrapText(ctx, copy.linkHint, textX, y + (isStory ? 72 : 54), accessW - (textX - accessX) - 20, isStory ? 22 : 18, 2);
 
-  const shortLink = shareLink
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/\/$/, '');
-  ctx.fillStyle = theme.headline;
-  ctx.font = `800 ${isStory ? 20 : 15}px Nunito, system-ui`;
-  wrapText(ctx, shortLink, accessX + 24, accessY + accessH - (isStory ? 48 : 34), accessW - 48, isStory ? 24 : 18, 1);
+  const shortLink = shareLink.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+  ctx.fillStyle = theme.badgeText;
+  ctx.font = `800 ${isStory ? 17 : 13}px Nunito, system-ui`;
+  wrapText(ctx, shortLink, accessX + 20, y + accessH - (isStory ? 36 : 28), accessW - 40, isStory ? 22 : 16, 1);
 
+  // Footer branding
   ctx.textAlign = 'center';
   ctx.fillStyle = theme.brand;
-  ctx.font = `700 ${isStory ? 18 : 15}px Nunito, system-ui`;
-  ctx.fillText('Shared via Verdikt', W / 2, H - (isStory ? 44 : 32));
+  ctx.font = `600 ${isStory ? 16 : 14}px Nunito, system-ui`;
+  ctx.fillText('Shared via Verdikt', W / 2, panelY + panelH + (isStory ? 36 : 28));
 
   return canvas;
+}
+
+function measureWrappedLines(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): number {
+  const words = text.split(/\s+/).filter(Boolean);
+  let line = '';
+  let lines = 0;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxW && line) {
+      lines++;
+      if (lines >= maxLines) return maxLines;
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines++;
+  return Math.min(lines, maxLines);
 }
 
 const InviteShareCard = ({ open, onClose, shareLink, shareText, shareSummary, title }: InviteShareCardProps) => {
