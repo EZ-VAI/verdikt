@@ -803,6 +803,8 @@ const translations: Record<Lang, Record<string, string>> = {
     'review.partner_feel': 'Ce que votre partenaire pourrait ressentir',
     'review.analyzing': 'Analyse...',
     'review.continue': "Passer à l'Étape Suivante",
+    'review.clarification_placeholder': 'Ajoutez un petit mot si vous voulez...',
+    'review.skip_clarification': 'Passer',
     'partner.title': 'Version du partenaire',
     'partner.subtitle': 'Obtenez leur perspective',
     'partner.now': 'Maintenant, leur version',
