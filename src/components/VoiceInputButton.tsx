@@ -125,7 +125,7 @@ const VoiceInputButton = ({ onTranscript, onInterim, onListeningChange, disabled
       }
       toast({ title: 'Could not start voice input. Try again.', variant: 'destructive' });
     }
-  }, [listening, onTranscript, toast, lang]);
+  }, [listening, onTranscript, onListeningChange, toast, lang]);
 
   return (
     <button
