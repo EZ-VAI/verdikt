@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock, Link2 } from 'lucide-react';
+import { Send, Share2, Loader2, CheckCircle2, ArrowRight, Copy, Check, Clock, Link2, RefreshCw } from 'lucide-react';
 import InviteShareCard from '@/components/InviteShareCard';
 import VoiceInputButton from '@/components/VoiceInputButton';
 
