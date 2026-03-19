@@ -544,7 +544,7 @@ const JudgmentResult = () => {
           </motion.div>
         )}
 
-        {bothSubmitted && !isJudged && !judging && (
+        {bothSubmitted && !isJudged && !judging && !isTransitioningToVerdict && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
             {[
               { label: caseData.side_a_name, story: caseData.side_a_story, color: SIDE_A_COLOR },
