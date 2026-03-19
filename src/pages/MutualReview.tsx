@@ -118,26 +118,22 @@ const MutualReview = () => {
   const handleSeeVerdict = async () => {
     if (!caseData?.id) return;
 
-    const { data: claimedTransition, error } = await supabase
+    // Try atomic claim: only one device will succeed in transitioning ready → deliberating
+    const { data: claimed } = await supabase
       .from('cases')
       .update({ status: 'deliberating' } as any)
       .eq('id', caseData.id)
       .eq('status', 'ready')
-      .select('id')
-      .maybeSingle();
+      .select('id');
 
-    if (error) {
-      toast({ title: 'Could not start verdict', variant: 'destructive' });
-      return;
-    }
-
-    if (claimedTransition) {
+    // If this device won the race (matched ≥1 row), kick off judgment
+    if (claimed && claimed.length > 0) {
       const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
       requestJudgment(caseData.id, savedJudgeId, lang).catch(() => {
         toast({ title: 'Could not start verdict', variant: 'destructive' });
       });
     }
-
+    // Whether we claimed or the other device did, navigate to result
     navigate(`/case/${token}/result`);
   };
 
