@@ -58,8 +58,28 @@ const MutualReview = () => {
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
       setCaseData(updated);
+      // If status moved to deliberating/judging/judged, navigate to result
       if (updated.status === 'deliberating' || updated.status === 'judging' || updated.status === 'judged') {
         navigateRef.current(`/case/${tokenRef.current}/result`);
+      }
+      // If both sides are now ready (passive device sees partner confirm), trigger verdict
+      if (updated.side_a_ready && updated.side_b_ready && updated.status === 'ready') {
+        // Small delay to let the active device claim first
+        setTimeout(() => {
+          supabase
+            .from('cases')
+            .update({ status: 'deliberating' } as any)
+            .eq('id', caseData.id)
+            .eq('status', 'ready')
+            .select('id')
+            .then(({ data: claimed }) => {
+              if (claimed && claimed.length > 0) {
+                const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
+                requestJudgment(caseData.id, savedJudgeId, langRef.current).catch(() => {});
+              }
+            });
+          navigateRef.current(`/case/${tokenRef.current}/result`);
+        }, 500);
       }
     });
     return () => { channel.unsubscribe(); };
