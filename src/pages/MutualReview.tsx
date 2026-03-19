@@ -105,6 +105,25 @@ const MutualReview = () => {
     setEditText('');
   };
 
+  const triggerVerdict = async () => {
+    if (!caseData?.id) return;
+    // Atomic claim: only one device transitions ready → deliberating
+    const { data: claimed } = await supabase
+      .from('cases')
+      .update({ status: 'deliberating' } as any)
+      .eq('id', caseData.id)
+      .eq('status', 'ready')
+      .select('id');
+
+    if (claimed && claimed.length > 0) {
+      const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
+      requestJudgment(caseData.id, savedJudgeId, lang).catch(() => {
+        toast({ title: 'Could not start verdict', variant: 'destructive' });
+      });
+    }
+    navigate(`/case/${token}/result`);
+  };
+
   const handleReady = async () => {
     if (!caseData?.id) return;
     const field = isA ? 'side_a_ready' : 'side_b_ready';
@@ -113,28 +132,12 @@ const MutualReview = () => {
       .update({ [field]: true } as any)
       .eq('id', caseData.id);
     setCaseData((prev: any) => ({ ...prev, [field]: true }));
-  };
 
-  const handleSeeVerdict = async () => {
-    if (!caseData?.id) return;
-
-    // Try atomic claim: only one device will succeed in transitioning ready → deliberating
-    const { data: claimed } = await supabase
-      .from('cases')
-      .update({ status: 'deliberating' } as any)
-      .eq('id', caseData.id)
-      .eq('status', 'ready')
-      .select('id');
-
-    // If this device won the race (matched ≥1 row), kick off judgment
-    if (claimed && claimed.length > 0) {
-      const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
-      requestJudgment(caseData.id, savedJudgeId, lang).catch(() => {
-        toast({ title: 'Could not start verdict', variant: 'destructive' });
-      });
+    // If the other side is already ready, both are now ready — trigger verdict immediately
+    const otherReady = isA ? caseData?.side_b_ready : caseData?.side_a_ready;
+    if (otherReady) {
+      triggerVerdict();
     }
-    // Whether we claimed or the other device did, navigate to result
-    navigate(`/case/${token}/result`);
   };
 
   if (loading) {
