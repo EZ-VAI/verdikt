@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Edit3, Check, X, Trash2, ArrowLeft, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { getCaseByToken, subscribeToCaseChanges } from '@/lib/api';
+import { getCaseByToken, requestJudgment, subscribeToCaseChanges } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import JudgeCat from '@/components/JudgeCat';
@@ -14,7 +14,7 @@ const MutualReview = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [caseData, setCaseData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -58,8 +58,7 @@ const MutualReview = () => {
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
       setCaseData(updated);
-      // If status changed to deliberating or judged, navigate both devices
-      if (updated.status === 'deliberating' || updated.status === 'judged') {
+      if (updated.status === 'deliberating' || updated.status === 'judging' || updated.status === 'judged') {
         navigateRef.current(`/case/${tokenRef.current}/result`);
       }
     });
@@ -118,11 +117,27 @@ const MutualReview = () => {
 
   const handleSeeVerdict = async () => {
     if (!caseData?.id) return;
-    // Update status to deliberating — realtime will push both devices to result
-    await supabase
+
+    const { data: claimedTransition, error } = await supabase
       .from('cases')
       .update({ status: 'deliberating' } as any)
-      .eq('id', caseData.id);
+      .eq('id', caseData.id)
+      .eq('status', 'ready')
+      .select('id')
+      .maybeSingle();
+
+    if (error) {
+      toast({ title: 'Could not start verdict', variant: 'destructive' });
+      return;
+    }
+
+    if (claimedTransition) {
+      const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
+      requestJudgment(caseData.id, savedJudgeId, lang).catch(() => {
+        toast({ title: 'Could not start verdict', variant: 'destructive' });
+      });
+    }
+
     navigate(`/case/${token}/result`);
   };
 
