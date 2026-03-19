@@ -52,14 +52,36 @@ const MutualReview = () => {
   const tokenRef = useRef(token);
   navigateRef.current = navigate;
   tokenRef.current = token;
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
       const updated = payload.new;
       setCaseData(updated);
+      // If status moved to deliberating/judging/judged, navigate to result
       if (updated.status === 'deliberating' || updated.status === 'judging' || updated.status === 'judged') {
         navigateRef.current(`/case/${tokenRef.current}/result`);
+      }
+      // If both sides are now ready (passive device sees partner confirm), trigger verdict
+      if (updated.side_a_ready && updated.side_b_ready && updated.status === 'ready') {
+        // Small delay to let the active device claim first
+        setTimeout(() => {
+          supabase
+            .from('cases')
+            .update({ status: 'deliberating' } as any)
+            .eq('id', caseData.id)
+            .eq('status', 'ready')
+            .select('id')
+            .then(({ data: claimed }) => {
+              if (claimed && claimed.length > 0) {
+                const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
+                requestJudgment(caseData.id, savedJudgeId, langRef.current).catch(() => {});
+              }
+            });
+          navigateRef.current(`/case/${tokenRef.current}/result`);
+        }, 500);
       }
     });
     return () => { channel.unsubscribe(); };
@@ -105,6 +127,25 @@ const MutualReview = () => {
     setEditText('');
   };
 
+  const triggerVerdict = async () => {
+    if (!caseData?.id) return;
+    // Atomic claim: only one device transitions ready → deliberating
+    const { data: claimed } = await supabase
+      .from('cases')
+      .update({ status: 'deliberating' } as any)
+      .eq('id', caseData.id)
+      .eq('status', 'ready')
+      .select('id');
+
+    if (claimed && claimed.length > 0) {
+      const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
+      requestJudgment(caseData.id, savedJudgeId, lang).catch(() => {
+        toast({ title: 'Could not start verdict', variant: 'destructive' });
+      });
+    }
+    navigate(`/case/${token}/result`);
+  };
+
   const handleReady = async () => {
     if (!caseData?.id) return;
     const field = isA ? 'side_a_ready' : 'side_b_ready';
@@ -113,28 +154,12 @@ const MutualReview = () => {
       .update({ [field]: true } as any)
       .eq('id', caseData.id);
     setCaseData((prev: any) => ({ ...prev, [field]: true }));
-  };
 
-  const handleSeeVerdict = async () => {
-    if (!caseData?.id) return;
-
-    // Try atomic claim: only one device will succeed in transitioning ready → deliberating
-    const { data: claimed } = await supabase
-      .from('cases')
-      .update({ status: 'deliberating' } as any)
-      .eq('id', caseData.id)
-      .eq('status', 'ready')
-      .select('id');
-
-    // If this device won the race (matched ≥1 row), kick off judgment
-    if (claimed && claimed.length > 0) {
-      const savedJudgeId = localStorage.getItem('paw-judge-avatar') || 'default';
-      requestJudgment(caseData.id, savedJudgeId, lang).catch(() => {
-        toast({ title: 'Could not start verdict', variant: 'destructive' });
-      });
+    // If the other side is already ready, both are now ready — trigger verdict immediately
+    const otherReady = isA ? caseData?.side_b_ready : caseData?.side_a_ready;
+    if (otherReady) {
+      triggerVerdict();
     }
-    // Whether we claimed or the other device did, navigate to result
-    navigate(`/case/${token}/result`);
   };
 
   if (loading) {
@@ -340,28 +365,17 @@ const MutualReview = () => {
 
           {/* Status text & See Verdict */}
           <AnimatePresence mode="wait">
-            {myReady && theirReady && (
-              <motion.div
-                key="see-verdict"
-                initial={{ opacity: 0, y: 10 }}
+             {myReady && theirReady && (
+              <motion.p
+                key="both-ready"
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="space-y-2"
+                className="text-center text-xs text-primary font-bold font-body flex items-center justify-center gap-2"
               >
-                <motion.button
-                  onClick={handleSeeVerdict}
-                  className="w-full py-4 rounded-2xl font-bold text-sm text-primary-foreground shadow-lg"
-                  style={{
-                    background: 'linear-gradient(135deg, hsl(24 100% 57%), hsl(350 100% 65%))',
-                  }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  🔥 See Verdict
-                </motion.button>
-                <p className="text-center text-xs text-muted-foreground font-body">
-                  Either of you can tap — both will see the verdict together
-                </p>
-              </motion.div>
+                <Loader2 className="w-3 h-3 animate-spin" />
+                Heading to verdict...
+              </motion.p>
             )}
             {myReady && !theirReady && (
               <motion.p
