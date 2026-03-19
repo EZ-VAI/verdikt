@@ -52,6 +52,8 @@ const MutualReview = () => {
   const tokenRef = useRef(token);
   navigateRef.current = navigate;
   tokenRef.current = token;
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
   useEffect(() => {
     if (!caseData?.id) return;
