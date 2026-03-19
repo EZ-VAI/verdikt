@@ -225,7 +225,8 @@ const JudgmentResult = () => {
       setCaseData(data);
       setLoading(false);
 
-      if (data.status === 'judging') {
+      if (data.status === 'deliberating' || data.status === 'judging') {
+        if (!judgingStartRef.current) judgingStartRef.current = Date.now();
         setJudging(true);
         return;
       }
@@ -251,8 +252,9 @@ const JudgmentResult = () => {
   useEffect(() => {
     if (!caseData?.id) return;
     const channel = subscribeToCaseChanges(caseData.id, (payload: any) => {
-      if (payload.new.status === 'judging') {
+      if (payload.new.status === 'deliberating' || payload.new.status === 'judging') {
         setCaseData(payload.new);
+        if (!judgingStartRef.current) judgingStartRef.current = Date.now();
         setJudging(true);
       } else if (payload.new.status === 'judged') {
         const elapsed = judgingStartRef.current ? Date.now() - judgingStartRef.current : 6500;
@@ -430,6 +432,7 @@ const JudgmentResult = () => {
     );
   }
 
+  const isTransitioningToVerdict = caseData?.status === 'deliberating' || caseData?.status === 'judging';
   const isJudged = caseData?.status === 'judged' && revealDone;
   const bothSubmitted = caseData?.side_a_story && caseData?.side_b_story;
   const isQuick = (caseData as any)?.mode === 'quick';
