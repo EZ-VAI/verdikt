@@ -299,10 +299,10 @@ const PartnerInputStep = ({
                   setTimeout(() => setRefreshing(false), 800);
                 }}
                 disabled={refreshing}
-                className="mt-3 flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary border border-border text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
+                className="mt-4 w-full max-w-[280px] flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl border-2 border-primary/30 bg-primary/10 text-sm font-bold text-primary hover:bg-primary/20 active:scale-[0.97] transition-all"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                {refreshing ? 'Checking...' : 'Check status'}
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? 'Checking...' : '🔄 Check if partner submitted'}
               </button>
             )}
           </div>
