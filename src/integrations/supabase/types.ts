@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_call_logs: {
+        Row: {
+          created_at: string
+          function_name: string
+          id: string
+          mode: string | null
+          model: string | null
+        }
+        Insert: {
+          created_at?: string
+          function_name: string
+          id?: string
+          mode?: string | null
+          model?: string | null
+        }
+        Update: {
+          created_at?: string
+          function_name?: string
+          id?: string
+          mode?: string | null
+          model?: string | null
+        }
+        Relationships: []
+      }
       case_reactions: {
         Row: {
           case_id: string

@@ -5,6 +5,17 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+function logApiCall(functionName: string, mode?: string, model?: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return;
+  fetch(`${url}/rest/v1/api_call_logs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ function_name: functionName, mode: mode || null, model: model || null }),
+  }).catch(() => {});
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -54,6 +65,7 @@ Rules:
       });
 
       if (!resp.ok) throw new Error("AI gateway error");
+      logApiCall("review-story", "invite_summary", "gemini-2.5-flash-lite");
       const data = await resp.json();
       const summary = data.choices[0].message.content.trim().replace(/^[["']|["']]$/g, '');
 
@@ -111,6 +123,7 @@ Return ONLY a JSON object: {"clarification_question": "your question here" } or 
       });
 
       if (!resp.ok) throw new Error("AI gateway error");
+      logApiCall("review-story", "detect_clarification", "gemini-2.5-flash-lite");
       const data = await resp.json();
       let content = data.choices[0].message.content.trim();
       // Strip markdown code fences if present
@@ -157,6 +170,7 @@ Return ONLY a JSON object: {"clarification_question": "your question here" } or 
         throw new Error("AI gateway error");
       }
 
+      logApiCall("review-story", mode || "review", "gemini-2.5-flash");
       const data = await resp.json();
       return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
     };

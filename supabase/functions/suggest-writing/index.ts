@@ -5,6 +5,17 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+function logApiCall(functionName: string, mode?: string, model?: string) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return;
+  fetch(`${url}/rest/v1/api_call_logs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ function_name: functionName, mode: mode || null, model: model || null }),
+  }).catch(() => {});
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -48,6 +59,7 @@ serve(async (req) => {
       });
     }
 
+    logApiCall("suggest-writing", null, "gemini-2.5-flash-lite");
     const data = await resp.json();
     const suggestion = data.choices?.[0]?.message?.content || "";
 
