@@ -51,6 +51,13 @@ const PartnerBriefing = ({ partnerAName, topic, mode, onContinue, sideAStory }: 
       const text = contentToRefine?.trim();
       if (!text) return;
       
+      // Skip AI call for short, clear inputs (≤5 words / ≤30 chars)
+      const wordCount = text.split(/\s+/).length;
+      if (wordCount <= 5 && text.length <= 30) {
+        setRefinedTopic({ refined: text });
+        return;
+      }
+      
       setIsRefining(true);
       try {
         const { data, error } = await supabase.functions.invoke('refine-topic', {

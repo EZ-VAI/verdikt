@@ -21,9 +21,9 @@ import OpenInAppBanner from '@/components/OpenInAppBanner';
 import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
-  subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
+  subscribeToCaseChanges, reviewStory, reviewStoryWithSummary, getPartnerPerspectiveGuess,
   updateCaseAvatar, updateCaseTopic, updateCaseTrueIntent,
-  generateInviteSummary, updateCaseInviteSummary,
+  updateCaseInviteSummary,
 } from '@/lib/api';
 import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
@@ -211,24 +211,35 @@ const WritePerspective = () => {
         subscribeToPush(caseData.id, 'a').catch(() => { /* non-critical */ });
       }
 
-      // Generate invite summary in background
-      if (isA && story.trim().length >= 20) {
-        generateInviteSummary(story, topic || caseData?.topic || undefined, trueIntent.trim() || undefined).then(async (data) => {
-          if (data.invite_summary) {
-            setInviteSummary(data.invite_summary);
-            try { await updateCaseInviteSummary(caseData.id, data.invite_summary); } catch { /* non-critical */ }
-          }
-        }).catch(() => { /* non-critical */ });
-      }
-
       if (isQuick || story.trim().length < 20) {
         setStep('partner');
+
+        // Generate invite summary in background for Side A (cheap flash-lite call)
+        if (isA && story.trim().length >= 20) {
+          reviewStoryWithSummary(story, name, topic || caseData?.topic || undefined, trueIntent.trim() || undefined).then(async (data) => {
+            if (data.invite_summary) {
+              setInviteSummary(data.invite_summary);
+              try { await updateCaseInviteSummary(caseData.id, data.invite_summary); } catch { /* non-critical */ }
+            }
+          }).catch(() => { /* non-critical */ });
+        }
       } else {
         setStep('review');
         setReviewLoading(true);
         try {
-          const review = await reviewStory(story, name);
-          setReviewData(review);
+          // Side A: combined review + invite_summary in ONE AI call
+          if (isA) {
+            const review = await reviewStoryWithSummary(story, name, topic || caseData?.topic || undefined, trueIntent.trim() || undefined);
+            setReviewData(review);
+            if (review.invite_summary) {
+              setInviteSummary(review.invite_summary);
+              try { await updateCaseInviteSummary(caseData.id, review.invite_summary); } catch { /* non-critical */ }
+            }
+          } else {
+            // Side B: just review, no invite summary needed
+            const review = await reviewStory(story, name);
+            setReviewData(review);
+          }
         } catch {
           toast({ title: t('error.review_failed'), variant: 'destructive' });
           setStep('partner');
