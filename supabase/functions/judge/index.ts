@@ -116,6 +116,7 @@ const aiCall = async (LOVABLE_API_KEY: string, messages: any[], tools: any[], to
     throw new Error("AI gateway error");
   }
 
+  logApiCall("judge", undefined, "gemini-3-flash-preview");
   const data = await resp.json();
   return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
 };

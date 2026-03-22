@@ -59,6 +59,7 @@ serve(async (req) => {
       });
     }
 
+    logApiCall("suggest-writing", null, "gemini-2.5-flash-lite");
     const data = await resp.json();
     const suggestion = data.choices?.[0]?.message?.content || "";
 

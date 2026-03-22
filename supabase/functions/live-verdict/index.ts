@@ -226,6 +226,7 @@ IMPORTANT: Transcript may come from voice dictation — expect informal language
       throw new Error("AI gateway error");
     }
 
+    logApiCall("live-verdict", null, "gemini-3-flash-preview");
     const data = await response.json();
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall) throw new Error("No tool call in response");

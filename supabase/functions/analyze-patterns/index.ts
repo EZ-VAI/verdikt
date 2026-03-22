@@ -143,6 +143,7 @@ Return JSON:
       throw new Error("AI analysis failed");
     }
 
+    logApiCall("analyze-patterns", null, "gemini-3-flash-preview");
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content?.trim();
 
