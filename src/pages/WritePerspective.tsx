@@ -21,9 +21,9 @@ import OpenInAppBanner from '@/components/OpenInAppBanner';
 import { detectUnsafeContent } from '@/lib/contentSafety';
 import {
   getCaseByToken, submitStory, getWritingSuggestion,
-  subscribeToCaseChanges, reviewStory, getPartnerPerspectiveGuess,
+  subscribeToCaseChanges, reviewStory, reviewStoryWithSummary, getPartnerPerspectiveGuess,
   updateCaseAvatar, updateCaseTopic, updateCaseTrueIntent,
-  generateInviteSummary, updateCaseInviteSummary,
+  updateCaseInviteSummary,
 } from '@/lib/api';
 import { subscribeToPush, sendPushNotification } from '@/lib/pushNotifications';
 import { useToast } from '@/hooks/use-toast';
