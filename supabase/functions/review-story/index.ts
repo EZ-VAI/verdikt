@@ -65,6 +65,7 @@ Rules:
       });
 
       if (!resp.ok) throw new Error("AI gateway error");
+      logApiCall("review-story", "invite_summary", "gemini-2.5-flash-lite");
       const data = await resp.json();
       const summary = data.choices[0].message.content.trim().replace(/^[["']|["']]$/g, '');
 
