@@ -123,6 +123,7 @@ Return ONLY a JSON object: {"clarification_question": "your question here" } or 
       });
 
       if (!resp.ok) throw new Error("AI gateway error");
+      logApiCall("review-story", "detect_clarification", "gemini-2.5-flash-lite");
       const data = await resp.json();
       let content = data.choices[0].message.content.trim();
       // Strip markdown code fences if present
