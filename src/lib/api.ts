@@ -119,6 +119,19 @@ export async function reviewStory(story: string, userName?: string) {
   return resp.json();
 }
 
+export async function reviewStoryWithSummary(story: string, userName?: string, topic?: string, trueIntent?: string) {
+  const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ story, userName, topic, trueIntent, mode: 'review_with_summary' }),
+  });
+  if (!resp.ok) throw new Error('Failed to get review');
+  return resp.json();
+}
+
 export async function getPartnerPerspectiveGuess(story: string, userName?: string, trueIntent?: string) {
   const resp = await fetch(`${FUNCTIONS_URL}/review-story`, {
     method: 'POST',
