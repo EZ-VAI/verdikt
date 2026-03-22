@@ -208,7 +208,63 @@ Keep each bullet to ONE clear sentence. No paragraphs. Address the user in secon
       });
     }
 
-    // Default mode: review summary
+    // Combined review + invite_summary mode (saves 1 AI call)
+    if (mode === "review_with_summary") {
+      const contextHint = topic ? `\nTopic: ${topic}` : '';
+      const intentHint = trueIntent ? `\nWhat they really want: ${trueIntent}` : '';
+
+      const result = await aiCall(
+        [
+          {
+            role: "system",
+            content: `You are a structured relationship analyst. Given someone's side of a quarrel, do TWO things:
+
+1. REVIEW: Produce a systematic review:
+- Organize their input into a clear, logical narrative
+- Identify specific pain points (concrete issues causing friction)
+- Highlight areas of emotional dissatisfaction
+
+2. INVITE SUMMARY: Write one short sentence (15 words max) summarizing the argument for inviting the partner. Capture both sides of the tension. No quotes, no emojis, no names, no punctuation at the end.
+
+IMPORTANT: The input may come from voice dictation — messy, rambling, repetitive. Cut through the noise and extract the real issues. Keep the review under 200 words.${contextHint}${intentHint}`
+          },
+          { role: "user", content: `${userName || "This person"}'s story:\n\n${story}` }
+        ],
+        [{
+          type: "function",
+          function: {
+            name: "review_story",
+            description: "Generate a structured review and invite summary",
+            parameters: {
+              type: "object",
+              properties: {
+                summary: { type: "string", description: "2-3 sentence overview" },
+                pain_points: {
+                  type: "array",
+                  items: { type: "string" },
+                  description: "List of specific pain points"
+                },
+                emotional_undertones: {
+                  type: "array",
+                  items: { type: "string" },
+                  description: "List of emotional themes driving the conflict"
+                },
+                invite_summary: { type: "string", description: "15-word max summary for partner invite" },
+              },
+              required: ["summary", "pain_points", "emotional_undertones", "invite_summary"],
+              additionalProperties: false,
+            }
+          }
+        }],
+        "review_story"
+      );
+
+      return new Response(JSON.stringify(result), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Default mode: review summary only
     const result = await aiCall(
       [
         {
