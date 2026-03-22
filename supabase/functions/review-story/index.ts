@@ -170,6 +170,7 @@ Return ONLY a JSON object: {"clarification_question": "your question here" } or 
         throw new Error("AI gateway error");
       }
 
+      logApiCall("review-story", mode || "review", "gemini-2.5-flash");
       const data = await resp.json();
       return JSON.parse(data.choices[0].message.tool_calls[0].function.arguments);
     };
