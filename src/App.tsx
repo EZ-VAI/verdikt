@@ -57,6 +57,13 @@ const App = () => (
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/live" element={<LiveVerdikt />} />
                   <Route path="/share/:token" element={<SharePage />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminOverview />} />
+                    <Route path="users" element={<AdminUsers />} />
+                    <Route path="cases" element={<AdminCases />} />
+                    <Route path="feedback" element={<AdminFeedback />} />
+                    <Route path="api-usage" element={<AdminApiUsage />} />
+                  </Route>
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
