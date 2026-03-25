@@ -314,6 +314,15 @@ const Settings = () => {
             </button>
           </SettingsRow>
           <SettingsRow icon={<Info className="w-4 h-4" />} label="App Version" value={APP_VERSION} />
+          {isAdmin && (
+            <SettingsRow
+              icon={<Shield className="w-4 h-4" />}
+              label="Admin Dashboard"
+              value="Manage app"
+              onClick={() => navigate('/admin')}
+              chevron
+            />
+          )}
         </SettingsSection>
 
         {/* Section 4: Help & Contact */}
