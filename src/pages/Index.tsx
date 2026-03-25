@@ -180,7 +180,7 @@ const Index = () => {
 
       {shouldShowHome && (
         <>
-          <div className="flex-1 flex flex-col items-center justify-center px-6 pb-32">
+          <div className="flex-1 flex flex-col items-center justify-center px-6" style={{ paddingBottom: 'calc(8rem + env(safe-area-inset-bottom, 0px))' }}>
             {/* Language picker above hero */}
             <div className="w-full max-w-sm flex justify-end mb-3">
               <LanguagePicker />
