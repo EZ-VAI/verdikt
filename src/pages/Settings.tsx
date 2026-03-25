@@ -42,6 +42,7 @@ const Settings = () => {
   const { isInstalled, triggerInstall } = useInstallPrompt();
   const [showJudgePicker, setShowJudgePicker] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const { isAdmin } = useAdminCheck();
 
   useEffect(() => {
     if (!user) {
