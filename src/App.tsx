@@ -23,6 +23,12 @@ import MutualReview from "./pages/MutualReview";
 import SharePage from "./pages/SharePage";
 import InstallPrompt from "./components/InstallPrompt";
 import JudgeVideoPreloader from "./components/JudgeVideoPreloader";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminOverview from "./components/admin/AdminOverview";
+import AdminUsers from "./components/admin/AdminUsers";
+import AdminCases from "./components/admin/AdminCases";
+import AdminFeedback from "./components/admin/AdminFeedback";
+import AdminApiUsage from "./components/admin/AdminApiUsage";
 
 const queryClient = new QueryClient();
 
