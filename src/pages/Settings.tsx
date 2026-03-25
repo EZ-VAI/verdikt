@@ -20,6 +20,7 @@ import { JudgeAvatar } from '@/lib/judgeAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { shouldHideInstallButton } from '@/lib/platform';
+import { useAdminCheck } from '@/hooks/useAdminCheck';
 import { LANGUAGES } from '@/lib/i18n';
 
 const DEFAULT_LABELS = ['cooked', 'serious', 'angry', 'happy'];
