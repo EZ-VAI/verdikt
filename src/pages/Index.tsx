@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Sparkles } from 'lucide-react';
+import { shouldHideInstallButton } from '@/lib/platform';
 import BottomNav from '@/components/BottomNav';
 import LegalFooter from '@/components/LegalFooter';
 import LanguagePicker from '@/components/LanguagePicker';
@@ -166,7 +167,7 @@ const Index = () => {
   const shouldShowHome = !showOnboarding && !showOnboardingFlow;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background safe-area-top">
       <SEO />
       <AnimatePresence>
         {showOnboarding && <OnboardingScreen onDismiss={handleDismissOnboarding} />}
@@ -346,10 +347,11 @@ const Index = () => {
             )}
           </div>
 
-          {!isInstalled && (
+          {!isInstalled && !shouldHideInstallButton() && (
             <motion.button
               onClick={triggerInstall}
               className="fixed bottom-24 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg cursor-pointer"
+              style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
               initial={{ opacity: 0, x: 80 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 1.2, type: 'spring', damping: 20, stiffness: 200 }}

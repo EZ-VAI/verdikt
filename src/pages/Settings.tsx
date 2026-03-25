@@ -19,6 +19,7 @@ import { checkPremiumStatus, getPremiumTestOverride, setPremiumTestOverride } fr
 import { JudgeAvatar } from '@/lib/judgeAvatars';
 import LanguagePicker from '@/components/LanguagePicker';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { shouldHideInstallButton } from '@/lib/platform';
 import { LANGUAGES } from '@/lib/i18n';
 
 const DEFAULT_LABELS = ['cooked', 'serious', 'angry', 'happy'];
@@ -148,8 +149,8 @@ const Settings = () => {
     : user ? 'Email' : '—';
 
   return (
-    <div className="min-h-screen pb-20 bg-background">
-      <div className="max-w-md mx-auto px-4 pt-6 pb-8">
+    <div className="min-h-screen pb-20 bg-background" style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}>
+      <div className="max-w-md mx-auto px-4 pb-8 safe-area-top" style={{ paddingTop: 'calc(1.5rem + env(safe-area-inset-top, 0px))' }}>
         {/* Header */}
         <motion.div
           className="flex items-center gap-3 mb-6"
@@ -286,7 +287,7 @@ const Settings = () => {
 
         {/* Section 3: App */}
         <SettingsSection title="App" delay={0.15}>
-          {!isInstalled && (
+          {!isInstalled && !shouldHideInstallButton() && (
             <SettingsRow
               icon={<Download className="w-4 h-4" />}
               label="Install Verdikt"
